@@ -69,8 +69,8 @@ label.f{display:block;font-size:13px;font-weight:800;margin:8px 0 4px;color:#4b4
 
 /* 오른쪽 아이콘 버튼 */
 #side{position:fixed;right:10px;top:50%;transform:translateY(-50%);z-index:21;display:flex;flex-direction:column;gap:10px}
-#side button{width:58px;padding:7px 0 5px;border-radius:14px;color:#fff;font-size:24px;display:flex;flex-direction:column;align-items:center;gap:2px}
-#side button small{font-size:11px;font-weight:700}
+#side button{width:48px;padding:5px 0 4px;border-radius:12px;color:#fff;font-size:19px;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px}
+#side button small{font-size:9.5px;font-weight:700}
 #side button.on{outline:3px solid var(--gold2)}
 
 /* 교사 진행 바 */
@@ -167,9 +167,9 @@ textarea.dkin{min-height:110px;resize:vertical;line-height:1.5}
   .hpbox .l span:last-child{font-size:11px;font-weight:700;opacity:.85}
   #toast{top:150px}
   #side{right:6px;top:auto;bottom:auto;transform:none;top:74px}
-  #side button{width:50px;font-size:20px}
+  #side button{width:44px;font-size:17px}
   .qtext{font-size:19px}
-  #banner{font-size:24px;padding:12px 18px}
+  #banner{font-size:21px;padding:12px 18px;white-space:normal;width:max-content;max-width:92vw;text-align:center}
   #shoot{left:6px;right:64px;transform:none;top:74px;font-size:16px;white-space:normal}
 }
 
@@ -177,12 +177,14 @@ textarea.dkin{min-height:110px;resize:vertical;line-height:1.5}
 #pad{position:fixed;left:18px;bottom:22px;width:140px;height:140px;border-radius:50%;background:rgba(18,16,24,.35);border:3px solid rgba(255,255,255,.35);z-index:23;touch-action:none}
 #pad i{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 2px 6px rgba(0,0,0,.3)}
 #btnJump,#btnRun{position:fixed;z-index:23;border-radius:50%;color:#fff;font-weight:900;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid rgba(255,255,255,.4)}
-#btnJump{right:22px;bottom:34px;width:96px;height:96px;background:rgba(242,183,5,.85);color:var(--ink);font-size:30px}
-#btnRun{right:130px;bottom:24px;width:70px;height:70px;background:rgba(18,16,24,.55);font-size:24px}
+#btnJump{right:18px;bottom:26px;width:84px;height:84px;background:rgba(242,183,5,.85);color:var(--ink);font-size:30px}
+#btnRun{right:116px;bottom:14px;width:58px;height:58px;box-shadow:0 0 0 4px rgba(0,0,0,.25);background:conic-gradient(#7dff9a calc(var(--st,1)*360deg),rgba(18,16,24,.55) 0)!important;background:rgba(18,16,24,.55);font-size:24px}
 #btnJump small,#btnRun small{font-size:11px;font-weight:800}
 #btnRun.on{background:rgba(92,201,107,.85)}
-#btnAtk{position:fixed;z-index:23;right:30px;bottom:146px;width:80px;height:80px;border-radius:50%;background:rgba(255,107,139,.88);color:#fff;font-size:30px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid rgba(255,255,255,.45);touch-action:none}
+#btnAtk{position:fixed;z-index:23;right:110px;bottom:100px;width:68px;height:68px;border-radius:50%;background:rgba(255,107,139,.88);color:#fff;font-size:30px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid rgba(255,255,255,.45);touch-action:none}
 #btnAtk small{font-size:10px;font-weight:800}
+#btnAtk{font-size:26px}#btnAtk b{position:absolute;right:-4px;top:-4px;background:#ffd84d;color:#1e1b18;font-size:12px;border-radius:10px;padding:1px 6px}
+#btnAtk.empty{background:rgba(120,110,130,.8)}
 #btnAtk:active{transform:scale(.92)}
 .tcard{display:flex;gap:8px;align-items:center;position:relative;cursor:pointer;margin-top:2px;padding:4px;border-radius:12px;transition:background .3s}
 .tcard canvas{width:42px;height:63px;flex:none}
@@ -194,7 +196,7 @@ textarea.dkin{min-height:110px;resize:vertical;line-height:1.5}
 .tcard.off{background:rgba(120,120,140,.25)}
 .tcard.off #tcLampT{color:#ffb3b3}
 @keyframes blink{to{opacity:.3}}
-#tcPop{position:absolute;left:100%;top:8px;margin-left:8px;white-space:nowrap;padding:6px 12px;border-radius:12px;font-weight:900;font-size:15px;color:#fff;animation:pop .3s}
+
 #tcPop.ok{background:#3fae4a}#tcPop.no{background:#e5484d}
 @keyframes pop{from{transform:scale(.5)}to{transform:scale(1)}}
 #chalBox{position:fixed;bottom:300px;left:50%;transform:translateX(-50%);z-index:22;font-size:34px;font-weight:900;padding:6px 22px;border-radius:18px}
@@ -211,11 +213,20 @@ textarea.dkin{min-height:110px;resize:vertical;line-height:1.5}
 .ctab button{flex:1;padding:8px 4px;border-radius:10px;background:#efe8da;font-weight:800;font-size:13px}
 .ctab button.on{background:var(--ink);color:#fff}
 #tbar .pill.dim{opacity:.4}
-#bars{cursor:pointer}
-#bars .b small.bl{width:38px;font-size:10.5px;opacity:.8;font-weight:700}
-#bars .b.tm{gap:5px}#bars .b.tm b{font-size:16px;font-variant-numeric:tabular-nums}#bars .b.tm small{font-size:11px;opacity:.8}
-#bars .b.tm small.hq{margin-left:auto;font-size:10px;opacity:.6}
-#bars .b span:first-child{flex:none}
+#bars{cursor:pointer;flex-direction:row!important;gap:0!important;padding:5px 4px!important;min-width:0!important;border-radius:14px!important}
+#bars .c{display:flex;flex-direction:column;align-items:center;padding:0 9px;border-left:1px solid rgba(255,255,255,.16);line-height:1.15}
+#bars .c:first-child{border-left:none}
+#bars .c small{font-size:10px;font-weight:700;opacity:.72;white-space:nowrap}
+#bars .c b{font-size:15px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+#bars .c em{font-style:normal;font-size:10px;margin-left:3px;color:#ffd84d}
+#tcWarn{position:fixed;left:10px;top:58px;z-index:22;display:flex;flex-direction:column;align-items:center;padding:4px 12px;border-radius:12px;background:#ff9f43;color:#1e1b18;line-height:1.15;animation:blink .5s infinite alternate}
+#tcWarn small{font-size:10px;font-weight:800}#tcWarn b{font-size:16px;font-weight:900}
+#tcWarn.zz{background:#6c5ce7;color:#fff;animation:none}
+
+#tcPop{position:fixed;left:10px;top:104px;z-index:22;white-space:nowrap;padding:5px 12px;border-radius:12px;font-weight:900;font-size:14px;color:#fff;animation:pop .3s}
+#warnGlow{position:fixed;inset:0;z-index:19;pointer-events:none;box-shadow:inset 0 0 60px 18px rgba(255,159,67,.75);animation:blink .7s infinite alternate}
+#warnGlow.zz{box-shadow:inset 0 0 70px 22px rgba(108,92,231,.6);animation:none}
+#side .more{display:flex;flex-direction:column;gap:6px}
 #helpOv{position:fixed;inset:0;z-index:60;background:rgba(10,8,16,.55);display:flex;align-items:center;justify-content:center;padding:12px}
 .hbox{position:relative;width:min(560px,100%);max-height:94vh;overflow:auto;padding:18px 16px 14px;border-radius:22px}
 .hx{position:absolute;z-index:3;right:10px;top:10px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:18px}
@@ -451,19 +462,21 @@ textarea.dkin{min-height:110px;resize:vertical;line-height:1.5}
 
 <!-- 학생 위쪽 -->
 <div id="bars" class="dk" hidden>
-  <div class="b tm"><span>⏱</span><small>남은 시간</small><b id="sTime">-</b><small class="hq">❓ 누르면 도움말</small></div>
-  <div class="b"><span>🏰</span><small class="bl">요새</small><div class="bar"><i id="sHp" style="width:100%;background:linear-gradient(90deg,#ff6b6b,#ffd166 50%,#5cc96b)"></i></div><span class="n" id="sHpN"></span></div>
-  <div class="b"><span>⚡</span><small class="bl">에너지</small><div class="bar"><i id="sEn" style="width:0;background:#ffd84d"></i></div><span class="n" id="sEnN">0</span></div>
-  <div class="b"><span>🏃</span><small class="bl">달리기</small><div class="bar"><i id="sSt" style="width:100%;background:#7dff9a"></i></div></div>
-  <div class="tcard" id="tcard" title="누르면 내 탑을 보여 줘요"><canvas id="tcv" width="56" height="84"></canvas><div class="ti"><b id="tcH">내 탑 🧱 0칸</b><span id="tcRank"></span><div class="lampb"><i id="tcLamp"></i></div><span id="tcLampT">🔥 등불</span></div><div id="tcPop" hidden></div></div>
+  <div class="c"><small>남은 시간</small><b id="sTime">-</b></div>
+  <div class="c"><small>에너지</small><b>⚡<span id="sEnN">0</span><em id="sStar"></em></b></div>
+  <div class="c" id="cTower"><small id="tcLbl">내 탑</small><b id="tcH">0칸</b></div>
+  <span hidden id="sHp"></span><span hidden id="sHpN"></span><i hidden id="sEn"></i><i hidden id="sSt"></i>
 </div>
+<div id="tcPop" hidden></div>
+<div id="tcWarn" hidden><small>문제를 풀어요</small><b id="tcWarnN">10</b></div>
+<div id="warnGlow" hidden></div>
 <canvas id="mini" hidden></canvas>
 <div id="zoneTag" class="dk" hidden></div>
 <div id="side" hidden></div>
 <div id="pad" hidden><i></i></div>
 <button id="btnRun" hidden>🏃<small>달리기</small></button>
 <button id="btnJump" hidden>⤴<small>점프</small></button>
-<button id="btnAtk" hidden>🔨<small>공격 ⚡1</small></button>
+<button id="btnAtk" hidden>🔨<small>공격</small><b id="atkEn">⚡0</b></button>
 <div id="chalBox" class="dk" hidden></div>
 <div id="rideTag" class="dk" hidden></div>
 <div id="dizzy" hidden>💫 어질어질…</div>
@@ -505,6 +518,8 @@ textarea.dkin{min-height:110px;resize:vertical;line-height:1.5}
 </div>
 <div id="tside" hidden>
   <div class="rb"><button id="rbHome">⌂</button><span>전체 보기</span></div>
+  <div class="rb"><button id="rbRotL">↺</button><span>왼쪽 돌기</span></div>
+  <div class="rb"><button id="rbRotR">↻</button><span>오른쪽 돌기</span></div>
   <div class="rb"><button id="rbSpec">📹</button><span>시점</span></div>
   <div class="rb"><button id="rbLite">🪶</button><span>가볍게</span></div>
   <div class="rb"><button id="rbSnd">🔊</button><span>소리</span></div>
@@ -1515,7 +1530,7 @@ function stepBody(p, dt, inp, ev) {
   let mx = dizzy ? 0 : inp.mx, mz = dizzy ? 0 : inp.mz; const mag = Math.min(1, Math.hypot(mx, mz));
   const running = inp.run && p.stamina > .05 && mag > .2;
   p.stamina = clamp(p.stamina + (running ? -.28 : .18) * dt, 0, 1);
-  let sp = (running ? RUN : WALK) * (water ? (md.swim ? .5 + .5 * md.swim : .5) : 1) * (md.sp || 1);
+  let sp = (running ? RUN : WALK) * (water ? (md.swim ? .5 + .5 * md.swim : .5) : 1) * (md.sp || 1) * (p.zz ? .8 : 1);
   if (ladder && (mag > .2 || !p.onGround)) {
     p.climb = true; p.vy = inp.fwd > .2 ? 4.2 : inp.fwd < -.2 ? -3 : 0; p.vx *= .5; p.vz *= .5; sp *= .4;
   } else p.climb = false;
@@ -1686,7 +1701,7 @@ function ensureAvatar(pid) {
 function setAvatarTarget(pid, arr) {
   if (S.role === 's' && pid === S.id) return;
   const a = ensureAvatar(pid); if (!a || !arr) return;
-  a.tgt = { x: arr[0], y: arr[1], z: arr[2], ry: arr[3], a: arr[4] || 0, r: arr[5] || 0 }; a.last = performance.now();
+  a.tgt = { x: arr[0], y: arr[1], z: arr[2], ry: arr[3], a: arr[4] || 0, r: arr[5] || 0, zz: arr[6] || 0 }; a.last = performance.now();
   if (!a.cur) a.cur = { ...a.tgt };
 }
 function stepAvatars(dt, t) {
@@ -1705,7 +1720,7 @@ function stepAvatars(dt, t) {
     a.ch.walk = an === 'walk' ? .6 : an === 'run' ? 1 : Math.min(1, dist * 2);
     a.ch.air = an === 'air' || an === 'zip'; a.ch.climb = an === 'climb'; a.ch.dizzy = an === 'dizzy';
     a.tag.visible = an === 'ask'; if (an === 'atk' && a.ch.swingT <= 0) a.ch.swingT = .3; a.mv = dist > .05 || an === 'walk' || an === 'run';
-    if (S.role === 't') { const s = S.stats[pid]; const idle = S.state.phase === 'play' && (gnow() - Math.max(s?.lastAns || 0, S.state.wave?.t0 || 0)) > 60000; a.zz.visible = idle && !a.tag.visible; }
+    a.zz.visible = S.state.phase === 'play' && !a.tag.visible && (S.role === 't' ? !!S.stats[pid]?.zz : !!g.zz);
     animChar(a.ch, dt, t); syncAvatarExtras(a, pid, dt, t);
   }
 }
@@ -1862,16 +1877,18 @@ function updateHP() {
   $('hpBar').style.width = w; $('hpTxt').textContent = st.hpMax ? `${Math.max(0, hp)} / ${max}` : '';
   $('sHp').style.width = w; $('sHpN').textContent = st.hpMax ? Math.max(0, hp) : '';
 }
+let sideMore = false;
 function renderSide() {
   const side = $('side'); if (S.role !== 's') { side.hidden = true; return; }
-  side.hidden = false; side.style.top = isPhone ? '128px' : '150px';
-  side.innerHTML = `<button class="dk" id="sbMe">📍<small>나 찾기</small></button><button class="dk" id="sbChat">💬<small>채팅</small>${chat.unread ? '<i class="dotn"></i>' : ''}</button><button class="dk" id="sbSnd">${!SND.on ? '🔇' : SND.musOn ? '🔊' : '🔈'}<small>${!SND.on ? '소리 끔' : SND.musOn ? '소리+음악' : '효과음만'}</small></button><button class="dk ${me.front ? 'on' : ''}" id="sbFront">🤳<small>앞모습</small></button><button class="dk" id="sbHelp">❓<small>도움말</small></button><button class="dk ${S.lite ? 'on' : ''}" id="sbLite">🪶<small>가볍게</small></button>`;
+  side.hidden = false; side.style.top = isPhone ? '122px' : '148px';
+  side.innerHTML = `<button class="dk" id="sbMe">📍<small>나 찾기</small></button><button class="dk" id="sbChat">💬<small>채팅</small>${chat.unread ? '<i class="dotn"></i>' : ''}</button><button class="dk ${sideMore ? 'on' : ''}" id="sbMore">⋯<small>더보기</small></button>${sideMore ? `<div class="more"><button class="dk" id="sbSnd">${!SND.on ? '🔇' : SND.musOn ? '🔊' : '🔈'}<small>${!SND.on ? '소리 끔' : SND.musOn ? '소리+음악' : '효과음만'}</small></button><button class="dk ${S.lite ? 'on' : ''}" id="sbLite">🪶<small>가볍게</small></button><button class="dk" id="sbHelp">❓<small>도움말</small></button></div>` : ''}`;
   $('sbMe').onclick = () => { camS.yaw = me.body.ry + Math.PI; camS.zoom = 1; camS.pitch = .42; toast(`📍 나는 지금 ${areaAt(me.body.x, me.body.z)?.name || '섬 밖'}에 있어요`); };
-  $('sbSnd').onclick = () => { if (SND.on && SND.musOn) SND.musOn = false; else if (SND.on) SND.on = false; else { SND.on = true; SND.musOn = true; } ls.set('fz_snd', SND.on); ls.set('fz_mus', SND.musOn); toast(SND.on ? (SND.musOn ? '🔊 효과음 + 🎵 음악' : '🔈 효과음만') : '🔇 소리 끔'); renderSide(); };
-  $('sbFront').onclick = () => frontOn(!me.front);
-  $('sbHelp').onclick = () => openHelp(0);
   $('sbChat').onclick = () => openChat($('chatPanel').hidden);
-  $('sbLite').onclick = () => { S.lite = !S.lite; ls.set('fz_lite', S.lite); applyLite(); };
+  $('sbMore').onclick = () => { sideMore = !sideMore; renderSide(); };
+  if (!sideMore) return;
+  $('sbSnd').onclick = () => { if (SND.on && SND.musOn) SND.musOn = false; else if (SND.on) SND.on = false; else { SND.on = true; SND.musOn = true; } ls.set('fz_snd', SND.on); ls.set('fz_mus', SND.musOn); toast(SND.on ? (SND.musOn ? '🔊 효과음 + 🎵 음악' : '🔈 효과음만') : '🔇 소리 끔'); renderSide(); };
+  $('sbHelp').onclick = () => { sideMore = false; renderSide(); openHelp(0); };
+  $('sbLite').onclick = () => { S.lite = !S.lite; ls.set('fz_lite', S.lite); applyLite(); renderSide(); };
 }
 function hitFeed(txt) { const d = document.createElement('div'); d.className = 'dk'; d.textContent = txt; $('hitFeed').prepend(d); setTimeout(() => d.remove(), 2500); while ($('hitFeed').children.length > 6) $('hitFeed').lastChild.remove(); }
 
@@ -2069,7 +2086,7 @@ function teacherTick() {
   const tw = {}; for (const tid of ids) {
     const mem = towerMembers(tid); let blk = 0, last = st.wave?.t0 || 0; mem.forEach(p => { const s = S.stats[p.id]; blk += s?.blk || 0; last = Math.max(last, s?.lastOk || 0); });
     const h = team ? (mem.length ? Math.round(blk / mem.length * base) : 0) : blk;
-    const lamp = st.phase === 'play' || st.phase === 'boss' ? (t - last < LAMP_MS ? 1 : 0) : 1;
+    const lamp = st.phase === 'play' ? (mem.some(p => !S.stats[p.id]?.zz) ? 1 : 0) : 1;
     tw[tid] = { h, lamp, used: S.towers[tid]?.used || 0, blk: S.towers[tid]?.blk || 0 };
   }
   if (st.phase === 'play' && st.wave) {
@@ -2954,35 +2971,44 @@ function roundResetLocal() { resetStars(); resetCrates(); resetZoneMobs(); reset
 /* =========================================================
    🏰 내 탑 카드 (학생 왼쪽 위 · 항상 보여요)
    ========================================================= */
-const tc = { lastH: null, lastBlk: null, lastHp: null, drop: 0, t: 0, popT: 0, view: 0 };
-function towerDrop() { tc.drop = 1; }
-function renderTCard(dt) {
-  const st = S.state, tid = myTid(), T0 = S.towers[tid] || {}, team = cfg().mode === 'team';
-  const h = T0.h || 0;
-  if (tc.lastH != null && h > tc.lastH) { tc.drop = 1; SND.thud(); }
-  if (tc.lastBlk != null && (T0.blk || 0) > tc.lastBlk) tcPop('🛡 막았다!', 'ok');
-  if (tc.lastHp != null && st.hp < tc.lastHp && st.phase === 'play' && T0.lamp === 0) tcPop('요새 −1', 'no');
+const tc = { lastH: null, lastBlk: null, lastHp: null, t: 0, view: 0 };
+function towerDrop() { }
+function renderTop(dt) {
+  const st = S.state, tid = myTid(), T0 = S.towers[tid] || {}, team = cfg().mode === 'team', h = T0.h || 0;
+  if (tc.lastH != null && h > tc.lastH) SND.thud();
+  if (tc.lastBlk != null && (T0.blk || 0) > tc.lastBlk) tcPop('🛡 내 탑이 괴물을 막았다!', '#3fae4a');
+  if (tc.lastHp != null && st.hp < tc.lastHp && st.phase === 'play' && T0.lamp === 0) tcPop(team ? '😴 초소가 졸아서 못 막았어요 · 요새 −1' : '😴 졸아서 못 막았어요 · 요새 −1', '#e5484d');
   tc.lastH = h; tc.lastBlk = T0.blk || 0; tc.lastHp = st.hp;
-  if (tc.drop > 0) tc.drop = Math.max(0, tc.drop - dt * 3);
-  if ((tc.t += dt) < .2 && tc.drop <= 0) return; tc.t = 0;
-  // 순위
-  const ids = computeTowerIds(), sorted = ids.map(id => ({ id, h: S.towers[id]?.h || 0 })).sort((a, b) => b.h - a.h), rk = sorted.findIndex(x => x.id === tid);
-  $('tcH').textContent = `${team ? '우리 초소' : '내 탑'} 🧱 ${h}칸`;
-  $('tcRank').textContent = rk >= 0 ? `${['🥇', '🥈', '🥉'][rk] || '🏅'} ${rk + 1}등 / ${ids.length}${team ? `모둠 · 내가 +${me.s.blk || 0}` : '명'}` : '';
-  // 등불
-  let k = 1, txt = '🔥 등불 켜짐', cls = '';
-  if (st.phase === 'play' && !team) { const last = Math.max(me.s.lastOk || 0, st.wave?.t0 || 0), left = LAMP_MS - (gnow() - last); k = clamp(left / LAMP_MS, 0, 1); txt = left > 0 ? `🔥 등불 ${Math.ceil(left / 1000)}초 남음 · 맞히면 다시 30초` : '🌑 등불 꺼짐! 문제를 맞혀 다시 켜요'; cls = left <= 0 ? 'off' : left < 10000 ? 'warn' : ''; }
-  else if (st.phase === 'play' && team) { k = T0.lamp === 0 ? 0 : 1; txt = T0.lamp === 0 ? '🌑 초소 등불 꺼짐 · 문제를 풀어요!' : '🔥 초소 등불 켜짐'; cls = T0.lamp === 0 ? 'off' : ''; }
-  $('tcLamp').style.width = (k * 100) + '%'; $('tcLampT').textContent = txt; $('tcard').className = 'tcard ' + cls;
-  // 작은 탑 그림
-  const cv = $('tcv'), c = cv.getContext('2d'), W2 = cv.width, H2 = cv.height, col = towerColor(tid || 'x'), n = Math.min(h, 13);
-  c.clearRect(0, 0, W2, H2); c.fillStyle = '#cdb68a'; c.fillRect(8, H2 - 8, W2 - 16, 8);
-  for (let i = 0; i < n; i++) { let y = H2 - 8 - (i + 1) * 5; if (i === n - 1 && tc.drop > 0) y -= tc.drop * 26; c.fillStyle = i % 2 ? shade(col, .82) : col; c.fillRect(14, y, W2 - 28, 5); c.strokeStyle = 'rgba(0,0,0,.25)'; c.strokeRect(14.5, y + .5, W2 - 29, 4); }
-  const top = H2 - 8 - n * 5; c.fillStyle = '#6b4f33'; c.fillRect(W2 / 2 - 1, top - 16, 2, 16); c.fillStyle = col; c.beginPath(); c.moveTo(W2 / 2 + 1, top - 16); c.lineTo(W2 / 2 + 15, top - 12); c.lineTo(W2 / 2 + 1, top - 8); c.fill();
-  if (h > 13) { c.fillStyle = '#fff'; c.font = 'bold 11px sans-serif'; c.fillText('+' + (h - 13), 2, 12); }
+  if ((tc.t += dt) < .25) return; tc.t = 0;
+  const ids = computeTowerIds(), rk = ids.map(id => ({ id, h: S.towers[id]?.h || 0 })).sort((a, b) => b.h - a.h).findIndex(x => x.id === tid);
+  $('tcLbl').textContent = team ? '우리 초소' : '내 탑'; $('tcH').textContent = `${h}칸${rk >= 0 && st.phase !== 'lobby' ? ` · ${rk + 1}등` : ''}`;
+  $('sStar').textContent = me.stars ? `⭐${me.stars}/5` : '';
+  $('atkEn').textContent = '⚡' + me.energy; $('btnAtk').classList.toggle('empty', me.energy <= 0);
+  $('btnRun').style.setProperty('--st', me.body.stamina.toFixed(2));
 }
-function tcPop(txt, cls) { const el = $('tcPop'); el.textContent = txt; el.className = cls; el.hidden = false; clearTimeout(tc.popTo); tc.popTo = setTimeout(() => el.hidden = true, 1600); }
-function camTower(dt) { const T = towersV[myTid()]; if (!T) { tc.view = 0; return; } const top = .5 + Math.min(40, T.h || 0) * .34; const a = Math.atan2(T.x, T.z); camera.position.lerp(new THREE.Vector3(T.x + Math.sin(a) * 9, top + 5, T.z + Math.cos(a) * 9), Math.min(1, dt * 3)); camera.lookAt(T.x, top * .6 + 1, T.z); }
+function tcPop(txt, bg) { const el = $('tcPop'); el.textContent = txt; el.style.background = bg; el.hidden = false; clearTimeout(tc.popTo); tc.popTo = setTimeout(() => el.hidden = true, 1800); }
+/* ⏰ 1분 동안 문제를 안 풀면 😴 졸음 (50초에 경고) */
+const IDLE_WARN = 50, IDLE_SLEEP = 60;
+function stepIdle(dt) {
+  const st = S.state, run = st.phase === 'play' && !st.paused && !me.q && !me.helpOpen;
+  if (st.phase !== 'play') { if (me.zz) setSleep(false, true); me.idle = 0; }
+  if (run) me.idle = (me.idle || 0) + dt;
+  const t = me.idle || 0;
+  if (t >= IDLE_WARN && !me.warned) { me.warned = true; banner('⏰ 10초 안에 문제를 풀어요!', 2000); SND.no(); }
+  if (t >= IDLE_SLEEP && !me.zz && run) setSleep(true);
+  if (me.zz && run) { me.drainT = (me.drainT || 0) + dt; if (me.drainT >= 10) { me.drainT = 0; if (me.energy > 0) { me.energy--; ls.set(`fz_en:${S.room}:${me.gid}`, me.energy); toast('😴 졸아서 ⚡ 에너지가 1 줄었어요'); } } }
+  const warn = t >= IDLE_WARN && st.phase === 'play';
+  $('tcWarn').hidden = !warn; $('tcWarn').classList.toggle('zz', !!me.zz);
+  if (warn) { $('tcWarnN').textContent = me.zz ? '😴 졸음' : Math.max(0, Math.ceil(IDLE_SLEEP - t)) + '초'; $('tcWarn').querySelector('small').textContent = me.zz ? '문제를 풀면 깨요' : '문제를 풀어요'; }
+  $('warnGlow').hidden = !warn || !!me.q; $('warnGlow').classList.toggle('zz', !!me.zz);
+}
+function setSleep(on, quiet) {
+  me.zz = on; me.body.zz = on; me.drainT = 0; S.net.update('stats/' + S.id, { zz: on ? 1 : 0 });
+  if (on) { SND.no(); banner('😴 졸음! 문제를 풀면 깨어나요', 2400); toast('😴 1분 동안 문제를 안 풀었어요. 느려지고 내 탑이 괴물을 못 막아요', 3500); }
+  else if (!quiet) { SND.start(); toast('☀️ 다시 힘이 나요!'); }
+}
+function wakeUp() { me.idle = 0; me.warned = false; if (me.zz) setSleep(false); }
+function camTower(dt) { const T = towersV[myTid()]; if (!T) { tc.view = 0; return; } const top = .5 + Math.min(40, T.h || 0) * BH; const a = Math.atan2(T.x, T.z); camera.position.lerp(new THREE.Vector3(T.x + Math.sin(a) * 9, top + 5, T.z + Math.cos(a) * 9), Math.min(1, dt * 3)); camera.lookAt(T.x, top * .6 + 1, T.z); }
 
 /* =========================================================
    🏆 교사 화면 실시간 순위
@@ -2994,7 +3020,7 @@ function renderTRank() {
   const team = cfg().mode === 'team', ids = computeTowerIds();
   const kills = tid => towerMembers(tid).reduce((s, p) => s + (S.stats[p.id]?.kills || 0), 0);
   const rows = ids.map(tid => ({ tid, h: S.towers[tid]?.h || 0, k: kills(tid), c: towerMembers(tid).reduce((s, p) => s + (S.stats[p.id]?.c || 0), 0) })).sort((a, b) => b.h - a.h || b.c - a.c).slice(0, 8);
-  box.innerHTML = `<div class="rh">🏆 실시간 ${team ? '모둠' : ''} 순위</div>` + rows.map((r, i) => `<div class="rr${i < 3 ? ' top' : ''}"><span class="rn">${['🥇', '🥈', '🥉'][i] || (i + 1)}</span><span class="rnm" style="${team ? `color:${towerColor(r.tid)}` : ''}">${esc(towerName(r.tid))}</span><span>🧱${r.h}</span><span>⚔️${r.k}</span></div>`).join('');
+  box.innerHTML = `<div class="rh">🏆 실시간 ${team ? '모둠' : ''} 순위</div>` + rows.map((r, i) => `<div class="rr${i < 3 ? ' top' : ''}"><span class="rn">${['🥇', '🥈', '🥉'][i] || (i + 1)}</span><span class="rnm" style="${team ? `color:${towerColor(r.tid)}` : ''}">${esc(towerName(r.tid))}${towerMembers(r.tid).some(p => S.stats[p.id]?.zz) ? ' 💤' : ''}</span><span>🧱${r.h}</span><span>⚔️${r.k}</span></div>`).join('');
 }
 
 /* =========================================================
@@ -3022,7 +3048,7 @@ function tcamHome() { Object.assign(tcam, TCAM0); tcam.follow = ''; if (specOn) 
 (() => {
   const cv = renderer.domElement, P = new Map(); let g0 = null, lastTap = 0, lastXY = [0, 0];
   const two = () => { const [a, b] = [...P.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), ang: Math.atan2(b.y - a.y, b.x - a.x), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; };
-  const pan = (dx, dy) => { const k = tcam.d * .0011 / Math.max(.45, Math.sin(tcam.pitch)), c = Math.cos(tcam.yaw), s = Math.sin(tcam.yaw); tcam.x = clamp(tcam.x - (c * dx + s * dy) * k, -120, 120); tcam.z = clamp(tcam.z + (s * dx - c * dy) * k, -120, 130); };
+  const pan = (dx, dy) => { const k = tcam.d * .0006 / Math.max(.45, Math.sin(tcam.pitch)), c = Math.cos(tcam.yaw), s = Math.sin(tcam.yaw); tcam.x = clamp(tcam.x - (c * dx + s * dy) * k, -120, 120); tcam.z = clamp(tcam.z + (s * dx - c * dy) * k, -120, 130); };
   cv.addEventListener('pointerdown', e => {
     if (S.role !== 't') return; P.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button });
     if (P.size === 2) { const t = two(); g0 = { ...t, d0: tcam.d, yaw0: tcam.yaw }; }
@@ -3132,19 +3158,23 @@ $('cTabs').onclick = e => { const b = e.target.closest('button[data-ct]'); if (!
 $('btnAtk').addEventListener('pointerdown', e => { e.preventDefault(); doAttack(); });
 addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.repeat) return; if (e.code === 'KeyF' || e.code === 'KeyJ') doAttack(); });
 
+/* 교사 화면 ↺ ↻ 돌리기 (누르고 있으면 계속 돌아요) */
+(() => { let dir = 0, last = 0; const step = ts => { if (!dir) return; const dt = Math.min(.05, (ts - (last || ts)) / 1000); last = ts; tcam.yaw += dir * 1.3 * dt; requestAnimationFrame(step); };
+  for (const [id, d] of [['rbRotL', 1], ['rbRotR', -1]]) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); tcamStop(); dir = d; last = 0; tcam.yaw += d * .08; requestAnimationFrame(step); }); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => dir = 0); } })();
+
 /* =========================================================
    📖 규칙 슬라이드 (교사 TV) · ❓ 도움말 (학생 휴대폰)
    ========================================================= */
 const chip = (ic, t) => `<div class="hc"><i>${ic}</i><span>${t}</span></div>`, arr = '<b class="ha">→</b>';
 const SLIDES = [
-  { k: 'screen', ic: '📱', t: '화면 보는 법', art: `<div class="hgrid">${chip('⏱', '남은 시간')}${chip('🏰', '요새 체력')}${chip('⚡', '내 에너지')}${chip('🏃', '달리기 힘')}${chip('🧱', '내 탑 · 순위')}${chip('🔥', '등불 남은 시간')}</div>`,
-    lines: ['왼쪽 위 칸을 누르면 언제든 이 도움말이 나와요.', '🔨 공격 (한 번에 ⚡1) · ⤴ 점프 (공중에서 한 번 더!) · 🏃 달리기', '📍 나 찾기 · 🤳 내 앞모습 · 💬 채팅 · 🔊 소리', '작은 탑 그림을 누르면 내 탑을 보여 줘요.'] },
+  { k: 'screen', ic: '📱', t: '화면 보는 법', art: `<div class="hgrid">${chip('⏱', '남은 시간')}${chip('⚡', '내 에너지')}${chip('🧱', '내 탑 · 순위')}${chip('🔨⚡3', '공격 (⚡1씩)')}${chip('⤴⤴', '점프 · 공중에서 한 번 더')}${chip('🏃', '달리기 (둘레 = 힘)')}</div>`,
+    lines: ['왼쪽 위 칸을 누르면 언제든 이 도움말이 나와요.', '"내 탑" 칸을 누르면 내 탑을 보여 줘요.', '오른쪽: 📍 나 찾기 · 💬 채팅 · ⋯ 더보기(소리 · 가볍게 · 도움말)', '⏰ 주황색으로 깜빡이면 곧 졸음! 얼른 문제를 풀어요.'] },
   { k: 'goal', ic: '🏰', t: '우리의 목표', art: `${chip('👾👾', '괴물이 와요')}${arr}${chip('🏰', '우리 요새')}${arr}${chip('⭐⭐⭐', '지켜 내면 승리')}`,
     lines: ['괴물들이 큰길을 따라 가운데 요새로 걸어와요.', '반 모두가 힘을 모아 요새 체력을 지켜요.', '마지막까지 체력이 남으면 승리! 많이 남을수록 별이 많아요.'] },
   { k: 'quiz', ic: '❓', t: '보물 상자 문제', art: `${chip('❓', '상자에 닿기')}${arr}${chip('⭕', '정답!')}${arr}${chip('⚡+5 🧱+1', '에너지 + 블록')}`,
     lines: ['섬 곳곳의 상자에 닿으면 문제가 나와요.', '⭐ 황금 상자는 보상 3배, 🔥 복수 상자(지난번 틀린 문제)는 2배!', '틀리면 상자가 터져 슬라임 2마리가 나오고 2초 어지러워요.', '💡 힌트나 🆘 친구 부르기를 쓰면 보상이 조금 줄어요.'] },
-  { k: 'tower', ic: '🧱', t: '내 탑과 등불', art: `${chip('⭕', '문제 맞히기')}${arr}${chip('🧱', '내 탑 한 칸')}${arr}${chip('🛡', '괴물 한 마리 막기')}`,
-    lines: ['요새 둘레에 내 탑이 있어요. 맞힐 때마다 블록이 한 칸 쌓여요.', '요새에 온 괴물은 블록 한 칸이 한 마리씩 막아요.', '🔥 30초 동안 못 맞히면 등불이 꺼져서 못 막아요 → 요새 −1', '왼쪽 위 "등불 ○초"가 0이 되기 전에 한 문제 더!'] },
+  { k: 'tower', ic: '🧱', t: '내 탑과 😴 졸음', art: `${chip('⭕', '문제 맞히기')}${arr}${chip('🧱', '내 탑 한 칸')}${arr}${chip('🛡', '괴물 한 마리 막기')}`,
+    lines: ['요새 둘레에 내 탑이 있어요. 맞힐 때마다 블록이 한 칸 쌓여요.', '요새에 온 괴물은 블록 한 칸이 한 마리씩 막아요.', '⏰ 50초 동안 문제를 안 풀면 경고, 1분이 되면 😴 졸음!', '😴 졸면 느려지고 10초마다 ⚡−1, 내 탑도 괴물을 못 막아요. 문제를 풀면(틀려도) 바로 깨요.'] },
   { k: 'fight', ic: '🔨', t: '괴물 물리치기', art: `${chip('🔨', '공격 버튼 (⚡1)')}${arr}${chip('❤️❤️🤍', '하트가 줄어요')}${arr}${chip('💥⭐', '펑! 별 조각')}`,
     lines: ['괴물 옆에서 분홍 🔨 버튼을 눌러요. 한 번에 ⚡ 에너지 1을 써요.', '에너지가 없으면 못 싸워요 → 상자에서 문제를 풀어 채워요.', '⭐ 별 조각 5개를 주우면 ⚡1이 생겨요.', '📦 나무 상자는 에너지 없이도 부술 수 있어요.'] },
   { k: 'explore', ic: '🗺', t: '섬 탐험', art: `<div class="hgrid">${chip('⤴⤴', '두 번 점프')}${chip('🐾', '동물 구출')}${chip('🐫', '탈것 20초')}${chip('⏱', '시간 도전')}${chip('🍄', '튀는 버섯')}${chip('🪵', '통나무 피하기')}</div>`,
@@ -3174,8 +3204,8 @@ function renderHelp() {
 $('helpPrev').onclick = () => { help.i--; renderHelp(); };
 $('helpNext').onclick = () => { if (help.i >= SLIDES.length - 1) return closeHelp(); help.i++; renderHelp(); };
 $('helpClose').onclick = closeHelp;
-$('bars').addEventListener('click', e => { if (e.target.id === 'tcv' || performance.now() / 1000 - camS.lastDrag < .35) return; if (S.role === 's') openHelp(0); });
-$('tcv').addEventListener('click', e => { e.stopPropagation(); if (S.role === 's' && towersV[myTid()]) { tc.view = 3; toast('🏰 내 탑을 보여 줄게요'); } });
+$('bars').addEventListener('click', e => { if (e.target.closest('#cTower') || performance.now() / 1000 - camS.lastDrag < .35) return; if (S.role === 's') openHelp(0); });
+$('cTower').addEventListener('click', e => { e.stopPropagation(); if (S.role === 's' && towersV[myTid()]) { tc.view = 3; toast('🏰 내 탑을 보여 줄게요'); } });
 (() => { let x0 = null; $('helpOv').addEventListener('pointerdown', e => x0 = e.clientX); $('helpOv').addEventListener('pointerup', e => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 60) { help.i += dx < 0 ? 1 : -1; renderHelp(); } }); })();
 // 선생님이 규칙을 학생 화면에도 띄우면 같은 장을 따라가요
 let rulesSeen = null;
@@ -3252,7 +3282,7 @@ async function onSState(prev) {
     if (st.phase === 'play') { roundResetLocal(); me.front = false; renderSide(); banner(`${st.round}라운드 시작! 보물 상자를 찾아요`); SND.start(); slimes = []; if (prev.phase !== 'play') { me.cp = null; } announceOpen(); if (st.round >= 2) setTimeout(assignRevenge, 600); else { me.revenge = {}; chestV.forEach(styleChest); } }
     if (st.phase === 'boss') { banner('👾 왕슬라임이 나타났다!'); SND.boom(); }
     if (st.phase === 'result' || st.phase === 'end') { if (st.phase === 'end') SND.win(); }
-    if (st.phase === 'lobby') { me.front = true; renderSide(); const sp = spawnPoint(); Object.assign(me.body, { x: sp[0], y: 0, z: sp[2], ry: 0 }); camS.yaw = Math.PI; }
+    if (st.phase === 'lobby') { setTimeout(() => { if (S.state.phase === 'lobby' && !me.front) frontOn(true); }, 300); const sp = spawnPoint(); Object.assign(me.body, { x: sp[0], y: 0, z: sp[2], ry: 0 }); camS.yaw = Math.PI; }
   }
   $('pauseOv').hidden = !st.paused;
   $('bossBar').hidden = st.phase !== 'boss';
@@ -3344,7 +3374,7 @@ function answerQ(given) {
 }
 function resolveQ(ok, remote) {
   const q = me.q; if (!q || q.fb) return;
-  const s = me.s, t = gnow(), r = S.state.round, reduced = !!(q.hint || q.sos);
+  wakeUp(); const s = me.s, t = gnow(), r = S.state.round, reduced = !!(q.hint || q.sos);
   const st = ok ? (reduced ? (s.st || 0) : (s.st || 0) + 1) : 0, bonus = ok && !reduced && st % 3 === 0;
   const up = { c: (s.c || 0) + (ok ? 1 : 0), w: (s.w || 0) + (ok ? 0 : 1), st, lastAns: t, qp: me.qp };
   const key = q.qz + ':' + q.qi; let gain = '';
@@ -3363,7 +3393,7 @@ function resolveQ(ok, remote) {
     if (q.kind === 'revenge' && q.chest) { delete me.revenge[q.chest.c.id]; (me.revDone ||= new Set()).add(q.key); styleChest(q.chest); }
     SND.ok(); setTimeout(() => SND.coin(), 120); me.ch.setFace('happy', 1000); flyItem(q.kind);
   } else {
-    me.retry.push({ lk: q.lk, qi: q.qi, at: up.c + up.w + 3 });
+    (me.retry ||= []).push({ lk: q.lk, qi: q.qi, at: up.c + up.w + 3 });
     up.wq = { ...(s.wq || {}), [key]: ((s.wq || {})[key] || 0) + 1 };
     if (!me.wrong.includes(key)) { me.wrong.push(key); ls.set(`fz_wrong:${S.room}:${me.gid}`, me.wrong); }
     if (q.kind === 'revenge' && q.chest) { delete me.revenge[q.chest.c.id]; styleChest(q.chest); }
@@ -3430,7 +3460,7 @@ function stepDoor() {
 function animCode() { const b = me.body; if (me.q) return 6; if (me.ch.swingT > 0) return 8; if (b.dizzy > 0) return 7; if (b.zip) return 5; if (b.climb) return 4; if (!b.onGround) return 3; const sp = Math.hypot(b.vx, b.vz); return sp > 7 ? 2 : sp > .5 ? 1 : 0; }
 function sendPos() {
   const b = me.body, a = animCode(); const cell = cellKey(b.x, b.z);
-  const arr = [+b.x.toFixed(2), +b.y.toFixed(2), +b.z.toFixed(2), +b.ry.toFixed(2), a]; const ri = me.ride ? RIDE_KINDS.indexOf(me.ride.k) : 0; if (ri > 0) arr.push(ri);
+  const arr = [+b.x.toFixed(2), +b.y.toFixed(2), +b.z.toFixed(2), +b.ry.toFixed(2), a]; const ri = me.ride ? RIDE_KINDS.indexOf(me.ride.k) : 0; if (ri > 0 || me.zz) arr.push(Math.max(0, ri)); if (me.zz) arr.push(1);
   const key = arr.join(',');
   if (key === me.posKey && performance.now() - me.posT < 5000) return;
   if (performance.now() - me.posT < 330) return;
@@ -3486,10 +3516,10 @@ function studentFrame(dt, t) {
   // 화면 숫자
   if (play || st.phase === 'lobby' || st.phase === 'boss') sendPos();
   if (me.killQ && (!me.killW || performance.now() - me.killW > 2000)) { me.killW = performance.now(); me.killQ = 0; S.net.update('stats/' + S.id, { kills: me.s.kills || 0 }); }
-  $('sEn').style.width = (me.energy / EN_MAX * 100) + '%'; $('sEnN').textContent = me.energy + (me.stars ? ` ⭐${me.stars}/5` : '');
+  $('sEn').style.width = (me.energy / EN_MAX * 100) + '%'; $('sEnN').textContent = me.energy;
   $('sSt').style.width = (b.stamina * 100) + '%';
   $('sTime').textContent = st.endsAt && ['play', 'boss'].includes(st.phase) ? fmtT(st.endsAt - gt) : '-';
-  renderTCard(dt);
+  renderTop(dt); stepIdle(dt);
   const a = areaAt(b.x, b.z), zi = zoneIdx(b.x, b.z);
   const zt = a ? `${a.ic} ${a.name}${zi >= 0 && S.quiz.names?.['z' + zi] ? ' · ' + S.quiz.names['z' + zi] : ''}` : '🌊 바다';
   if (zt !== me.lastZone) { me.lastZone = zt; $('zoneTag').textContent = zt; }
