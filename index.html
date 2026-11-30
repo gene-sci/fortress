@@ -1018,7 +1018,7 @@ function makeChar(look = defLook(), opt = {}) {
   const tor = mesh(body, geo('torso', () => { const g = new THREE.CapsuleGeometry(.25, .32, 6, 16); g.scale(1, 1, .85); return g; }), shirt, 0, .86, 0);
   outline(tor, 1.06);
   if (L.o === 1) { // 후드티: 모자 고리와 주머니
-    const h = mesh(body, geo('hood', () => new THREE.TorusGeometry(.17, .065, 6, 14)), shirt, 0, 1.12, -.14); h.rotation.x = Math.PI / 2.3;
+    mesh(body, geo('hood2', () => { const g = new THREE.SphereGeometry(.2, 14, 10); g.scale(1.35, .55, .75); return g; }), toon(shade(shirtC, .9)), 0, 1.12, -.17);
     mesh(body, geo('pocket', () => new THREE.BoxGeometry(.3, .11, .05)), toon(shade(shirtC, .82)), 0, .74, .22);
   } else if (L.o === 2) { // 체육복: 흰 지퍼
     mesh(body, geo('zip', () => new THREE.BoxGeometry(.03, .5, .03)), toon('#ffffff'), 0, .88, .225);
@@ -1047,24 +1047,27 @@ function makeChar(look = defLook(), opt = {}) {
   const hd = mesh(head, geo('head', () => { const g = new THREE.SphereGeometry(.3, 24, 18); g.scale(1.06, .96, 1); return g; }), skin);
   outline(hd, 1.035);
   const Y = L.y, H = (k, f, x, y, z) => mesh(head, geo(k, f), hairM, x, y, z);
-  const capHair = () => { H('hair', () => { const g = new THREE.SphereGeometry(.325, 24, 16, 0, Math.PI * 2, 0, Math.PI * .52); g.scale(1.06, 1, 1.02); return g; }, 0, .03, 0); };
+  // 윗머리 + 뒷머리(뒤통수 아래까지 덮어서 뒷모습에 살이 띠처럼 보이지 않게)
+  const capHair = () => { H('hair', () => { const g = new THREE.SphereGeometry(.325, 24, 16, 0, Math.PI * 2, 0, Math.PI * .52); g.scale(1.06, 1, 1.02); return g; }, 0, .03, 0); H(Y === 0 ? 'hairbk0' : 'hairbk', () => { const g = new THREE.SphereGeometry(.322, 22, 14, Math.PI * 1.08, Math.PI * .84, Math.PI * .3, Math.PI * (Y === 0 ? .42 : .5)); g.scale(1.07, 1, 1.05); return g; }, 0, .02, -.005); };
+  const capBack = () => H('hairbkc', () => { const g = new THREE.SphereGeometry(.322, 22, 12, Math.PI * 1.1, Math.PI * .8, Math.PI * .45, Math.PI * .3); g.scale(1.07, 1, 1.05); return g; }, 0, .02, -.005);
   const bangs = () => [-.15, 0, .15].forEach(x => H('bang', () => { const g = new THREE.SphereGeometry(.1, 12, 8); g.scale(1.1, .7, .6); return g; }, x, .16, .24));
   const tie = (x, y, z) => mesh(head, geo('tie2', () => new THREE.TorusGeometry(.06, .025, 6, 10)), toon('#ff6b8b'), x, y, z);
   if (Y === 2) { // 야구모자
     mesh(head, geo('cap', () => new THREE.SphereGeometry(.33, 20, 12, 0, Math.PI * 2, 0, Math.PI * .5)), toon(shirtC), 0, .04, 0).scale.set(1.06, .95, 1.03);
     mesh(head, geo('brim', () => new THREE.CylinderGeometry(.2, .2, .04, 16, 1, false, -Math.PI * .5, Math.PI)), toon(shade(shirtC, .85)), 0, .06, .26).scale.set(1.3, 1, 1);
     mesh(head, geo('capdot', () => new THREE.SphereGeometry(.05, 8, 6)), toon('#ffffff'), 0, .36, 0);
-    [-.12, .12].forEach(x => H('sideh', () => new THREE.SphereGeometry(.09, 10, 8), x * 2.3, -.02, .02).scale.set(.55, 1, .9));
+    [-.12, .12].forEach(x => H('sideh', () => new THREE.SphereGeometry(.09, 10, 8), x * 2.3, -.02, .02).scale.set(.55, 1, .9)); capBack();
   } else if (Y === 8) { // 비니
     mesh(head, geo('beanie', () => { const g = new THREE.SphereGeometry(.345, 20, 12, 0, Math.PI * 2, 0, Math.PI * .5); g.scale(1.05, 1.05, 1.03); return g; }), toon(shade(shirtC, .9)), 0, .02, 0);
     mesh(head, geo('beanier', () => new THREE.TorusGeometry(.3, .055, 6, 20)), toon(shirtC), 0, .05, 0).rotation.x = Math.PI / 2;
     mesh(head, geo('pom', () => new THREE.SphereGeometry(.09, 10, 8)), toon('#ffffff'), 0, .4, 0);
-    [-.12, .12].forEach(x => H('sideh', () => new THREE.SphereGeometry(.09, 10, 8), x * 2.3, -.04, .04).scale.set(.55, 1, .9));
+    [-.12, .12].forEach(x => H('sideh', () => new THREE.SphereGeometry(.09, 10, 8), x * 2.3, -.04, .04).scale.set(.55, 1, .9)); capBack();
   } else if (Y === 9) { // 민머리 (반짝)
     mesh(head, geo('shine', () => { const g = new THREE.SphereGeometry(.06, 8, 6); g.scale(1.4, .5, 1); return g; }), MAT.shine ||= new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .55 }), -.08, .25, .14, false);
   } else if (Y === 7) { // 곱슬
     for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, r = i % 2 ? .26 : .22, y = i % 2 ? .12 : .24; H('curl', () => new THREE.SphereGeometry(.1, 8, 6), Math.sin(a) * r, y, Math.cos(a) * r * .95 - .02); }
     H('curlc', () => new THREE.SphereGeometry(.2, 12, 8), 0, .22, -.02);
+    H('hairbk', () => { const g = new THREE.SphereGeometry(.322, 22, 14, Math.PI * 1.08, Math.PI * .84, Math.PI * .3, Math.PI * .5); g.scale(1.07, 1, 1.05); return g; }, 0, .02, -.005); for (let i = 0; i < 7; i++) { const a2 = Math.PI * (1.15 + i * .1); H('curl', () => new THREE.SphereGeometry(.1, 8, 6), Math.cos(a2) * .27, -.06, Math.sin(a2) * .27); }
     [-.13, 0, .13].forEach(x => H('curlb', () => new THREE.SphereGeometry(.085, 8, 6), x, .17, .24));
   } else {
     capHair(); bangs();
@@ -3037,12 +3040,16 @@ const tcam = { ...TCAM0, lx: 0, lz: 14, follow: '' };
 function camOverviewFree(dt) {
   if (tcam.follow) { const a = avatars[tcam.follow]; if (a?.cur) { tcam.x += (a.cur.x - tcam.x) * Math.min(1, dt * 4); tcam.z += (a.cur.z - tcam.z) * Math.min(1, dt * 4); } else tcam.follow = ''; }
   tcam.lx += (tcam.x - tcam.lx) * Math.min(1, dt * 8); tcam.lz += (tcam.z - tcam.lz) * Math.min(1, dt * 8);
-  const { d, yaw, pitch } = tcam, cp = Math.cos(pitch);
-  const want = new THREE.Vector3(tcam.lx + Math.sin(yaw) * cp * d, Math.sin(pitch) * d, tcam.lz + Math.cos(yaw) * cp * d);
-  camera.position.lerp(want, Math.min(1, dt * 8)); camera.lookAt(tcam.lx, 0, tcam.lz);
-  if (camera.fov !== 30) { camera.fov = 30; camera.far = 900; camera.updateProjectionMatrix(); }
+  // 가까이 갈수록 학생 눈높이처럼: 바라보는 점이 위로, 화각은 넓게
+  const { d, yaw, pitch } = tcam, cp = Math.cos(pitch), near = clamp((90 - d) / 80, 0, 1);
+  const ly = (tcam.follow ? (avatars[tcam.follow]?.cur?.y || 0) : 0) + near * 1.3;
+  const want = new THREE.Vector3(tcam.lx + Math.sin(yaw) * cp * d, Math.max(.7, ly + Math.sin(pitch) * d), tcam.lz + Math.cos(yaw) * cp * d);
+  camera.position.lerp(want, Math.min(1, dt * 8)); camera.lookAt(tcam.lx, ly, tcam.lz);
+  const fov = Math.round(30 + near * 25); if (camera.fov !== fov) { camera.fov = fov; camera.far = 900; camera.updateProjectionMatrix(); }
   scene.fog.near = Math.max(60, d * 1.5); scene.fog.far = Math.max(220, d * 3.4);
 }
+// 확대하면 점점 옆에서 보는 각도로 (학생 시점처럼)
+function autoTilt() { const lim = .25 + clamp((tcam.d - 8) / 110, 0, 1) * .66; if (tcam.pitch > lim) tcam.pitch = lim; }
 function tcamStop() { tcam.follow = ''; if (specOn) { specOn = false; specPid = ''; $('tCam').hidden = true; renderTSide(); renderGameTab(); } }
 function tcamHome() { Object.assign(tcam, TCAM0); tcam.follow = ''; if (specOn) tcamStop(); }
 (() => {
@@ -3057,19 +3064,20 @@ function tcamHome() { Object.assign(tcam, TCAM0); tcam.follow = ''; if (specOn) 
   cv.addEventListener('pointermove', e => {
     if (S.role !== 't') return; const p = P.get(e.pointerId); if (!p) return;
     const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
-    if (P.size >= 2 && g0) { const t = two(); tcam.d = clamp(g0.d0 * g0.d / t.d, 18, 330); tcam.yaw = g0.yaw0 - (t.ang - g0.ang); pan(t.mx - g0.mx, t.my - g0.my); g0.mx = t.mx; g0.my = t.my; tcamStop(); return; }
+    if (P.size >= 2 && g0) { const t = two(); tcam.d = clamp(g0.d0 * g0.d / t.d, 6, 330); autoTilt(); tcam.yaw = g0.yaw0 - (t.ang - g0.ang); if (Math.hypot(t.mx - g0.mx, t.my - g0.my) > 2) { pan(t.mx - g0.mx, t.my - g0.my); tcamStop(); } g0.mx = t.mx; g0.my = t.my; return; }
     if (Math.abs(dx) + Math.abs(dy) < 1) return;
-    if (p.b === 2 || e.shiftKey || e.ctrlKey) { tcam.yaw -= dx * .006; tcam.pitch = clamp(tcam.pitch + dy * .004, .3, 1.45); }
-    else pan(dx, dy);
-    tcamStop();
+    // 가까이(확대) 있을 때는 끌면 둘레를 돌며 보고, 멀리 있을 때는 끌면 이동해요. 오른쪽 버튼·Shift로 반대 동작
+    const orbit = (tcam.d < 70) !== (p.b === 2 || e.shiftKey || e.ctrlKey);
+    if (orbit) { tcam.yaw -= dx * .006; tcam.pitch = clamp(tcam.pitch + dy * .004, .06, 1.45); if (specOn) { const f = tcam.follow; tcamStop(); tcam.follow = f; } }
+    else { pan(dx, dy); tcamStop(); }
   });
   const up = e => { P.delete(e.pointerId); if (P.size < 2) g0 = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  cv.addEventListener('wheel', e => { if (S.role !== 't') return; e.preventDefault(); tcam.d = clamp(tcam.d * (e.deltaY > 0 ? 1.12 : .89), 18, 330); }, { passive: false });
+  cv.addEventListener('wheel', e => { if (S.role !== 't') return; e.preventDefault(); tcam.d = clamp(tcam.d * (e.deltaY > 0 ? 1.12 : .89), 6, 330); autoTilt(); }, { passive: false });
   cv.addEventListener('contextmenu', e => { if (S.role === 't') e.preventDefault(); });
   function doubleTap(sx, sy) {
     const r = cv.getBoundingClientRect(), v = new THREE.Vector3(); let best = '', bd = 45;
     for (const [pid, a] of Object.entries(avatars)) { if (!a.cur || !a.ch.root.visible) continue; v.set(a.cur.x, a.cur.y + 1, a.cur.z).project(camera); const px = (v.x + 1) / 2 * r.width + r.left, py = (1 - v.y) / 2 * r.height + r.top, d = Math.hypot(px - sx, py - sy); if (v.z < 1 && d < bd) { bd = d; best = pid; } }
-    if (best) { tcamStop(); tcam.follow = best; tcam.d = Math.min(tcam.d, 40); toast(`📹 ${S.players[best]?.name || '학생'} 따라가기 · ⌂ 전체 보기로 돌아가요`); return; }
+    if (best) { tcamStop(); tcam.follow = best; tcam.d = Math.min(tcam.d, 14); autoTilt(); toast(`📹 ${S.players[best]?.name || '학생'} 따라가기 · ⌂ 전체 보기로 돌아가요`); return; }
     const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2((sx - r.left) / r.width * 2 - 1, -((sy - r.top) / r.height) * 2 + 1), camera);
     const hit = new THREE.Vector3(); if (ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit)) { tcamStop(); tcam.x = clamp(hit.x, -120, 120); tcam.z = clamp(hit.z, -120, 130); tcam.d = Math.min(tcam.d, 75); }
   }
@@ -3566,7 +3574,7 @@ buildLocks(); buildStars(); buildCrates(); buildChallenges(); buildDevices(); bu
 for (const o of [...rescueV.map(r => r.a), ...rideSpots.map(r => r.a), ...CHAL.flatMap(c => [c.ring, c.lb, c.gf])]) o.visible = false;
 drawMiniBg(); buildCamGrid(); layoutTowers(true); applyLite(); resize();
 requestAnimationFrame(loop);
-window.__fz = { calls: () => renderer.info.render.calls, tris: () => renderer.info.render.triangles, closeQ, S, me, W, EN: () => EN, avatars, inp, camS, lite: v => { S.lite = v; applyLite(); }, doAttack, openQ, renderQ2, ZM, STARS, CRATES, rescueV, rideSpots, CHAL, tcam, pet, tc, mus, frontOn, tp: (x, y, z) => Object.assign(me.body, { x, y, z, vx: 0, vy: 0, vz: 0, zip: null, launched: false }) };
+window.__fz = { calls: () => renderer.info.render.calls, tris: () => renderer.info.render.triangles, closeQ, S, me, W, EN: () => EN, avatars, inp, camS, lite: v => { S.lite = v; applyLite(); }, doAttack, makeChar, scene, camera, renderer, world, openQ, renderQ2, ZM, STARS, CRATES, rescueV, rideSpots, CHAL, tcam, pet, tc, mus, frontOn, tp: (x, y, z) => Object.assign(me.body, { x, y, z, vx: 0, vy: 0, vz: 0, zip: null, launched: false }) };
 
 </script>
 </body>
