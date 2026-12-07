@@ -207,12 +207,65 @@ textarea.dkin{min-height:110px;resize:vertical;line-height:1.5}
 #tRank .rr{display:grid;grid-template-columns:34px 1fr 58px 54px;gap:6px;padding:3px 0;font-weight:800;align-items:center}
 #tRank .rr.top{font-size:19px}
 #tRank .rnm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tRank .rr span{white-space:nowrap}
+#tRank .rr{grid-template-columns:34px 1fr 58px 76px!important}
 .symrow{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 6px}
 .symrow button{min-width:38px;padding:7px 8px;border-radius:9px;background:rgba(255,255,255,.14);color:#fff;font-size:17px;font-weight:800}
 .ctab{display:flex;gap:4px;margin:6px 0 8px}
 .ctab button{flex:1;padding:8px 4px;border-radius:10px;background:#efe8da;font-weight:800;font-size:13px}
 .ctab button.on{background:var(--ink);color:#fff}
 #tbar .pill.dim{opacity:.4}
+#cExam b{color:#ffd84d}#cExam.done b{color:#7dff9a}
+#stampRow{position:fixed;left:10px;top:56px;z-index:21;display:flex;gap:2px;padding:3px 6px;border-radius:12px;font-size:15px;pointer-events:none}
+#stampRow i{font-style:normal;opacity:.28;filter:grayscale(1)}
+#stampRow i.on{opacity:1;filter:none}
+#stampRow i.shut{opacity:.5;text-decoration:line-through}
+#tcWarn{top:92px!important}#tcPop{top:132px!important}
+#rankBtn{pointer-events:auto;padding:8px 14px;border-radius:14px;color:#fff;font-weight:900;font-size:15px;align-self:flex-start}
+#hostTag{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:30;padding:6px 14px;border-radius:12px;font-weight:800;font-size:14px;white-space:nowrap;pointer-events:none}
+#moreMenu .ph{display:none}
+.exrep{text-align:left;margin-top:12px;padding:10px 14px;border-radius:14px;background:rgba(255,216,77,.12)}
+.exrep h3{margin:6px 0}.exrep ol{margin:4px 0;padding-left:22px}.exrep li{margin:4px 0}
+/* 📱 휴대폰 교사 화면 (리모컨처럼) */
+@media (max-width:767px){
+  body.teacher #top{flex-wrap:wrap}
+  body.teacher .hpbox{flex:1 1 100%;max-width:none}
+  body.teacher #top .stat{flex:1;min-width:0}
+  body.teacher #tKills{display:none!important}
+  body.teacher #tRank{top:auto;bottom:96px;left:8px;right:76px;min-width:0;max-height:46vh;overflow:auto;font-size:15px;z-index:26}
+  body.teacher #tRank .rr{grid-template-columns:30px 1fr 54px 64px}
+  body.teacher #tRank.drawer-off{display:none}
+  body.teacher #tbar{left:6px!important;right:6px!important;transform:none!important;bottom:8px;gap:5px;padding:6px;justify-content:space-between;max-width:none!important}
+  body.teacher #tbar .pill{padding:11px 11px;font-size:16px;min-height:44px}
+  body.teacher #tbar .pill .tx{display:none}
+  body.teacher #tMenuBtn{font-size:0!important;padding:11px 12px!important}body.teacher #tMenuBtn::before{content:'🧑‍🏫';font-size:18px}
+  body.teacher #tbar #tStatus{font-size:12.5px;padding:0 2px;max-width:30vw;white-space:normal;line-height:1.2}
+  body.teacher #tbar #tStatus small{display:none}
+  body.teacher #tbar #tBig{font-size:16px;padding:11px 12px;flex:1;min-width:0;white-space:normal;line-height:1.15}
+  body.teacher #tQ,body.teacher #tRes{display:none}
+  body.teacher #moreMenu .ph{display:block}
+  body.teacher #tside{gap:8px;top:54%}
+  body.teacher #tside span{font-size:10px}
+  body.teacher #tChat{display:none!important}
+  body.teacher #tmenu{padding:0}
+  body.teacher #tmenu .tmwrap{width:100%;height:100%;border-radius:0;flex-direction:column}
+  body.teacher #tmenu aside{width:auto!important;padding:8px 8px 0!important}
+  body.teacher #tmenu aside{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;width:100%!important;max-width:100vw;min-width:0;box-sizing:border-box;flex:none!important}
+  body.teacher #tmenu nav{flex:1 1 auto!important;min-width:0}
+  body.teacher #tmenu main{min-width:0;width:100%;box-sizing:border-box}
+  body.teacher #tmenu .tmwrap{overflow:hidden}
+  body.teacher #tmenu aside > *:not(nav):not(.tmclose){display:none}
+  body.teacher #tmenu aside .tmclose{flex:none;margin:0 0 6px!important;padding:10px 12px!important;font-size:14px!important;width:auto!important}
+  body.teacher #tmenu nav{flex-direction:row;overflow-x:auto;gap:4px;flex:none;padding-bottom:6px}
+  body.teacher #tmenu nav button{flex:none;padding:8px 10px;border-radius:14px}
+  body.teacher #tmenu nav button small{display:none}
+  body.teacher #tmenu nav button b{font-size:15px}
+  body.teacher #tmenu main{padding:12px!important;flex:1;overflow:auto}
+  body.teacher #board{width:94vw!important;max-height:70vh}
+  body.teacher #board.endmode{left:3vw!important;width:94vw!important;bottom:90px}
+  body.teacher #hostTag{top:auto;bottom:84px;font-size:12px}
+}
+@media (min-width:768px){#rankBtn{display:none!important}}
 #bars{cursor:pointer;flex-direction:row!important;gap:0!important;padding:5px 4px!important;min-width:0!important;border-radius:14px!important}
 #bars .c{display:flex;flex-direction:column;align-items:center;padding:0 9px;border-left:1px solid rgba(255,255,255,.16);line-height:1.15}
 #bars .c:first-child{border-left:none}
@@ -454,6 +507,7 @@ textarea.dkin{min-height:110px;resize:vertical;line-height:1.5}
 <div id="top" hidden>
   <div class="dk hpbox"><div class="l"><span>🏰 요새 <span id="hpTxt"></span></span><span id="rdTxt"></span></div><div class="hpbar"><i id="hpBar" style="width:100%"></i></div></div>
   <div class="dk" id="tRank" hidden></div>
+  <button class="dk" id="rankBtn" hidden>🏆 순위</button>
   <div class="dk stat" id="tTimer"><b>-</b><small>남은 시간</small></div>
   <div class="dk stat" id="tOnline"><b>0</b><small>👥 접속</small></div>
   <div class="dk stat" id="tKills"><b>0</b><small>⚔️ 잡은 적</small></div>
@@ -463,11 +517,14 @@ textarea.dkin{min-height:110px;resize:vertical;line-height:1.5}
 <!-- 학생 위쪽 -->
 <div id="bars" class="dk" hidden>
   <div class="c"><small>남은 시간</small><b id="sTime">-</b></div>
+  <div class="c" id="cExam" hidden><small>📝 문제</small><b id="exN">0/25</b></div>
   <div class="c"><small>에너지</small><b>⚡<span id="sEnN">0</span><em id="sStar"></em></b></div>
   <div class="c" id="cTower"><small id="tcLbl">내 탑</small><b id="tcH">0칸</b></div>
   <span hidden id="sHp"></span><span hidden id="sHpN"></span><i hidden id="sEn"></i><i hidden id="sSt"></i>
 </div>
+<div id="stampRow" class="dk" hidden></div>
 <div id="tcPop" hidden></div>
+<div id="hostTag" class="dk" hidden>📱 리모컨으로 연결됨 · 진행은 다른 교사 화면이 맡고 있어요</div>
 <div id="tcWarn" hidden><small>문제를 풀어요</small><b id="tcWarnN">10</b></div>
 <div id="warnGlow" hidden></div>
 <canvas id="mini" hidden></canvas>
@@ -506,12 +563,15 @@ textarea.dkin{min-height:110px;resize:vertical;line-height:1.5}
   <button id="tMenuBtn" class="pill">🧑‍🏫 교사 메뉴</button>
   <div id="tStatus">-</div>
   <button id="tBig">게임 시작</button>
-  <button id="tBoss" class="pill">👾 왕슬라임</button>
-  <button id="tQ" class="pill">📚 문제</button>
+  <button id="tPlus" class="pill" hidden>⏱ +2분</button>
+  <button id="tBoss" class="pill"><span class="ic">👾</span><span class="tx"> 왕슬라임</span></button>
+  <button id="tQ" class="pill"><span class="ic">📚</span><span class="tx"> 문제</span></button>
   <button id="tRes" class="pill" title="결과">📊</button>
   <button id="tMore" class="pill">⋯</button>
 </div>
 <div id="moreMenu" class="dk" hidden>
+  <button id="mQ" class="ph">📚 문제</button>
+  <button id="mRes" class="ph">📊 결과</button>
   <button id="mFull">⛶ 전체 화면</button>
   <button id="mLite">🪶 가벼운 모드: 꺼짐</button>
   <button id="mSnd">🔊 소리: 켜짐</button>
@@ -615,6 +675,10 @@ textarea.dkin{min-height:110px;resize:vertical;line-height:1.5}
    <section data-p="set" hidden>
     <h2 class="sh">⚙️ 설정</h2>
     <p class="sd" id="setLock"></p>
+    <details class="grp" open><summary>📝 문제 푸는 방식</summary><div>
+      <div class="seg" id="cfExam"></div>
+      <p class="h" id="cfExamTxt"></p>
+    </div></details>
     <details class="grp" open><summary>🎮 게임 방식</summary><div>
       <div class="seg" id="cfMode"></div>
       <div id="teamOpts"><p class="h">모둠 수</p><div class="seg" id="cfTeams"></div>
@@ -622,7 +686,7 @@ textarea.dkin{min-height:110px;resize:vertical;line-height:1.5}
     </div></details>
     <details class="grp" open><summary>⏱ 라운드</summary><div>
       <p class="h">라운드 수</p><div class="seg" id="cfRounds"></div>
-      <p class="h">한 라운드 탐험 시간 (끝나면 35초 보스전)</p><div class="seg" id="cfTime"></div>
+      <p class="h">한 라운드 탐험 시간 (👾 왕슬라임은 선생님이 부를 때만)</p><div class="seg" id="cfTime"></div>
       <p class="h">난이도 (적과 보스의 세기)</p><div class="seg" id="cfDiff"></div>
     </div></details>
     <details class="grp" open><summary>💡 힌트</summary><div>
@@ -674,7 +738,7 @@ const BOTTOM = ['긴바지', '반바지', '치마', '주름치마'];
 const BCOL = ['#5b6fa8', '#2f3640', '#8a6a4a', '#e85d75', '#7cc4ff', '#f4f1ea', '#6c9a5a', '#b39ddb'];
 const PETS = ['없음', '🐶 강아지', '🐱 고양이', '🐥 병아리', '🐧 펭귄'];
 const PET_KIND = ['', 'dog', 'cat', 'chick', 'penguin'];
-const DEFAULT_CFG = { mode: 'solo', teams: 4, assign: 'choose', rounds: 4, ptime: 150, diff: 2, hint: 1, chat: 1, typing: 1, bossLock: 1, music: 2 };
+const DEFAULT_CFG = { mode: 'solo', teams: 4, assign: 'choose', rounds: 4, ptime: 150, diff: 2, hint: 1, chat: 1, typing: 1, bossLock: 1, music: 2, exam: 1 };
 
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -768,7 +832,7 @@ const THERMO = [
     ['이상 기체 상태 방정식으로 옳은 것은? (PV = nRT / PT = nRV / P = nRTV / PV = nR÷T)', 'PV = nRT', '압력 × 부피 = 몰수 × 기체 상수 × 절대 온도', '보일 법칙과 샤를 법칙을 합친 식이에요.'],
     ['이상 기체의 절대 온도가 높을수록 기체 분자의 평균 운동 에너지가 크다.', 'O', '절대 온도는 기체 분자의 평균 운동 에너지에 비례한다.', '온도는 분자가 얼마나 활발히 움직이는지를 나타내요.'],
     ['27 ℃를 절대 온도로 나타내면 몇 K일까?', '300/300K', 'T(K) = t(℃) + 273 = 300 K', '절대 온도 = 섭씨 온도 + 273'],
-    ['찌그러진 탁구공을 뜨거운 물에 넣으면 펴지는 현상과 가장 관계 깊은 것은? (온도가 높아지면 기체 부피가 커진다 / 압력이 낮아지면 기체 온도가 낮아진다 / 기체 분자 수가 늘어난다 / 공의 질량이 커진다)', '온도가 높아지면 기체 부피가 커진다', '공 속 기체의 온도가 높아지면 부피가 커지려 하므로 찌그러진 곳이 펴진다.', '공 속 기체를 데우면 어떻게 될까요?'],
+    ['찌그러진 탁구공을 뜨거운 물에 넣으면 펴지는 현상과 가장 관계 깊은 것은? (온도가 높아지면 기체의 압력이 커진다 / 압력이 낮아지면 기체 온도가 낮아진다 / 기체 분자 수가 늘어난다 / 공의 질량이 커진다)', '온도가 높아지면 기체의 압력이 커진다', '공 속 기체는 부피가 거의 그대로인 채 온도가 올라 압력이 커지고, 그 압력이 찌그러진 곳을 밀어낸다.', '공 속 기체를 데우면 어떻게 될까요?'],
     ['부피가 일정한 용기 속 기체의 온도를 높이면 기체의 압력은 낮아진다.', 'X', '부피가 일정하면 압력은 절대 온도에 비례하여 커진다.', '분자가 벽에 더 세게, 더 자주 부딪혀요.'],
   ]],
   ['④ 열역학 제1법칙과 열역학 과정', [
@@ -793,7 +857,7 @@ const THERMO = [
     ['열은 스스로 저온의 물체에서 고온의 물체로 이동하지 않는다.', 'O', '열은 저절로 고온에서 저온으로만 이동한다. (열역학 제2법칙)', '뜨거운 물과 찬물을 섞으면 어떻게 되나요?'],
     ['열효율이 1(100%)인 열기관은 만들 수 없다.', 'O', '저열원으로 방출하는 열 Q₂가 0일 수 없으므로 열효율은 항상 1보다 작다.', '저열원으로 버리는 열이 0이 될 수 있을까요?'],
     ['물에 떨어뜨린 잉크가 퍼진 뒤 저절로 다시 한 방울로 모이지 않는 것처럼, 한쪽 방향으로만 저절로 일어나는 현상은? (비가역 현상 / 가역 현상 / 단열 현상 / 등온 현상)', '비가역 현상', '저절로 일어난 변화가 저절로 처음 상태로 되돌아가지 않는 현상을 비가역 현상이라 한다.', '거꾸로 되돌아갈 수 없는 현상이에요.'],
-    ['자연에서 저절로 일어나는 변화는 엔트로피가 증가하는 방향으로 일어난다.', 'O', '고립계에서 자발적 변화는 엔트로피(무질서도)가 증가하는 방향으로 일어난다.', '엔트로피는 무질서한 정도예요.'],
+    ['고립계(외부와 열·물질 출입이 없는 계)에서 저절로 일어나는 변화는 엔트로피가 증가하는 방향으로 일어난다.', 'O', '고립계에서 자발적 변화는 엔트로피(무질서도)가 증가하는 방향으로 일어난다.', '엔트로피는 무질서한 정도예요.'],
     ['열역학 제2법칙은 에너지가 보존된다는 법칙이다.', 'X', '에너지 보존은 제1법칙이고, 제2법칙은 변화가 일어나는 방향을 알려 준다.', '에너지 보존은 몇 법칙일까요?'],
     ['냉장고는 외부에서 일을 해 주어야 내부의 열을 바깥으로 내보낼 수 있다.', 'O', '열을 저온에서 고온으로 옮기려면 외부에서 일을 해 주어야 한다.', '열이 저절로 차가운 곳에서 뜨거운 곳으로 갈까요?'],
     ['칸막이를 열어 기체가 빈 공간 쪽으로 퍼지는 확산이 일어나면 엔트로피는? (증가한다 / 감소한다 / 그대로다)', '증가한다', '기체 분자가 더 넓은 공간에 퍼지면 무질서도가 커져 엔트로피가 증가한다.', '분자들이 더 넓게 흩어지면 무질서도는?'],
@@ -801,6 +865,35 @@ const THERMO = [
 ].map(([name, list]) => ({ name, items: list.map(([q, a, e, h]) => cleanItem({ q, a, e, h })) }));
 const THERMO_ALL = { name: '열역학 전체 (역학과 에너지 2단원)', items: THERMO.flatMap(s => s.items) };
 const BANK_DEFAULT = THERMO_ALL.items;
+/* 📝 12월 시험 대비 (선생님이 확정한 25문제) — 시험 대비 모드에서 모든 학생이 모두 풀어요 */
+const SIT = '[상황] 반지름이 r인 원 궤도를 따라 등속 원운동하는 물체에, 원 궤도면과 나란한 방향으로 평행광선을 비추었다. 빛에 수직으로 세운 스크린에 물체의 그림자가 생긴다.\n';
+const EXAM = { name: '📝 12월 시험 대비 (25문제)', exam: 1, items: [
+  ['건축물의 단열 성능을 높이는 방법으로 옳지 않은 것은?\n(이중창을 설치한다 / 벽 속에 단열재를 넣는다 / 열전도율이 큰 금속 창틀을 쓴다 / 창틀의 틈새를 막는다)', '열전도율이 큰 금속 창틀을 쓴다', '금속은 열전도율이 커서 열이 잘 빠져나가요. 단열에는 열전도율이 작은 재료를 써야 해요.', '열이 잘 통하는 재료를 쓰면 어떻게 될까요?'],
+  ['이중창 사이의 공기층은 열전도율이 작아서 전도로 빠져나가는 열을 줄인다.', 'O', '공기는 열전도율이 작아서 두 유리 사이의 공기층이 열의 전도를 막아 줘요.', '공기는 열을 잘 전달할까요?'],
+  ['일정량의 기체가 외부로부터 1500 J의 열을 흡수하고 외부에 500 J의 일을 하였다. 이 과정에서 기체의 내부 에너지 변화량은 몇 J일까?', '1000/1000J/+1000/+1000J', 'Q = ΔU + W (W는 기체가 외부에 한 일)에서 ΔU = Q − W = 1500 − 500 = 1000 J', 'Q = ΔU + W'],
+  ['부피가 일정한 상태에서 기체를 가열하면, 기체가 흡수한 열은 모두 기체의 내부 에너지 증가에 쓰인다.', 'O', '부피가 변하지 않으면 기체가 외부에 하는 일 W = 0이므로 Q = ΔU예요.', '부피가 변하지 않으면 기체가 하는 일은?'],
+  ['일정량의 기체에서 온도가 일정할 때, 기체의 압력과 부피가 서로 반비례한다는 법칙의 이름은?', '보일 법칙/보일/보일의 법칙/보일법칙', '온도가 일정하면 PV = 일정 (보일 법칙)', 'ㅂㅇ 법칙'],
+  ['일정량의 기체에서 압력이 일정할 때, 기체의 부피가 절대 온도에 비례한다는 법칙의 이름은?', '샤를 법칙/샤를/샤를의 법칙/샤를법칙', '압력이 일정하면 V ∝ T (T는 절대 온도, 샤를 법칙)', 'ㅅㄹ 법칙'],
+  ['일정량의 기체에서 온도가 일정할 때 압력을 2배로 하면 부피는?\n(2배 / 4배 / 절반 / 그대로)', '절반', 'PV = 일정이므로 P가 2배가 되면 V는 절반이 돼요.', 'PV = 일정'],
+  ['다음 현상 중 보일 법칙으로 설명할 수 있는 것은? (단, 온도 변화는 무시한다)\n(높은 산에 올라가면 과자 봉지가 부풀어 오른다 / 열기구 속 공기를 데우면 풍선이 부푼다 / 여름철 자동차 타이어의 압력이 높아진다 / 액체 질소에 넣은 풍선이 쪼그라든다)', '높은 산에 올라가면 과자 봉지가 부풀어 오른다', '높은 곳은 바깥 압력이 낮아서 봉지 속 기체의 부피가 커져요. 온도가 일정할 때 압력과 부피의 관계 → 보일 법칙', '온도는 그대로이고 바깥 압력이 바뀌는 상황은?'],
+  ['샤를 법칙에서 기체의 부피는 섭씨온도에 비례한다.', 'X', '기체의 부피는 절대 온도(K)에 비례해요. 섭씨온도와는 일차 관계일 뿐 비례하지 않아요.', '0 ℃일 때 기체의 부피가 0일까요?'],
+  ['열기관에 대한 설명으로 옳은 것은?\n(고열원에서 흡수한 열의 일부만 일로 바꾸고 나머지는 저열원으로 내보낸다 / 흡수한 열을 모두 일로 바꾼다 / 저열원에서 열을 흡수해 고열원으로 내보낸다 / 열효율은 1보다 클 수 있다)', '고열원에서 흡수한 열의 일부만 일로 바꾸고 나머지는 저열원으로 내보낸다', 'Q₁ = W + Q₂, 열효율 e = W ÷ Q₁ < 1. 저열원에서 열을 흡수해 고열원으로 보내는 것은 냉동기예요.', '열기관은 흡수한 열을 모두 일로 바꿀 수 있을까요?'],
+  ['열효율이 100%인 열기관을 만들 수 있다.', 'X', '열역학 제2법칙: 흡수한 열을 모두 일로 바꾸는 열기관은 만들 수 없어서 열효율은 항상 1보다 작아요.', '열역학 제2법칙'],
+  ['열기관이 고열원에서 1000 J의 열을 흡수하고 저열원으로 600 J의 열을 방출하였다. 이 열기관의 열효율은? (소수로 답하기)', '0.4/40%/40/.4', 'W = Q₁ − Q₂ = 1000 − 600 = 400 J, e = W ÷ Q₁ = 400 ÷ 1000 = 0.4', 'e = W ÷ Q₁'],
+  ['비가역 과정이 아닌 것은?\n(잉크가 물에 퍼진다 / 뜨거운 물과 찬물이 섞인다 / 마찰로 열이 생긴다 / 마찰과 공기 저항이 없는 진자의 운동)', '마찰과 공기 저항이 없는 진자의 운동', '에너지 손실이 없는 이상적인 진자는 처음 상태로 되돌아갈 수 있어 가역 과정으로 봐요. (실제 진자는 마찰 때문에 비가역이에요.)', '저절로 처음 상태로 돌아갈 수 있는 것은?'],
+  ['고립계(외부와 열·물질 출입이 없는 계)에서 자연적으로 일어나는 과정은 엔트로피가 증가하는 방향으로 진행한다.', 'O', '열역학 제2법칙: 고립계에서 자연 과정은 엔트로피(무질서도)가 증가하는 방향으로 일어나요.', '엔트로피는 무질서한 정도예요.'],
+  ['초음파는 진동수가 약 20000 Hz보다 커서 사람의 귀로 들을 수 없는 음파이다.', 'O', '사람이 들을 수 있는 소리의 진동수는 약 20 Hz ~ 20000 Hz예요.', '사람이 들을 수 있는 진동수 범위는?'],
+  ['초음파는 매질이 없는 진공에서도 전달된다.', 'X', '초음파도 음파라서 매질이 있어야 전달돼요.', '소리는 무엇을 통해 전달될까요?'],
+  ['초음파를 이용하는 예가 아닌 것은?\n(태아 진단 / 어군 탐지기 / 초음파 세척기 / 전자레인지)', '전자레인지', '전자레인지는 초음파가 아니라 전자기파인 마이크로파를 이용해요.', '전자기파를 쓰는 것은?'],
+  ['횡파는 매질의 진동 방향이 파동의 진행 방향과 수직인 파동이다.', 'O', '횡파: 진동 방향 ⟂ 진행 방향 / 종파: 진동 방향 ∥ 진행 방향', '횡 = 가로'],
+  ['공기 중의 소리(음파)는 종파이다.', 'O', '공기 분자가 소리의 진행 방향과 나란하게 진동하며 빽빽한 곳과 성긴 곳이 생겨요.', '소밀파라고도 해요.'],
+  ['지진파의 P파는 횡파이다.', 'X', 'P파는 종파이고, S파가 횡파예요.', 'P파는 먼저 도착하는 파동이에요.'],
+  ['한 파동이 매질 A에서 매질 B로 진행할 때, 파동의 진동수는 변하지 않는다.', 'O', '진동수는 파원이 정해요. 매질이 바뀌면 속력과 파장이 바뀌어요 (v = fλ).', '진동수를 정하는 것은 무엇일까요?'],
+  [SIT + '스크린에 생긴 그림자는 단진동을 한다.', 'O', '등속 원운동을 옆에서 비춘 그림자(투영)는 진동 중심을 기준으로 왕복하는 단진동이에요.', '그림자는 직선 위를 왔다 갔다 해요.'],
+  [SIT + '그림자가 진동 중심에서 r만큼 떨어진 양 끝에 왔을 때, 그림자의 속도는 0이다.', 'O', '양 끝에서 그림자는 방향을 바꾸므로 그 순간 속도가 0이에요. (물체 자체는 계속 원운동해요.)', '그림자가 방향을 바꾸는 곳이에요.'],
+  [SIT + '그림자가 진동 중심을 지날 때, 그림자의 속력이 가장 크다.', 'O', '진동 중심에서 그림자의 속력은 물체의 원운동 속력과 같아 가장 커요.', '물체가 빛과 수직으로 움직이는 순간은?'],
+  ['한 파동이 속력이 더 느린 매질로 진행하면, 파장은 짧아진다.', 'O', '진동수 f는 그대로이므로 v = fλ에서 속력 v가 작아지면 파장 λ도 짧아져요.', 'v = fλ, 진동수는 그대로'],
+].map(([q, a, e, h]) => cleanItem({ q, a, e, h })) };
 
 /* =========================================================
    네트워크 : 데모(같은 컴퓨터의 탭끼리) / Firebase Realtime DB
@@ -937,7 +1030,8 @@ const S = {
 const now = () => Date.now() + (S.net?.offset || 0);
 // 게임 시간: 잠깐 멈춤 동안은 흐르지 않아요
 const gnow = () => { const st = S.state; return (st.paused ? st.pauseAt : now()) - (st.pauseAcc || 0); };
-const cfg = () => ({ ...DEFAULT_CFG, ...(S.state.cfg || {}) });
+// 📝 시험 대비 모드: 15분 1라운드, 모든 동네를 처음부터 열어요
+const cfg = () => { const c = { ...DEFAULT_CFG, ...(S.state.cfg || {}) }; if (c.exam) { c.rounds = 1; c.ptime = 900; } return c; };
 
 const renderer = new THREE.WebGLRenderer({ antialias: !isPhone, powerPreference: 'high-performance' });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1973,14 +2067,19 @@ function loadSets() {
     s = [THERMO_ALL, ...THERMO, ...s.filter(x => x && x.name !== '통합과학 맛보기')];
     ls.set('fz_thermo1', true); S.setIdx = 0; ls.set('fz_zsets', { forest: 1, desert: 2, snow: 3, volcano: 4, beach: 5, maze: 6 });
   }
-  if (!s.length) s = [THERMO_ALL];
+  if (!ls.get('fz_exam1', false)) { // 12월: 시험 대비 25문제를 맨 앞에 넣고 기본으로 골라요. 고친 기본 세트로 바꿔요.
+    const fresh = [THERMO_ALL, ...THERMO]; s = s.map(x => fresh.find(f => f.name === x?.name) || x).filter(x => x && x.name !== EXAM.name);
+    s = [EXAM, ...s]; const z = ls.get('fz_zsets', {}); for (const k in z) z[k] = +z[k] + 1; ls.set('fz_zsets', z);
+    ls.set('fz_exam1', true); S.setIdx = 0;
+  }
+  if (!s.length) s = [EXAM, THERMO_ALL];
   S.sets = s; if (S.setIdx >= s.length) S.setIdx = 0; S.zsets = ls.get('fz_zsets', {}); saveSets();
 }
 const saveSets = () => { ls.set('fz_sets', S.sets); ls.set('fz_setidx', S.setIdx); ls.set('fz_zsets', S.zsets); };
 const T = { arr: {}, blocked: 0, leaked: 0, hpDirty: false, lastTowerW: 0, towerCache: '', bossSum: 0 };
 function startTeacher() {
-  S.role = 't'; $('join').hidden = true; $('tbar').hidden = false; $('top').hidden = false; $('tside').hidden = false;
-  loadSets(); S.log = ls.get('fz_log:' + S.room, []);
+  S.role = 't'; document.body.classList.add('teacher'); $('join').hidden = true; if (innerWidth < 768) $('tRank').classList.add('drawer-off'); $('tbar').hidden = false; $('top').hidden = false; $('tside').hidden = false;
+  loadSets(); S.log = ls.get('fz_log:' + S.room, []); startHostBeat();
   S.net.on('state', v => { const prev = S.state; S.state = v || {}; onTState(prev); });
   S.net.on('players', v => { S.players = v || {}; layoutTowers(); renderStu(); renderGameTab(); renderTStatus(); });
   S.net.on('stats', v => { S.stats = v || {}; renderStu(); });
@@ -2011,20 +2110,21 @@ function onTState(prev) {
 function renderTStatus() {
   const st = S.state, c = cfg(), n = playerList().length; let s = '', b = '';
   switch (st.phase) {
-    case 'lobby': s = `대기실 <small>학생 ${n}명 · ${c.mode === 'team' ? c.teams + '모둠 모둠전' : '개인전'} · ${c.rounds}라운드</small>`; b = '▶ 게임 시작'; break;
-    case 'play': s = `${st.round}라운드 · 탐험 중 <small>시간이 끝나면 결과로 가요</small>`; b = '⏹ 라운드 끝내기'; break;
+    case 'lobby': s = `대기실 · ${n}명 <small>${c.exam ? '📝 시험 대비 · ' + (S.sets?.[S.setIdx]?.items.length || 0) + '문제 · 15분' : (c.mode === 'team' ? c.teams + '모둠 모둠전' : '개인전') + ' · ' + c.rounds + '라운드'}</small>`; b = '▶ 게임 시작'; break;
+    case 'play': { const dn = c.exam ? playerList().filter(p => (S.stats[p.id]?.exN || 0) >= (S.quiz.def?.length || 99)).length : -1; s = c.exam ? `탐험 중 · 📝 ${dn}/${n}명 완료` : `${st.round}라운드 · 탐험 중 <small>시간이 끝나면 결과로 가요</small>`; b = c.exam ? '⏹ 끝내기' : '⏹ 라운드 끝내기'; break; }
     case 'boss': s = `${st.round}라운드 · 보스전!`; b = '⏩ 결과 보기'; break;
     case 'result': s = `${st.round}라운드 결과`; b = st.round >= c.rounds ? '🏆 최종 결과' : '▶ 다음 라운드'; break;
     case 'end': s = '게임 끝'; b = '↩ 대기실로'; break;
     default: s = '-'; b = '-';
   }
   if (st.paused) s = '⏸ 잠깐 멈춤 <small>게임 탭에서 계속</small>';
-  $('tStatus').innerHTML = s; $('tBig').textContent = b; $('tBoss').classList.toggle('dim', st.phase !== 'play' || !!st.paused);
+  if ($('tStatus').innerHTML !== s) $('tStatus').innerHTML = s; if ($('tBig').textContent !== b) $('tBig').textContent = b; $('tBoss').classList.toggle('dim', st.phase !== 'play' || !!st.paused); $('tPlus').hidden = st.phase !== 'play';
 }
 $('tBig').onclick = () => { const p = S.state.phase; if (S.state.paused) return togglePause(); if (p === 'lobby') startGame(); else if (p === 'play') { if (confirm('이번 라운드를 끝내고 결과를 볼까요?')) finishRound(); } else if (p === 'boss') finishRound(); else if (p === 'result') { if (S.state.round >= cfg().rounds) endGame(); else startRound(S.state.round + 1); } else if (p === 'end') toLobby(); };
 function diffN() { return { 1: 26, 2: 20, 3: 15 }[cfg().diff] || 20; }
 function waveFor(round) { const c = cfg(), np = Math.max(1, playerList().length); return { t0: gnow() + 2500, seed: hashStr(S.state.gid + ':' + round), n: Math.min(600, Math.max(12, Math.round(np * c.ptime / diffN() * (.85 + .1 * (round - 1))))), dur: c.ptime * 1000 }; }
 function quizForZones() {
+  if (cfg().exam) { const def = (S.sets[S.setIdx]?.items || []).map(cleanItem).filter(x => x.k); return { def, exam: 1, names: {} }; }
   const def = (S.sets[S.setIdx]?.items || []).map(cleanItem).filter(x => x.k);
   const out = {}; ZONES.forEach((z, i) => { const si = S.zsets?.[z.key]; const set = si != null && S.sets[si] ? S.sets[si] : null; const items = set ? set.items.map(cleanItem).filter(x => x.k) : []; out['z' + i] = items.length ? items : def; });
   out.def = def; out.names = {}; ZONES.forEach((z, i) => { const si = S.zsets?.[z.key]; if (si != null && S.sets[si]) out.names['z' + i] = S.sets[si].name; }); return out;
@@ -2084,6 +2184,7 @@ function teacherTick() {
   const t = gnow();
   $('tTimer').querySelector('b').textContent = st.endsAt ? fmtT(st.endsAt - t) : '-';
   $('tOnline').querySelector('b').textContent = playerList().filter(p => p.on !== false).length;
+  if (!isHost()) { renderTRank(); renderTStatus(); return; }
   // 탑 높이·등불
   const ids = computeTowerIds(), team = cfg().mode === 'team', base = team ? Math.max(1, Math.round(playerList().length / ids.length)) : 1;
   const tw = {}; for (const tid of ids) {
@@ -2116,7 +2217,7 @@ function teacherTick() {
     if (hp <= 0 && !S._bossWin) { S._bossWin = st.round; banner('🎉 왕슬라임을 물리쳤다!', 2200); SND.win(); setTimeout(finishRound, 1800); }
   } else S._bossWin = 0;
   if (st.phase === 'play' && st.endsAt && t >= st.endsAt && !S._adv) { S._adv = 1; finishRound().finally(() => S._adv = 0); }
-  renderTRank();
+  renderTRank(); renderTStatus();
   if (st.phase === 'boss' && st.endsAt && t >= st.endsAt) finishRound();
   botsTick();
   // 중계 카메라
@@ -2128,7 +2229,7 @@ function showRoundBoard() {
   <div class="nums"><div>⚔️ 학생들이 잡은 적<b>${L.kills}</b></div><div>🧱 탑이 막은 적<b>${L.blocked}</b></div><div>💥 요새를 친 적<b>${L.leaked}</b></div><div>👾 보스<b>${L.boss === 'win' ? '승리!' : L.boss === 'none' ? '안 나옴' : '놓침'}</b><small>${L.boss === 'win' ? '요새 +' + L.heal : L.boss === 'none' ? '-' : '요새 −' + L.dmg}</small></div></div>
   <div class="mini">🏰 요새 체력 ${L.hpAfter} / ${S.state.hpMax}</div>
   <h3 style="margin-top:10px">가장 높은 ${cfg().mode === 'team' ? '초소' : '탑'}</h3>
-  <div class="pod">${(L.top || []).map((x, i) => `<div class="${i === 0 ? 'p1' : ''}">${['🥇', '🥈', '🥉'][i]}<b>${esc(x.name)}</b>🧱${x.h}칸 · 막음 ${x.b}</div>`).join('')}</div>`;
+  <div class="pod">${(L.top || []).map((x, i) => `<div class="${i === 0 ? 'p1' : ''}">${['🥇', '🥈', '🥉'][i]}<b>${esc(x.name)}</b>🧱${x.h}칸 · 막음 ${x.b}</div>`).join('')}</div>${examReportHTML()}`;
 }
 function qByKey(k) { return qFromKey(String(k)); }
 function showEndBoard() {
@@ -2140,7 +2241,7 @@ function showEndBoard() {
   ${E.ace ? `<p>⚔️ 용사: <b>${esc(E.ace.name)}</b> (괴물 ${E.ace.n}마리)</p>` : ''}${E.helper ? `<p>🤝 도우미: <b>${esc(E.helper.name)}</b> (친구 ${E.helper.n}번 도움)</p>` : ''}
   ${zrows ? `<h3 style="margin-top:10px">🗺 구역별 정답률</h3><table class="ztab" style="max-width:420px;margin:0 auto"><tr><th>구역</th><th>정답률</th><th>맞힘 / 푼 수</th></tr>${zrows}</table>` : ''}
   ${E.hard?.length ? `<h3 style="margin-top:10px">📌 많이 틀린 문제</h3><ul>${E.hard.map(h => { const it = qByKey(h.k); return it ? `<li>${esc(splitOpts(it.q)?.text || it.q)}<br><small>정답: ${esc(it.a)} · ${h.n}번 틀림${it.e ? ' · ' + esc(it.e) : ''}</small></li>` : ''; }).join('')}</ul>` : ''}
-  ${E.hintHard?.length ? `<h3 style="margin-top:10px">💡 힌트를 많이 쓴 문제</h3><ul>${E.hintHard.map(h => { const it = qByKey(h.k); return it ? `<li>${esc(splitOpts(it.q)?.text || it.q)}<br><small>힌트 ${h.n}번 · 정답: ${esc(it.a.split('/')[0])}</small></li>` : ''; }).join('')}</ul>` : ''}`;
+  ${examReportHTML()}${E.hintHard?.length ? `<h3 style="margin-top:10px">💡 힌트를 많이 쓴 문제</h3><ul>${E.hintHard.map(h => { const it = qByKey(h.k); return it ? `<li>${esc(splitOpts(it.q)?.text || it.q)}<br><small>힌트 ${h.n}번 · 정답: ${esc(it.a.split('/')[0])}</small></li>` : ''; }).join('')}</ul>` : ''}`;
 }
 /* 교사 메뉴 */
 function openMenu(tab) { $('tmenu').hidden = false; if (tab) selTab(tab); renderQR(); renderStu(true); renderQ(); renderSettings(); renderGameTab(); }
@@ -2156,7 +2257,10 @@ function renderTMenu() {
   renderTSide();
   $('tmClose').onclick = closeMenu; $('tMenuBtn').onclick = () => $('tmenu').hidden ? openMenu() : closeMenu();
   $('tBoss').onclick = () => { if (S.state.phase !== 'play' || S.state.paused) return toast('👾 왕슬라임은 탐험 중에만 부를 수 있어요'); if (confirm('👾 왕슬라임을 부를까요? 모든 학생이 보스전을 시작해요')) startBoss(); };
-  $('rbHome').onclick = () => tcamHome(); $('tMore').onclick = () => $('moreMenu').hidden = !$('moreMenu').hidden;
+  $('rbHome').onclick = () => tcamHome();
+  $('tPlus').onclick = () => { const st = S.state; if (st.phase !== 'play' || !st.endsAt) return; S.net.update('state', { endsAt: st.endsAt + 120000 }); toast('⏱ 2분 늘렸어요'); };
+  $('mQ').onclick = () => { $('moreMenu').hidden = true; openMenu('q'); }; $('mRes').onclick = () => { $('moreMenu').hidden = true; $('tRes').onclick(); };
+  $('rankBtn').onclick = () => { $('tRank').classList.toggle('drawer-off'); rankT = 0; }; $('tMore').onclick = () => $('moreMenu').hidden = !$('moreMenu').hidden;
   $('mLite').onclick = () => { S.lite = !S.lite; ls.set('fz_lite', S.lite); applyLite(); renderTSide(); };
   $('mSnd').onclick = () => { SND.on = !SND.on; ls.set('fz_snd', SND.on); $('mSnd').textContent = '🔊 소리: ' + (SND.on ? '켜짐' : '꺼짐'); };
   $('mSnd').textContent = '🔊 소리: ' + (SND.on ? '켜짐' : '꺼짐');
@@ -2198,12 +2302,14 @@ function renderSettings() {
   if (S.role !== 't') return; const c = cfg(), lock = S.state.phase && S.state.phase !== 'lobby';
   $('setLock').textContent = lock ? '🔒 게임 중에는 게임 방식과 라운드를 바꿀 수 없어요. 대기실에서 바꿔 주세요.' : '게임 방식, 라운드 시간, 난이도를 정해요. 게임을 시작하기 전에 바꿀 수 있어요.';
   const save = (k, v) => { const n = { ...c, [k]: v }; ls.set('fz_cfg', n); S.net.update('state', { cfg: n }); };
+  segFill('cfExam', [[1, '📝 시험 대비<br><small>고른 세트를 모두 다 풀기</small>'], [0, '🗺 일반<br><small>동네마다 소단원</small>']], c.exam ? 1 : 0, v => save('exam', +v), lock);
+  $('cfExamTxt').textContent = c.exam ? `모든 학생이 「${S.sets?.[S.setIdx]?.name || ''}」 세트를 빠짐없이 풀어요. 순서만 학생마다 섞이고, 15분 1라운드로 진행해요. 한 동네에서 3문제를 풀면 다른 동네로 가야 해요.` : '동네마다 연결한 소단원 세트가 나오고, 라운드마다 새 동네가 열려요.';
   segFill('cfMode', [['solo', '🙋 개인전<br><small>학생마다 탑 하나</small>'], ['team', '👥 모둠전<br><small>모둠마다 초소 하나</small>']], c.mode, v => save('mode', v), lock);
   $('teamOpts').hidden = c.mode !== 'team';
   segFill('cfTeams', [2, 3, 4, 5, 6, 7, 8].map(n => [n, n + '모둠']), c.teams, v => save('teams', +v), lock);
   segFill('cfAssign', [['choose', '학생이 고르기'], ['auto', '자동으로 고르게']], c.assign, v => save('assign', v), lock);
-  segFill('cfRounds', [2, 3, 4, 5, 6].map(n => [n, n + '라운드']), c.rounds, v => save('rounds', +v), lock);
-  segFill('cfTime', [[90, '1분 30초'], [120, '2분'], [150, '2분 30초'], [180, '3분'], [240, '4분']], c.ptime, v => save('ptime', +v), lock);
+  segFill('cfRounds', [2, 3, 4, 5, 6].map(n => [n, n + '라운드']), c.rounds, v => save('rounds', +v), lock || c.exam);
+  segFill('cfTime', [[90, '1분 30초'], [120, '2분'], [150, '2분 30초'], [180, '3분'], [240, '4분']], c.ptime, v => save('ptime', +v), lock || c.exam);
   segFill('cfDiff', [[1, '쉬움'], [2, '보통'], [3, '어려움']], c.diff, v => save('diff', +v), lock);
   segFill('cfHint', [[1, '💡 힌트 켜기'], [0, '힌트 끄기']], c.hint ? 1 : 0, v => save('hint', +v));
   segFill('cfChat', [[1, '켜기'], [0, '끄기']], c.chat ? 1 : 0, v => save('chat', +v));
@@ -2280,7 +2386,7 @@ function cellKey(x, z) { return 'c' + clamp(Math.floor((x + ISL) / 32), 0, 5) + 
 /* =========================================================
    라운드마다 동네 열기
    ========================================================= */
-function openZonesFor(r, rounds) { const all = [0, 1, 2, 3, 4, 5]; if (rounds <= 1) return all; if (rounds === 2) return r <= 1 ? [0, 1, 2] : all; return r <= 1 ? [0, 1] : r === 2 ? [0, 1, 2, 3] : all; }
+function openZonesFor(r, rounds) { const all = [0, 1, 2, 3, 4, 5]; if (rounds <= 1 || cfg().exam) return all; if (rounds === 2) return r <= 1 ? [0, 1, 2] : all; return r <= 1 ? [0, 1] : r === 2 ? [0, 1, 2, 3] : all; }
 function openZones() { const o = S.state.open; return Array.isArray(o) ? o : o ? Object.values(o) : [0, 1, 2, 3, 4, 5]; }
 function zoneLocked(zi) { if (zi == null || zi < 0) return false; const p = S.state.phase; if (!p || p === 'lobby') return false; return !openZones().includes(zi); }
 function lockedAt(x, z) { return zoneLocked(zoneIdx(x, z)); }
@@ -3019,11 +3125,11 @@ function camTower(dt) { const T = towersV[myTid()]; if (!T) { tc.view = 0; retur
 let rankT = 0;
 function renderTRank() {
   if (S.role !== 't' || performance.now() - rankT < 1000) return; rankT = performance.now();
-  const box = $('tRank'), st = S.state; box.hidden = !st.phase || st.phase === 'lobby' || st.phase === 'end'; if (box.hidden) return;
+  const box = $('tRank'), st = S.state; box.hidden = !st.phase || st.phase === 'lobby' || st.phase === 'end'; $('rankBtn').hidden = box.hidden; if (box.hidden) return;
   const team = cfg().mode === 'team', ids = computeTowerIds();
   const kills = tid => towerMembers(tid).reduce((s, p) => s + (S.stats[p.id]?.kills || 0), 0);
   const rows = ids.map(tid => ({ tid, h: S.towers[tid]?.h || 0, k: kills(tid), c: towerMembers(tid).reduce((s, p) => s + (S.stats[p.id]?.c || 0), 0) })).sort((a, b) => b.h - a.h || b.c - a.c).slice(0, 8);
-  box.innerHTML = `<div class="rh">🏆 실시간 ${team ? '모둠' : ''} 순위</div>` + rows.map((r, i) => `<div class="rr${i < 3 ? ' top' : ''}"><span class="rn">${['🥇', '🥈', '🥉'][i] || (i + 1)}</span><span class="rnm" style="${team ? `color:${towerColor(r.tid)}` : ''}">${esc(towerName(r.tid))}${towerMembers(r.tid).some(p => S.stats[p.id]?.zz) ? ' 💤' : ''}</span><span>🧱${r.h}</span><span>⚔️${r.k}</span></div>`).join('');
+  box.innerHTML = `<div class="rh">🏆 실시간 ${team ? '모둠' : ''} 순위</div>` + rows.map((r, i) => `<div class="rr${i < 3 ? ' top' : ''}"><span class="rn">${['🥇', '🥈', '🥉'][i] || (i + 1)}</span><span class="rnm" style="${team ? `color:${towerColor(r.tid)}` : ''}">${esc(towerName(r.tid))}${towerMembers(r.tid).some(p => S.stats[p.id]?.zz) ? ' 💤' : ''}</span><span>🧱${r.h}</span><span>${S.quiz?.exam ? '📝' + towerMembers(r.tid).reduce((s, p) => s + (S.stats[p.id]?.exN || 0), 0) + '/' + (S.quiz.def?.length || 0) * Math.max(1, towerMembers(r.tid).length) : '⚔️' + r.k}</span></div>`).join('');
 }
 
 /* =========================================================
@@ -3035,7 +3141,7 @@ function camFront(dt) { const b = me.body, R = me.ride ? RIDES[me.ride.k].seat :
 /* =========================================================
    🎥 교사 자유 카메라 (끌기 · 확대 · 돌리기 · 두 번 탭)
    ========================================================= */
-const TCAM0 = { x: 0, z: 14, d: 265, yaw: 0, pitch: Math.atan2(1.25, 1) };
+const TCAM0 = { x: 0, z: 14, d: innerWidth < innerHeight ? 440 : 265, yaw: 0, pitch: Math.atan2(1.25, 1) };
 const tcam = { ...TCAM0, lx: 0, lz: 14, follow: '' };
 function camOverviewFree(dt) {
   if (tcam.follow) { const a = avatars[tcam.follow]; if (a?.cur) { tcam.x += (a.cur.x - tcam.x) * Math.min(1, dt * 4); tcam.z += (a.cur.z - tcam.z) * Math.min(1, dt * 4); } else tcam.follow = ''; }
@@ -3242,6 +3348,95 @@ $('rulesShare').onclick = () => { rules.share = !rules.share; if (!rules.share) 
 addEventListener('keydown', e => { if ($('rulesOv').hidden || e.target.tagName === 'INPUT') return; if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); if (rules.i < SLIDES.length - 2) { rules.i++; renderRules(); } } if (e.key === 'ArrowLeft') { if (rules.i > 0) { rules.i--; renderRules(); } } if (e.key === 'Escape') closeRules(); });
 
 /* =========================================================
+   📝 시험 대비 모드 : 고른 세트 하나를 모든 학생이 모두 풀어요 (순서만 학생마다 섞기)
+   ========================================================= */
+const ex = { key: '', order: [], retried: new Set(), rv: 0, streakArea: '', streak: 0, closed: '', stamps: new Set(), doneTold: false };
+// 푼 문제 번호 모음 (문제가 많아도 되게 "3,5,7" 글자로 저장해요)
+const toSet = s => new Set(String(s || '').split(',').filter(x => x !== '').map(Number));
+const fromSet = s => [...s].sort((a, b) => a - b).join(',');
+function examOn() { return !!S.quiz?.exam; }
+function examList() { return S.quiz?.def || []; }
+function exInit() {
+  const list = examList(), key = me.gid + ':' + list.length + ':' + (list[0]?.q || '').slice(0, 20);
+  if (ex.key === key) { // 다시 들어온 학생: 저장된 진도를 늦게 받아도 합쳐요
+    if (me.s.exb !== ex.lastB) { ex.lastB = me.s.exb; toSet(me.s.exb).forEach(i => me.exDone.add(i)); toSet(me.s.exo).forEach(i => me.exOk.add(i)); Object.keys(me.s.exst || {}).forEach(k => ex.stamps.add(k)); }
+    return;
+  }
+  ex.key = key; ex.lastB = me.s.exb;
+  const r = rng(hashStr(S.id + ':' + me.gid + ':exam')), o = list.map((_, i) => i);
+  for (let a = o.length - 1; a > 0; a--) { const b = Math.floor(r() * (a + 1)); [o[a], o[b]] = [o[b], o[a]]; }
+  ex.order = o; ex.retried = new Set(); ex.rv = 0; ex.streakArea = ''; ex.streak = 0; ex.closed = ''; ex.doneTold = false;
+  me.exDone = toSet(me.s.exb); me.exOk = toSet(me.s.exo); ex.stamps = new Set(Object.keys(me.s.exst || {}));
+  me.retry = (me.retry || []).filter(x => x.lk !== 'exam');
+}
+function exN() { return me.exDone ? me.exDone.size : 0; }
+function pickExam() {
+  exInit(); const list = examList(), n = list.length; if (!n) return null;
+  const answered = (me.s.c || 0) + (me.s.w || 0);
+  const mk = qi => ({ qi, qz: 'def', zi: zoneIdx(me.body.x, me.body.z), lk: 'exam', it: list[qi] });
+  // 틀린 문제: 3문제 뒤에 한 번 다시
+  const due = (me.retry || []).find(x => x.lk === 'exam' && x.at <= answered);
+  if (due) { me.retry = me.retry.filter(x => x !== due); return mk(due.qi); }
+  // 아직 안 푼 문제 (학생마다 섞인 순서)
+  const pend = new Set((me.retry || []).filter(x => x.lk === 'exam').map(x => x.qi));
+  for (const i of ex.order) if (!me.exDone.has(i) && !pend.has(i)) return mk(i);
+  // 다 풀었으면: 아직 못 맞힌 문제 → 없으면 처음부터 다시 (같은 문제들만)
+  const wrong = ex.order.filter(i => !me.exOk.has(i) && !pend.has(i));
+  const pool = wrong.length ? wrong : ex.order;
+  return mk(pool[ex.rv++ % pool.length]);
+}
+// 문제를 푼 뒤 (resolveQ에서 불러요)
+function examAfter(q, ok, up) {
+  if (q.lk !== 'exam') return;
+  const before = exN();
+  exInit(); me.exDone.add(q.qi); if (ok) me.exOk.add(q.qi);
+  if (!ok && !ex.retried.has(q.qi)) { ex.retried.add(q.qi); (me.retry ||= []).push({ lk: 'exam', qi: q.qi, at: (up.c || 0) + (up.w || 0) + 3 }); }
+  // 동네 도장 · 한 동네에서 3문제를 풀면 다른 동네로
+  const area = areaAt(me.body.x, me.body.z)?.key || 'plaza';
+  if (area === ex.streakArea) ex.streak++; else { ex.streakArea = area; ex.streak = 1; if (ex.closed && ex.closed !== area) ex.closed = ''; }
+  const stNew = !ex.stamps.has(area); ex.stamps.add(area);
+  up.exb = fromSet(me.exDone); up.exo = fromSet(me.exOk); up.exN = exN(); up.exst = Object.fromEntries([...ex.stamps].map(k => [k, 1]));
+  if (q.kind !== 'boss' && ex.streak >= 3 && area !== 'plaza') { ex.closed = area; const nm = AREAS.find(a => a.key === area); setTimeout(() => toast(`${nm?.ic || '🗺'} ${nm?.name || '이 동네'} 문제는 여기까지! 다른 동네 상자를 찾아요`, 3500), 1000); }
+  else if (stNew && area !== 'plaza') { const nm = AREAS.find(a => a.key === area); setTimeout(() => toast(`${nm?.ic || ''} ${nm?.name || ''} 도장 받았어요!`, 2000), 1000); }
+  if (before < examList().length && exN() >= examList().length && !ex.doneTold) { ex.doneTold = true; setTimeout(() => { banner(`🎉 ${examList().length}문제 완료!`, 2600); toast(me.exOk.size < examList().length ? '이제 틀렸던 문제를 다시 풀어요' : '모두 맞혔어요! 처음부터 한 번 더 복습해요', 4000); SND.win(); }, 1200); }
+}
+function examChestOpen(c) { return !examOn() || !ex.closed || (areaAt(c.x, c.z)?.key || 'plaza') !== ex.closed; }
+/* 학생 화면: 📝 진도 · 동네 도장 */
+const STAMP_AREAS = ['forest', 'desert', 'snow', 'volcano', 'beach', 'maze', 'hill', 'lake'];
+function renderExamTop() {
+  const on = examOn() && ['play', 'boss', 'result'].includes(S.state.phase);
+  $('cExam').hidden = !on; $('stampRow').hidden = !on; if (!on) return;
+  exInit(); const n = examList().length, k = exN();
+  $('exN').textContent = `${k}/${n}`; $('cExam').classList.toggle('done', k >= n);
+  $('stampRow').innerHTML = STAMP_AREAS.map(key => { const a = AREAS.find(x => x.key === key); return `<i class="${ex.stamps.has(key) ? 'on' : ''} ${ex.closed === key ? 'shut' : ''}" title="${a?.name || ''}">${a?.ic || '·'}</i>`; }).join('');
+}
+/* 교사 화면: 시험 결과 (다 못 푼 학생 · 많이 틀린 문제) */
+function examReportHTML() {
+  if (!S.quiz?.exam) return '';
+  const list = examList(), n = list.length, ps = playerList();
+  const unfin = ps.map(p => ({ name: p.name, k: S.stats[p.id]?.exN || 0 })).filter(x => x.k < n).sort((a, b) => a.k - b.k);
+  const wq = {}; for (const s of Object.values(S.stats || {})) for (const [k, v] of Object.entries(s?.wq || {})) wq[k] = (wq[k] || 0) + (v || 0);
+  const hard = Object.entries(wq).filter(([k]) => k.startsWith('def:')).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const done = ps.length - unfin.length;
+  return `<div class="exrep"><h3>📝 시험 대비 결과 · 다 푼 학생 ${done}/${ps.length}명</h3>
+  ${unfin.length ? `<p class="mini">다 못 푼 학생: ${unfin.map(x => `<b>${esc(x.name)}</b> ${x.k}/${n}`).join(' · ')}</p>` : '<p class="mini">🎉 모든 학생이 다 풀었어요!</p>'}
+  ${hard.length ? `<h3>❌ 많이 틀린 문제</h3><ol>${hard.map(([k, v]) => { const it = list[+k.split(':')[1]]; return it ? `<li>${esc((splitOpts(it.q)?.text || it.q).replace(/^\[상황\][^\n]*\n/, ''))}<br><small>${v}번 틀림 · 정답: ${esc(String(it.a).split('/')[0])}</small></li>` : ''; }).join('')}</ol>` : ''}</div>`;
+}
+
+/* =========================================================
+   🖥 + 📱 교사 화면 두 개: 먼저 연 화면이 진행 담당, 나중에 연 화면은 리모컨
+   ========================================================= */
+S.tid = Math.random().toString(36).slice(2, 9);
+let hostInfo = null;
+function isHost() { if (S.role !== 't') return false; const h = hostInfo; return !h || h.id === S.tid || now() - (h.t || 0) > 7000; }
+function renderHostTag() { $('hostTag').hidden = S.role !== 't' || isHost(); }
+function startHostBeat() {
+  S.net.on('host', v => { hostInfo = v || null; renderHostTag(); });
+  const beat = () => { if (S.role === 't' && isHost()) S.net.set('host', { id: S.tid, t: now() }); renderHostTag(); };
+  setTimeout(beat, 1200); setInterval(beat, 2000);
+}
+
+/* =========================================================
    학생
    ========================================================= */
 const me = { body: makeBody(0, 0, 10.5), ch: null, energy: 0, chestT: {}, goldR: {}, q: null, posT: 0, posKey: '', cell: '', subs: {}, s: {}, gid: '', wrong: [], killQ: 0, atkT: 0, plateT: 0, plateId: '', plateW: 0, doorDone: {}, doorCd: 0, lastZone: '', inv: 0 };
@@ -3323,6 +3518,7 @@ function quizKeyFor(zi) {
 }
 // 같은 문제 세트를 쓰는 곳끼리 순서를 함께 써서, 한 바퀴 다 풀기 전에는 같은 문제가 다시 나오지 않아요
 function pickQ(zi) {
+  if (examOn()) return pickExam();
   const { qz, zi: z } = quizKeyFor(zi); const list = S.quiz[qz] || []; if (!list.length) return null;
   const lk = listKey(list); me.qp ||= {}; me.qorder ||= {}; me.retry ||= [];
   const retry = me.retry.find(x => x.lk === lk && x.at <= (me.s.c || 0) + (me.s.w || 0));
@@ -3401,12 +3597,13 @@ function resolveQ(ok, remote) {
     if (q.kind === 'revenge' && q.chest) { delete me.revenge[q.chest.c.id]; (me.revDone ||= new Set()).add(q.key); styleChest(q.chest); }
     SND.ok(); setTimeout(() => SND.coin(), 120); me.ch.setFace('happy', 1000); flyItem(q.kind);
   } else {
-    (me.retry ||= []).push({ lk: q.lk, qi: q.qi, at: up.c + up.w + 3 });
+    if (q.lk !== 'exam') (me.retry ||= []).push({ lk: q.lk, qi: q.qi, at: up.c + up.w + 3 });
     up.wq = { ...(s.wq || {}), [key]: ((s.wq || {})[key] || 0) + 1 };
     if (!me.wrong.includes(key)) { me.wrong.push(key); ls.set(`fz_wrong:${S.room}:${me.gid}`, me.wrong); }
     if (q.kind === 'revenge' && q.chest) { delete me.revenge[q.chest.c.id]; styleChest(q.chest); }
     SND.no(); me.ch.setFace('sad', 1600);
   }
+  examAfter(q, ok, up);
   if (q.hint) { up.hints = (s.hints || 0) + 1; up.hq = { ...(s.hq || {}), [key]: ((s.hq || {})[key] || 0) + 1 }; }
   if (q.zi >= 0) { const zc = { ...(s.zc || {}) }; const v = zc[q.zi] || [0, 0]; zc[q.zi] = [v[0] + (ok ? 1 : 0), v[1] + (ok ? 0 : 1)]; up.zc = zc; }
   Object.assign(me.s, up); S.net.update('stats/' + S.id, up);
@@ -3503,7 +3700,7 @@ function studentFrame(dt, t) {
       else if (k === 'locked') { if (!me.lockT || performance.now() - me.lockT > 3000) { me.lockT = performance.now(); toast('🔒 그 동네는 아직 잠겨 있어요'); } }
     });
     // 상자
-    for (const v of chestV) if (v.g.visible && Math.hypot(v.c.x - b.x, v.c.z - b.z) < 1.3 && Math.abs(v.c.y - b.y) < 1.4 && b.dizzy <= 0) { const rk = me.revenge?.[v.c.id]; if (rk) openQ('revenge', { chest: v, key: rk, zi: v.c.zone }); else openQ(v.c.gold ? 'gold' : 'chest', { chest: v, zi: v.c.zone }); if (rk || !v.c.gold) me.chestT[v.c.id] = gnow() + 25000; else me.goldR[v.c.id] = me.gid + st.round; break; }
+    for (const v of chestV) if (v.g.visible && Math.hypot(v.c.x - b.x, v.c.z - b.z) < 1.3 && Math.abs(v.c.y - b.y) < 1.4 && b.dizzy <= 0) { const rk = me.revenge?.[v.c.id]; if (rk) openQ('revenge', { chest: v, key: rk, zi: v.c.zone }); else openQ(v.c.gold ? 'gold' : 'chest', { chest: v, zi: v.c.zone }); if (rk || !v.c.gold) me.chestT[v.c.id] = gnow() + (examOn() ? 10000 : 25000); else me.goldR[v.c.id] = me.gid + st.round; break; }
     stepZoneMobs(dt); stepSlimes(dt); stepDoor(); stepSos(); stepChallenges(dt); stepQPops(dt, t);
   } else if (st.phase === 'boss' && !st.paused && !me.q) { openQ('boss'); }
   else if (!play) { b.vx = b.vz = 0; }
@@ -3517,7 +3714,7 @@ function studentFrame(dt, t) {
   $('dizzy').hidden = !(b.dizzy > 0) || me.q;
   // 상자 보이기
   const gt = gnow();
-  for (const v of chestV) { const vis = st.phase === 'play' && !lockedAt(v.c.x, v.c.z) && (me.revenge?.[v.c.id] ? true : v.c.gold ? me.goldR[v.c.id] !== me.gid + st.round : !(me.chestT[v.c.id] > gt)); v.g.visible = vis; if (vis) { v.q.position.y = 1.6 + Math.sin(t * 2.5 + v.c.id) * .12; v.lid.rotation.x = Math.hypot(v.c.x - b.x, v.c.z - b.z) < 4 ? -Math.abs(Math.sin(t * 6)) * .25 : 0; } }
+  for (const v of chestV) { const vis = st.phase === 'play' && !lockedAt(v.c.x, v.c.z) && examChestOpen(v.c) && (me.revenge?.[v.c.id] ? true : v.c.gold ? me.goldR[v.c.id] !== me.gid + st.round : !(me.chestT[v.c.id] > gt)); v.g.visible = vis; if (vis) { v.q.position.y = 1.6 + Math.sin(t * 2.5 + v.c.id) * .12; v.lid.rotation.x = Math.hypot(v.c.x - b.x, v.c.z - b.z) < 4 ? -Math.abs(Math.sin(t * 6)) * .25 : 0; } }
   // 카메라
   if (tc.view > 0) { tc.view -= dt; camTower(dt); } else if (st.phase === 'end') camPodium(dt); else if (st.phase === 'boss') camBoss(dt); else if (me.front && !me.q) camFront(dt); else camFollow(dt, b.x, b.y, b.z, b.ry, play && Math.hypot(b.vx, b.vz) > 1 && !b.zip);
   sun.position.set(b.x + 30, 50, b.z + 20); sun.target.position.set(b.x, 0, b.z);
@@ -3527,7 +3724,7 @@ function studentFrame(dt, t) {
   $('sEn').style.width = (me.energy / EN_MAX * 100) + '%'; $('sEnN').textContent = me.energy;
   $('sSt').style.width = (b.stamina * 100) + '%';
   $('sTime').textContent = st.endsAt && ['play', 'boss'].includes(st.phase) ? fmtT(st.endsAt - gt) : '-';
-  renderTop(dt); stepIdle(dt);
+  renderTop(dt); stepIdle(dt); renderExamTop();
   const a = areaAt(b.x, b.z), zi = zoneIdx(b.x, b.z);
   const zt = a ? `${a.ic} ${a.name}${zi >= 0 && S.quiz.names?.['z' + zi] ? ' · ' + S.quiz.names['z' + zi] : ''}` : '🌊 바다';
   if (zt !== me.lastZone) { me.lastZone = zt; $('zoneTag').textContent = zt; }
@@ -3574,7 +3771,7 @@ buildLocks(); buildStars(); buildCrates(); buildChallenges(); buildDevices(); bu
 for (const o of [...rescueV.map(r => r.a), ...rideSpots.map(r => r.a), ...CHAL.flatMap(c => [c.ring, c.lb, c.gf])]) o.visible = false;
 drawMiniBg(); buildCamGrid(); layoutTowers(true); applyLite(); resize();
 requestAnimationFrame(loop);
-window.__fz = { calls: () => renderer.info.render.calls, tris: () => renderer.info.render.triangles, closeQ, S, me, W, EN: () => EN, avatars, inp, camS, lite: v => { S.lite = v; applyLite(); }, doAttack, makeChar, scene, camera, renderer, world, openQ, renderQ2, ZM, STARS, CRATES, rescueV, rideSpots, CHAL, tcam, pet, tc, mus, frontOn, tp: (x, y, z) => Object.assign(me.body, { x, y, z, vx: 0, vy: 0, vz: 0, zip: null, launched: false }) };
+window.__fz = { calls: () => renderer.info.render.calls, tris: () => renderer.info.render.triangles, closeQ, S, me, W, EN: () => EN, avatars, inp, camS, lite: v => { S.lite = v; applyLite(); }, doAttack, ex, makeChar, scene, camera, renderer, world, openQ, renderQ2, ZM, STARS, CRATES, rescueV, rideSpots, CHAL, tcam, pet, tc, mus, frontOn, tp: (x, y, z) => Object.assign(me.body, { x, y, z, vx: 0, vy: 0, vz: 0, zip: null, launched: false }) };
 
 </script>
 </body>
