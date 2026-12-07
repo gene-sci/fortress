@@ -898,6 +898,7 @@ const EXAM = { name: '📝 12월 시험 대비 (25문제)', exam: 1, items: [
 /* =========================================================
    네트워크 : 데모(같은 컴퓨터의 탭끼리) / Firebase Realtime DB
    ========================================================= */
+const clean = v => v === undefined ? null : JSON.parse(JSON.stringify(v));
 function getPath(o, p) { for (const k of p.split('/').filter(Boolean)) { if (o == null) return undefined; o = o[k]; } return o; }
 function setPath(o, p, v) {
   const ks = p.split('/').filter(Boolean); let c = o;
@@ -950,9 +951,10 @@ async function makeFirebaseNet(room) {
   const r = p => D.ref(db, base + (p ? '/' + p : ''));
   const net = {
     offset: 0,
-    set: (p, v) => D.set(r(p), v ?? null),
+    // Firebase는 값 안에 undefined가 있으면 오류를 내요 → 보내기 전에 빼요
+    set: (p, v) => D.set(r(p), clean(v) ?? null).catch(e => console.warn('set', p, e)),
     remove: p => D.remove(r(p)),
-    update: (p, o) => D.update(r(p), o),
+    update: (p, o) => D.update(r(p), clean(o) || {}).catch(e => console.warn('update', p, e)),
     on: (p, cb) => D.onValue(r(p), s => cb(s.val() ?? undefined)),
     get: async p => (await D.get(r(p))).val() ?? undefined,
     onDisconnect: (p, v) => D.onDisconnect(r(p)).set(v),
@@ -3580,7 +3582,7 @@ function resolveQ(ok, remote) {
   const q = me.q; if (!q || q.fb) return;
   wakeUp(); const s = me.s, t = gnow(), r = S.state.round, reduced = !!(q.hint || q.sos);
   const st = ok ? (reduced ? (s.st || 0) : (s.st || 0) + 1) : 0, bonus = ok && !reduced && st % 3 === 0;
-  const up = { c: (s.c || 0) + (ok ? 1 : 0), w: (s.w || 0) + (ok ? 0 : 1), st, lastAns: t, qp: me.qp };
+  const up = { c: (s.c || 0) + (ok ? 1 : 0), w: (s.w || 0) + (ok ? 0 : 1), st, lastAns: t, qp: me.qp || {} };
   const key = q.qz + ':' + q.qi; let gain = '';
   if (ok) {
     up.lastOk = t;
@@ -3606,7 +3608,7 @@ function resolveQ(ok, remote) {
   examAfter(q, ok, up);
   if (q.hint) { up.hints = (s.hints || 0) + 1; up.hq = { ...(s.hq || {}), [key]: ((s.hq || {})[key] || 0) + 1 }; }
   if (q.zi >= 0) { const zc = { ...(s.zc || {}) }; const v = zc[q.zi] || [0, 0]; zc[q.zi] = [v[0] + (ok ? 1 : 0), v[1] + (ok ? 0 : 1)]; up.zc = zc; }
-  Object.assign(me.s, up); S.net.update('stats/' + S.id, up);
+  Object.assign(me.s, up); try { S.net.update('stats/' + S.id, up); } catch (e) { console.warn(e); }
   ls.set(`fz_en:${S.room}:${me.gid}`, me.energy);
   q.fb = { ok, gain, remote }; renderQ2();
   if (q.sos) setTimeout(() => S.net.remove('sos/' + S.id), 3000);
