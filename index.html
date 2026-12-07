@@ -221,6 +221,14 @@ textarea.dkin{min-height:110px;resize:vertical;line-height:1.5}
 #stampRow i.on{opacity:1;filter:none}
 #stampRow i.shut{opacity:.5;text-decoration:line-through}
 #tcWarn{top:92px!important}#tcPop{top:132px!important}
+#mapBtn{pointer-events:auto;padding:8px 14px;border-radius:14px;color:#fff;font-weight:900;font-size:15px;align-self:flex-start}
+#tMap{position:fixed;left:12px;bottom:96px;width:210px;height:210px;z-index:19;border-radius:16px;border:3px solid rgba(255,255,255,.6);background:#6cc3ea;cursor:pointer}
+#bigMap{position:fixed;inset:0;z-index:55;background:rgba(10,8,16,.5);display:flex;align-items:center;justify-content:center;padding:10px}
+.bmbox{width:min(92vw,62vh,560px);padding:12px;border-radius:20px}
+.bmhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:18px}
+.bmhead button{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:18px}
+#bigCv{width:100%;aspect-ratio:1;border-radius:14px;display:block;cursor:pointer;background:#6cc3ea}
+#bigNote{margin:8px 2px 0;font-size:14px;font-weight:700;text-align:center;opacity:.9}
 #rankBtn{pointer-events:auto;padding:8px 14px;border-radius:14px;color:#fff;font-weight:900;font-size:15px;align-self:flex-start}
 #hostTag{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:30;padding:6px 14px;border-radius:12px;font-weight:800;font-size:14px;white-space:nowrap;pointer-events:none}
 #moreMenu .ph{display:none}
@@ -264,8 +272,10 @@ textarea.dkin{min-height:110px;resize:vertical;line-height:1.5}
   body.teacher #board{width:94vw!important;max-height:70vh}
   body.teacher #board.endmode{left:3vw!important;width:94vw!important;bottom:90px}
   body.teacher #hostTag{top:auto;bottom:84px;font-size:12px}
+  body.teacher #tMap{display:none;left:8px;bottom:96px;width:min(64vw,270px);height:min(64vw,270px);z-index:27}
+  body.teacher #tMap.show{display:block}
 }
-@media (min-width:768px){#rankBtn{display:none!important}}
+@media (min-width:768px){#rankBtn,#mapBtn{display:none!important}}
 #bars{cursor:pointer;flex-direction:row!important;gap:0!important;padding:5px 4px!important;min-width:0!important;border-radius:14px!important}
 #bars .c{display:flex;flex-direction:column;align-items:center;padding:0 9px;border-left:1px solid rgba(255,255,255,.16);line-height:1.15}
 #bars .c:first-child{border-left:none}
@@ -321,7 +331,7 @@ textarea.dkin{min-height:110px;resize:vertical;line-height:1.5}
 #rulesShare.on{background:var(--gold2);color:var(--ink)}
 .rnav .hdots i{width:14px;height:14px}.rnav .hdots i.on{width:36px}
 @media (max-width:700px){#bars .b.tm small.hq{display:none}}
-#mini{position:fixed;right:10px;top:10px;width:128px;height:128px;border-radius:50%;z-index:21;background:rgba(18,16,24,.55);border:3px solid rgba(255,255,255,.5)}
+#mini{position:fixed;right:10px;top:10px;width:128px;height:128px;border-radius:16px;cursor:pointer;z-index:21;background:rgba(18,16,24,.55);border:3px solid rgba(255,255,255,.5)}
 #bars{position:fixed;left:10px;top:10px;z-index:21;display:flex;flex-direction:column;gap:6px;padding:8px 12px;min-width:210px}
 #bars .b{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800}
 #bars .b span:first-child{width:22px;text-align:center}
@@ -439,7 +449,7 @@ textarea.dkin{min-height:110px;resize:vertical;line-height:1.5}
 #chatPanel .cin button{padding:0 16px;border-radius:12px;background:var(--gold);color:var(--ink);font-weight:900;font-size:16px}
 #side button .dotn{position:absolute;top:4px;right:6px;width:12px;height:12px;border-radius:50%;background:#ff4d6d}
 #side button{position:relative}
-#tChat{position:fixed;left:12px;bottom:104px;z-index:20;width:min(380px,30vw);display:flex;flex-direction:column;gap:5px;pointer-events:none}
+#tChat{position:fixed;left:236px;bottom:104px;z-index:20;width:min(380px,30vw);display:flex;flex-direction:column;gap:5px;pointer-events:none}
 #tChat div{background:rgba(18,16,24,.72);color:#fff;padding:7px 12px;border-radius:14px;font-size:17px;font-weight:700;line-height:1.35}
 #tChat div b{color:#ffd84d}
 #tChat div.T b{color:#7dff9a}
@@ -508,6 +518,7 @@ textarea.dkin{min-height:110px;resize:vertical;line-height:1.5}
   <div class="dk hpbox"><div class="l"><span>🏰 요새 <span id="hpTxt"></span></span><span id="rdTxt"></span></div><div class="hpbar"><i id="hpBar" style="width:100%"></i></div></div>
   <div class="dk" id="tRank" hidden></div>
   <button class="dk" id="rankBtn" hidden>🏆 순위</button>
+  <button class="dk" id="mapBtn" hidden>🗺 지도</button>
   <div class="dk stat" id="tTimer"><b>-</b><small>남은 시간</small></div>
   <div class="dk stat" id="tOnline"><b>0</b><small>👥 접속</small></div>
   <div class="dk stat" id="tKills"><b>0</b><small>⚔️ 잡은 적</small></div>
@@ -523,6 +534,8 @@ textarea.dkin{min-height:110px;resize:vertical;line-height:1.5}
   <span hidden id="sHp"></span><span hidden id="sHpN"></span><i hidden id="sEn"></i><i hidden id="sSt"></i>
 </div>
 <div id="stampRow" class="dk" hidden></div>
+<canvas id="tMap" hidden></canvas>
+<div id="bigMap" hidden><div class="bmbox dk"><div class="bmhead"><b>🗺 섬 지도</b><button id="bigClose">✕</button></div><canvas id="bigCv"></canvas><p id="bigNote"></p></div></div>
 <div id="tcPop" hidden></div>
 <div id="hostTag" class="dk" hidden>📱 리모컨으로 연결됨 · 진행은 다른 교사 화면이 맡고 있어요</div>
 <div id="tcWarn" hidden><small>문제를 풀어요</small><b id="tcWarnN">10</b></div>
@@ -1940,30 +1953,7 @@ function drawMiniBg() {
   c.fillStyle = 'rgba(80,60,40,.5)'; for (const b of W.solids) if (b.y1 > 1.2 && (b.x1 - b.x0) * (b.z1 - b.z0) > 1) c.fillRect((b.x0 + ISL) * s, (b.z0 + ISL) * s, (b.x1 - b.x0) * s, (b.z1 - b.z0) * s);
   c.fillStyle = '#cdb68a'; c.fillRect((-6 + ISL) * s, (-6 + ISL) * s, 12 * s, 12 * s);
 }
-function drawMini(px, pz, ry) {
-  const cv = $('mini'); if (cv.hidden) return; const sz = cv.clientWidth; if (cv.width !== sz * 2) { cv.width = cv.height = sz * 2; }
-  const c = cv.getContext('2d'), W2 = cv.width, R = W2 / 2, view = 46, s = R / view, bs = 384 / (ISL * 2);
-  c.save(); c.clearRect(0, 0, W2, W2); c.beginPath(); c.arc(R, R, R, 0, Math.PI * 2); c.clip();
-  c.translate(R, R); c.rotate(camS.yaw);
-  const fog = areaAt(px, pz)?.key === 'maze' && px + 64 < -3 && pz + 64 < -3;
-  c.globalAlpha = fog ? .25 : 1;
-  c.drawImage(miniBg, (px + ISL) * bs - view, (pz + ISL) * bs - view, view * 2, view * 2, -R, -R, W2, W2);
-  c.globalAlpha = 1;
-  c.fillStyle = 'rgba(70,70,90,.62)'; ZONES.forEach((zz, zi) => { if (zoneLocked(zi)) c.fillRect((zz.cx - 32 - px) * s, (zz.cz - 32 - pz) * s, 64 * s, 64 * s); });
-  const dot = (x, z, col, r) => { c.fillStyle = col; c.beginPath(); c.arc((x - px) * s, (z - pz) * s, r, 0, Math.PI * 2); c.fill(); };
-  if (!fog) {
-    for (const v of chestV) if (v.g.visible) dot(v.c.x, v.c.z, v.c.gold ? '#ffd84d' : '#ffffff', v.c.gold ? 7 : 5);
-    for (const tp of W.teles) if (S.found?.[tp.id]) dot(tp.x, tp.z, '#3fae4a', 6);
-  }
-  const t = gnow();
-  for (const e of EN) { if (e.dead) continue; const sx = enemyS(e, t); if (sx < 0 || sx >= LANES[e.lane].L) continue; enemyWorld(e, t, ew); if (Math.abs(ew.x - px) < view && Math.abs(ew.z - pz) < view) dot(ew.x, ew.z, '#ff4d6d', 4); }
-  for (const a of Object.values(avatars)) if (a.cur && a.ch.root.visible) dot(a.cur.x, a.cur.z, '#7cc4ff', 4);
-  for (const v of chestV) if (v.g.visible && me.revenge?.[v.c.id]) dot(v.c.x, v.c.z, '#ff6b2d', 7);
-  sosDots(c, px, pz, s);
-  c.restore();
-  c.save(); c.translate(R, R); c.rotate(camS.yaw - ry + Math.PI); c.fillStyle = '#ffd84d'; c.strokeStyle = '#1e1b18'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -10); c.lineTo(7, 8); c.lineTo(0, 4); c.lineTo(-7, 8); c.closePath(); c.fill(); c.stroke(); c.restore();
-  c.fillStyle = '#fff'; c.font = 'bold 18px sans-serif'; c.textAlign = 'center'; c.fillText('N', R + Math.sin(-camS.yaw) * (R - 14) * -1, R - Math.cos(camS.yaw) * (R - 14) + 6);
-}
+function drawMini(px, pz, ry) { const cv = $('mini'); if (cv.hidden) return; const sz = cv.clientWidth; if (cv.width !== sz * 2) cv.width = cv.height = sz * 2; drawIsland(cv, { small: true }); }
 
 /* =========================================================
    공통 화면
@@ -2080,7 +2070,7 @@ function loadSets() {
 const saveSets = () => { ls.set('fz_sets', S.sets); ls.set('fz_setidx', S.setIdx); ls.set('fz_zsets', S.zsets); };
 const T = { arr: {}, blocked: 0, leaked: 0, hpDirty: false, lastTowerW: 0, towerCache: '', bossSum: 0 };
 function startTeacher() {
-  S.role = 't'; document.body.classList.add('teacher'); $('join').hidden = true; if (innerWidth < 768) $('tRank').classList.add('drawer-off'); $('tbar').hidden = false; $('top').hidden = false; $('tside').hidden = false;
+  S.role = 't'; document.body.classList.add('teacher'); $('tMap').hidden = false; $('mapBtn').hidden = false; $('join').hidden = true; if (innerWidth < 768) $('tRank').classList.add('drawer-off'); $('tbar').hidden = false; $('top').hidden = false; $('tside').hidden = false;
   loadSets(); S.log = ls.get('fz_log:' + S.room, []); startHostBeat();
   S.net.on('state', v => { const prev = S.state; S.state = v || {}; onTState(prev); });
   S.net.on('players', v => { S.players = v || {}; layoutTowers(); renderStu(); renderGameTab(); renderTStatus(); });
@@ -2262,7 +2252,7 @@ function renderTMenu() {
   $('rbHome').onclick = () => tcamHome();
   $('tPlus').onclick = () => { const st = S.state; if (st.phase !== 'play' || !st.endsAt) return; S.net.update('state', { endsAt: st.endsAt + 120000 }); toast('⏱ 2분 늘렸어요'); };
   $('mQ').onclick = () => { $('moreMenu').hidden = true; openMenu('q'); }; $('mRes').onclick = () => { $('moreMenu').hidden = true; $('tRes').onclick(); };
-  $('rankBtn').onclick = () => { $('tRank').classList.toggle('drawer-off'); rankT = 0; }; $('tMore').onclick = () => $('moreMenu').hidden = !$('moreMenu').hidden;
+  $('rankBtn').onclick = () => { if (!$('tRank').classList.toggle('drawer-off')) $('tMap').classList.remove('show'); rankT = 0; }; $('tMore').onclick = () => $('moreMenu').hidden = !$('moreMenu').hidden;
   $('mLite').onclick = () => { S.lite = !S.lite; ls.set('fz_lite', S.lite); applyLite(); renderTSide(); };
   $('mSnd').onclick = () => { SND.on = !SND.on; ls.set('fz_snd', SND.on); $('mSnd').textContent = '🔊 소리: ' + (SND.on ? '켜짐' : '꺼짐'); };
   $('mSnd').textContent = '🔊 소리: ' + (SND.on ? '켜짐' : '꺼짐');
@@ -3127,7 +3117,7 @@ function camTower(dt) { const T = towersV[myTid()]; if (!T) { tc.view = 0; retur
 let rankT = 0;
 function renderTRank() {
   if (S.role !== 't' || performance.now() - rankT < 1000) return; rankT = performance.now();
-  const box = $('tRank'), st = S.state; box.hidden = !st.phase || st.phase === 'lobby' || st.phase === 'end'; $('rankBtn').hidden = box.hidden; if (box.hidden) return;
+  const box = $('tRank'), st = S.state; box.hidden = !st.phase || st.phase === 'lobby' || st.phase === 'end'; $('rankBtn').hidden = box.hidden; $('mapBtn').hidden = false; if (box.hidden) return;
   const team = cfg().mode === 'team', ids = computeTowerIds();
   const kills = tid => towerMembers(tid).reduce((s, p) => s + (S.stats[p.id]?.kills || 0), 0);
   const rows = ids.map(tid => ({ tid, h: S.towers[tid]?.h || 0, k: kills(tid), c: towerMembers(tid).reduce((s, p) => s + (S.stats[p.id]?.c || 0), 0) })).sort((a, b) => b.h - a.h || b.c - a.c).slice(0, 8);
@@ -3439,6 +3429,90 @@ function startHostBeat() {
 }
 
 /* =========================================================
+   🗺 섬 전체 지도 (학생 미니맵 · 큰 지도 · 교사 지도)
+   ========================================================= */
+// 동네 입구 (길이 동네로 들어가는 곳)
+const ENTR = { forest: [0, -38], desert: [64, -38], snow: [64, 38], volcano: [0, 38], beach: [-64, 38], maze: [-64, -38], hill: [38, 0], lake: [-38, 0], plaza: [0, 18] };
+const WARP_CD = 20;
+function drawIsland(cv, o = {}) {
+  const W2 = cv.width, c = cv.getContext('2d'), s = W2 / (ISL * 2), m = W2 / 2, stu = S.role === 's';
+  c.clearRect(0, 0, W2, W2); c.drawImage(miniBg, 0, 0, 384, 384, 0, 0, W2, W2);
+  c.save(); c.translate(m, m);
+  const box = (a, col) => { c.fillStyle = col; c.fillRect((a.cx - 32) * s, (a.cz - 32) * s, 64 * s, 64 * s); };
+  ZONES.forEach((z, zi) => { if (zoneLocked(zi)) box(z, 'rgba(60,60,80,.62)'); });
+  const exOn = stu && typeof examOn === 'function' && examOn();
+  if (exOn && ex.closed) { const a = AREAS.find(x => x.key === ex.closed); if (a) box(a, 'rgba(40,40,60,.5)'); }
+  // 동네 아이콘 (+ 도장 ✓)
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const a of AREAS) {
+    const fs = Math.max(10, Math.round(W2 / (o.small ? 11 : 13))); c.font = `${fs}px sans-serif`;
+    c.globalAlpha = a.key !== 'plaza' && AREAS.indexOf(a) >= 0 && ZONES.includes(a) && zoneLocked(ZONES.indexOf(a)) ? .45 : 1;
+    c.fillText(a.key === 'plaza' ? '🏰' : a.ic, a.cx * s, a.cz * s);
+    if (!o.small) { c.font = `bold ${Math.max(10, Math.round(W2 / 34))}px sans-serif`; c.fillStyle = '#fff'; c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 3; const ny = a.cz * s + fs * .85; c.strokeText(a.name, a.cx * s, ny); c.fillText(a.name, a.cx * s, ny); }
+    if (exOn && ex.stamps.has(a.key)) { c.font = `bold ${Math.round(fs * .7)}px sans-serif`; c.fillStyle = '#7dff9a'; c.fillText('✓', a.cx * s + fs * .75, a.cz * s - fs * .55); }
+    if (exOn && ex.closed === a.key && !o.small) { c.font = `bold ${Math.round(fs * .5)}px sans-serif`; c.fillStyle = '#ffd84d'; c.fillText('쉬는 중', a.cx * s, a.cz * s - fs * .9); }
+    c.globalAlpha = 1;
+  }
+  const dot = (x, z, col, r) => { c.fillStyle = col; c.beginPath(); c.arc(x * s, z * s, r, 0, Math.PI * 2); c.fill(); };
+  const k = W2 / 200;
+  if (stu) { for (const tp of W.teles) if (S.found?.[tp.id]) dot(tp.x, tp.z, '#3fae4a', 3 * k); for (const v of chestV) if (v.g.visible && me.revenge?.[v.c.id]) dot(v.c.x, v.c.z, '#ff6b2d', 3.5 * k); }
+  for (const [pid, a] of Object.entries(avatars)) if (a.cur && a.ch.root.visible) { dot(a.cur.x, a.cur.z, S.role === 't' && tcam.follow === pid ? '#ffd84d' : '#7cc4ff', (S.role === 't' ? 3.2 : 2.4) * k); }
+  sosDots(c, 0, 0, s);
+  // 나 (화살표)
+  if (stu) { const b = me.body; c.save(); c.translate(b.x * s, b.z * s); c.rotate(Math.PI - b.ry); const r = 6.5 * k; c.fillStyle = '#ffd84d'; c.strokeStyle = '#1e1b18'; c.lineWidth = 1.6 * k / 1.5; c.beginPath(); c.moveTo(0, -r); c.lineTo(r * .7, r * .8); c.lineTo(0, r * .35); c.lineTo(-r * .7, r * .8); c.closePath(); c.fill(); c.stroke(); c.restore(); }
+  // 교사: 지금 카메라가 보는 곳
+  if (S.role === 't') { c.strokeStyle = 'rgba(255,216,77,.9)'; c.lineWidth = 2 * k; const v = clamp(tcam.d * .45, 10, 90); c.strokeRect((tcam.lx - v) * s, (tcam.lz - v) * s, v * 2 * s, v * 2 * s); }
+  c.restore();
+}
+function mapToWorld(cv, ev) { const r = cv.getBoundingClientRect(); return [((ev.clientX - r.left) / r.width * 2 - 1) * ISL, ((ev.clientY - r.top) / r.height * 2 - 1) * ISL]; }
+
+/* ---------- 학생: 큰 지도 + 동네 입구로 이동 ---------- */
+let bigT = 0;
+function openBigMap() { if (S.role !== 's' || !S.state.phase) return; $('bigMap').hidden = false; me.mapOpen = true; me.body.vx = me.body.vz = 0; renderBigMap(true); renderControls(); }
+function closeBigMap() { $('bigMap').hidden = true; me.mapOpen = false; renderControls(); }
+function warpWhy(key) {
+  const st = S.state; if (st.phase !== 'play') return '탐험 중에만 이동할 수 있어요'; if (st.paused) return '잠깐 멈춤 중이에요';
+  if (me.q) return '문제를 먼저 풀어요'; const zi = ZONES.findIndex(z => z.key === key); if (zi >= 0 && zoneLocked(zi)) return '아직 잠긴 동네예요';
+  if (examOn() && ex.closed === key) return '이 동네 문제는 쉬는 중이에요. 다른 동네로 가요';
+  const left = me.warpAt ? Math.ceil((me.warpAt + WARP_CD * 1000 - performance.now()) / 1000) : 0; if (left > 0) return `${left}초 뒤에 다시 이동할 수 있어요`;
+  return '';
+}
+function renderBigMap(force) {
+  if ($('bigMap').hidden) return; const now0 = performance.now(); if (!force && now0 - bigT < 200) return; bigT = now0;
+  const cv = $('bigCv'), sz = Math.round(cv.clientWidth * Math.min(2, devicePixelRatio || 1)); if (cv.width !== sz) cv.width = cv.height = sz;
+  drawIsland(cv, {}); const why = warpWhy('plaza'), cd = why.includes('초 뒤');
+  $('bigNote').textContent = cd ? '⏳ ' + why : S.state.phase !== 'play' ? why : '동네를 누르면 그 동네 입구로 휙 이동해요 (20초에 한 번)';
+}
+function warpTo(key) {
+  const why = warpWhy(key); if (why) return toast('🗺 ' + why);
+  const a = AREAS.find(x => x.key === key), e = ENTR[key]; if (!a || !e) return;
+  const sp = findSpot(e[0], e[1], .8, 8) || e, b = me.body;
+  burst(b.x, b.y + 1, b.z, '✨'); Object.assign(b, { x: sp[0], y: .1, z: sp[1], vx: 0, vy: 0, vz: 0, zip: null, launched: false, climb: null });
+  if (me.chal) { me.chal = null; } me.warpAt = performance.now(); b.ry = Math.atan2(a.cx - sp[0], a.cz - sp[1]); camS.yaw = b.ry + Math.PI; me.front = false;
+  SND.pad(); burst(sp[0], 1.2, sp[1], '✨'); toast(`${a.key === 'plaza' ? '🏰' : a.ic} ${a.name} 입구로 이동!`); closeBigMap();
+}
+$('mini').addEventListener('click', () => openBigMap());
+$('bigClose').onclick = closeBigMap;
+$('bigMap').addEventListener('click', e => { if (e.target.id === 'bigMap') closeBigMap(); });
+$('bigCv').addEventListener('click', e => { const [x, z] = mapToWorld($('bigCv'), e); const a = areaAt(x, z); if (a) warpTo(a.key); });
+
+/* ---------- 교사: 섬 지도 (누르면 그곳을 보여 줘요) ---------- */
+let tMapT = 0;
+function renderTMap() {
+  const cv = $('tMap'); if (S.role !== 't' || cv.hidden) return; const n0 = performance.now(); if (n0 - tMapT < 150) return; tMapT = n0;
+  const sz = Math.round(cv.clientWidth * Math.min(2, devicePixelRatio || 1)); if (!sz) return; if (cv.width !== sz) cv.width = cv.height = sz;
+  drawIsland(cv, { small: cv.clientWidth < 160 });
+}
+$('tMap').addEventListener('click', e => {
+  const cv = $('tMap'), [x, z] = mapToWorld(cv, e), s = cv.clientWidth / (ISL * 2);
+  let best = '', bd = 12; for (const [pid, a] of Object.entries(avatars)) { if (!a.cur) continue; const d = Math.hypot(a.cur.x - x, a.cur.z - z) * s; if (d < bd) { bd = d; best = pid; } }
+  tcamStop();
+  if (best) { tcam.follow = best; tcam.d = 14; autoTilt(); toast(`📹 ${S.players[best]?.name || '학생'} 따라가기`); }
+  else { const a = areaAt(x, z); tcam.x = clamp(x, -110, 110); tcam.z = clamp(z, -110, 120); tcam.d = Math.min(tcam.d, 80); autoTilt(); if (a) toast(`${a.key === 'plaza' ? '🏰' : a.ic} ${a.name}`); }
+});
+$('mapBtn').onclick = () => { const on = $('tMap').classList.toggle('show'); if (on) $('tRank').classList.add('drawer-off'); tMapT = 0; };
+
+/* =========================================================
    학생
    ========================================================= */
 const me = { body: makeBody(0, 0, 10.5), ch: null, energy: 0, chestT: {}, goldR: {}, q: null, posT: 0, posKey: '', cell: '', subs: {}, s: {}, gid: '', wrong: [], killQ: 0, atkT: 0, plateT: 0, plateId: '', plateW: 0, doorDone: {}, doorCd: 0, lastZone: '', inv: 0 };
@@ -3494,7 +3568,7 @@ async function onSState(prev) {
   renderControls(); renderSCard(); renderChatPanel(); onRulesState();
 }
 function renderControls() {
-  const st = S.state, play = st.phase === 'play' && !st.paused && !me.q && !me.chatOpen && !me.helpOpen;
+  const st = S.state, play = st.phase === 'play' && !st.paused && !me.q && !me.chatOpen && !me.helpOpen && !me.mapOpen;
   ['pad', 'btnJump', 'btnRun', 'btnAtk'].forEach(i => $(i).hidden = !play);
   $('zoneTag').hidden = st.phase !== 'play' || !!me.q || !!me.chatOpen;
 }
@@ -3687,7 +3761,7 @@ let lastEvT = {};
 function studentFrame(dt, t) {
   const st = S.state, b = me.body, play = st.phase === 'play' && !st.paused;
   if (me.inv > 0) me.inv -= dt;
-  if (play && !me.q && !me.chatOpen && !me.helpOpen) {
+  if (play && !me.q && !me.chatOpen && !me.helpOpen && !me.mapOpen) {
     const i = readInput(); if (me.front && Math.hypot(i.mx, i.mz) > .2) frontOn(false);
     stepBody(b, dt, i, (k, v) => {
       if (k === 'kill') { if (me.inv <= 0) respawn(v?.why || '물'); }
@@ -3726,7 +3800,7 @@ function studentFrame(dt, t) {
   $('sEn').style.width = (me.energy / EN_MAX * 100) + '%'; $('sEnN').textContent = me.energy;
   $('sSt').style.width = (b.stamina * 100) + '%';
   $('sTime').textContent = st.endsAt && ['play', 'boss'].includes(st.phase) ? fmtT(st.endsAt - gt) : '-';
-  renderTop(dt); stepIdle(dt); renderExamTop();
+  renderTop(dt); stepIdle(dt); renderExamTop(); renderBigMap();
   const a = areaAt(b.x, b.z), zi = zoneIdx(b.x, b.z);
   const zt = a ? `${a.ic} ${a.name}${zi >= 0 && S.quiz.names?.['z' + zi] ? ' · ' + S.quiz.names['z' + zi] : ''}` : '🌊 바다';
   if (zt !== me.lastZone) { me.lastZone = zt; $('zoneTag').textContent = zt; }
@@ -3750,7 +3824,7 @@ function loop(ts) {
     else { camOverview(dt); sun.position.set(30, 80, 40); sun.target.position.set(0, 0, 0); }
     if (S.state.phase === 'boss' && S.state.boss) { $('bossHp').style.width = clamp(S.state.boss.hp / S.state.boss.max * 100, 0, 100) + '%'; $('bossN').textContent = `${S.state.boss.hp} / ${S.state.boss.max}`; }
   } else { const a = t * .05; camera.position.set(Math.sin(a) * 150, 120, Math.cos(a) * 150); camera.lookAt(0, 0, 0); if (camera.fov !== 40) { camera.fov = 40; camera.far = 900; camera.updateProjectionMatrix(); scene.fog.near = 400; scene.fog.far = 900; } }
-  stepAvatars(dt, t); stepBubbles(); stepPodium(dt, t); stepDevices(dt, t); stepBlocks(dt); stepVillage(t);
+  stepAvatars(dt, t); renderTMap(); stepBubbles(); stepPodium(dt, t); stepDevices(dt, t); stepBlocks(dt); stepVillage(t);
   for (const T0 of Object.values(towersV)) { const s = T0.lamp.scale.x; if (s > 1) T0.lamp.scale.setScalar(Math.max(1, s - dt * 2)); }
   for (const sp of flyG.children.slice()) { sp.userData.t += dt; sp.position.y += dt * 2.2; sp.material.opacity = 1 - sp.userData.t; if (sp.userData.t > 1) flyG.remove(sp); }
   if (zapT > 0) { zapT -= dt; if (zapT <= 0) zapLine.visible = false; }
