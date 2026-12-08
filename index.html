@@ -3045,10 +3045,10 @@ function stepDevices(dt, t) {
 /* =========================================================
    👾 동네 괴물 (학생마다 따로 · 가까이 가면 쫓아와요)
    ========================================================= */
-const ZM = [], ZCOL = ['#5fbf4a', '#e0a040', '#8fcfff', '#ff6b3d', '#3fb6c9', '#d07bd8'].map(c => new THREE.Color(c)), RCOL = new THREE.Color('#9b6bd6'), WHITE = new THREE.Color('#ffffff');
+const ZM = [], ZCOL = ['#ff4f7b', '#6b5cff', '#ff7a2e', '#2ec7ff', '#ff3fa0', '#ff8a1e'].map(c => new THREE.Color(c)), RCOL = new THREE.Color('#9b6bd6'), WHITE = new THREE.Color('#ffffff');
 function mobHP() { return { 1: 2, 2: 3, 3: 4 }[cfg().diff] || 3; }
 function buildZoneMobs() {
-  const r = rng(321), add = (x, z, zi, col, road) => { const bd = makeBody(x, 0, z); ZM.push({ zi, hx: x, hz: z, b: bd, hp: 3, max: 3, dead: 0, ry: 0, wt: 0, wx: x, wz: z, cd: 0, i: ZM.length, col, road, sc: road ? .8 : .9 }); };
+  const r = rng(321), add = (x, z, zi, col, road) => { const bd = makeBody(x, 0, z); ZM.push({ zi, hx: x, hz: z, b: bd, hp: 3, max: 3, dead: 0, ry: 0, wt: 0, wx: x, wz: z, cd: 0, i: ZM.length, col, road, sc: road ? .9 : 1.05 }); };
   ZONES.forEach((z, zi) => { for (let i = 0, t = 0; i < 5 && t < 90; t++) { const sp = findSpot(z.cx + (r() - .5) * 44, z.cz + (r() - .5) * 44, 1.2, 2); if (!sp) continue; if (z.key === 'maze' && sp[0] - z.cx < -3 && sp[1] - z.cz < -3) continue; add(sp[0], sp[1], zi, ZCOL[zi]); i++; } });
   // 큰길을 어슬렁거리는 보라 괴물 (광장 안에는 없어요)
   for (const { pts, trail } of W.paths || []) { if (trail) continue; let acc = 0; for (let k = 1; k < pts.length; k++) { acc += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); if (acc < 22) continue; acc = 0; const [x, z] = pts[k]; if (Math.abs(x) < 26 && Math.abs(z) < 26) continue; if (mtnRaw(x, z) > 0) continue; if (ZM.some(m => Math.hypot(m.hx - x, m.hz - z) < 10)) continue; add(x, z, zoneIdx(x, z), RCOL, true); } }
