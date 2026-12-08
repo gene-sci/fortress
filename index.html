@@ -206,10 +206,15 @@ textarea.dkin{min-height:110px;resize:vertical;line-height:1.5}
 #tRank .rh{font-weight:900;margin-bottom:6px;font-size:16px;opacity:.9}
 #btnBoost{position:fixed;z-index:23;right:110px;bottom:100px;width:72px;height:72px;border-radius:50%;background:rgba(255,154,60,.92);color:#fff;font-size:28px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid rgba(255,255,255,.5);touch-action:none}
 #btnBoost small{font-size:11px;font-weight:800}#btnBoost.cd{background:rgba(120,110,130,.8)}#btnBoost.on{background:#ff6b3c;transform:scale(1.08)}
-#skiPick{position:fixed;z-index:40;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(255,253,247,.97);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px;width:min(92vw,420px);box-shadow:0 10px 40px rgba(0,0,0,.35);touch-action:manipulation}
-#skiPick b{font-size:20px;text-align:center;color:#1e1b18}
-#skiPick button{border:0;border-radius:16px;padding:12px;background:var(--c);color:#fff;font-size:21px;font-weight:900;display:flex;flex-direction:column;align-items:center;gap:2px}
-#skiPick button small{font-size:13px;font-weight:700;opacity:.92}
+#cCard{position:fixed;z-index:40;left:50%;top:50%;transform:translate(-50%,-50%);background:#fffdf7;border-radius:22px;padding:18px 18px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;width:min(90vw,380px);box-shadow:0 10px 40px rgba(0,0,0,.35);touch-action:manipulation;color:#1e1b18;text-align:center}
+#cCard .t{font-size:24px;font-weight:900;margin-bottom:2px}
+#cCard p{margin:0;font-size:18px;font-weight:800}#cCard p.done{color:#2e8b47}
+#cCard .bar{font-size:20px;font-weight:900;margin:4px 0;color:#e0a100}#cCard .bar i{font-style:normal;color:#cfc8b8}#cCard .bar b{color:#1e1b18;font-size:17px;margin-left:4px}
+#cCard .bt{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:6px}
+#cCard .bt button{border:0;border-radius:16px;padding:12px;background:var(--c);color:#fff;font-size:21px;font-weight:900;display:flex;flex-direction:column;align-items:center;gap:2px}
+#cCard .bt button small{font-size:13px;font-weight:700;opacity:.92}
+#cCard .x{position:absolute;right:10px;top:8px;border:0;background:#eee6d6;border-radius:50%;width:34px;height:34px;font-size:16px;font-weight:900;color:#6b5f4a}
+#cCard .nt{font-size:12px;color:#8a8070}
 #stampRow .sep{opacity:.35;font-weight:400;margin:0 2px}
 #tRank{pointer-events:auto;max-height:max(180px,calc(100vh - 370px));overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y!important}
 #tRank .rh{display:flex;align-items:center;gap:6px;cursor:pointer;position:sticky;top:-10px;background:#2a2540;margin:-10px -14px 6px;padding:10px 14px 6px;z-index:1}
@@ -635,7 +640,7 @@ body.twalk #tRank{display:none}
 <button id="btnJump" hidden>⤴<small>점프</small></button>
 <button id="btnAtk" hidden>🔨<small>공격</small></button>
 <button id="btnBoost" hidden>🚀<small>꾹</small></button>
-<div id="skiPick" hidden></div>
+<div id="cCard" hidden></div>
 <div id="chalBox" class="dk" hidden></div>
 <div id="rideTag" class="dk" hidden></div>
 <div id="dizzy" hidden>💫 어질어질…</div>
@@ -1374,6 +1379,9 @@ const AREAS = [...ZONES, ...EXTRA];
 function areaAt(x, z) { for (const a of AREAS) if (Math.abs(x - a.cx) <= 32 && Math.abs(z - a.cz) <= 32) return a; return null; }
 function zoneIdx(x, z) { return ZONES.findIndex(a => Math.abs(x - a.cx) <= 32 && Math.abs(z - a.cz) <= 32); }
 
+// 🏔 설산 가운데 큰 눈산 (스키장 코스는 n_course.js에서 비탈에 새겨요)
+const SKIM = { cx: 58, cz: 62, top: 18, rt: 4.5, R: 26, W: 4.2, lift: { a: [65, 4, 35.5], b: [58.8, 21, 58.2] } };
+function mtnRaw(x, z) { const r = Math.hypot(x - SKIM.cx, z - SKIM.cz); if (r <= SKIM.rt) return SKIM.top; const t = (r - SKIM.rt) / (SKIM.R - SKIM.rt); return t >= 1 ? 0 : SKIM.top * Math.pow(1 - t, 1.2); }
 const W = { solids: [], vols: [], dyn: [], movers: [], crumbles: [], spins: [], fires: [], zips: [], chests: [], checks: [], doors: {}, plates: [], teles: [], trees: {}, roads: [] };
 const GS = 8, grid = new Map(), vgrid = new Map();
 const gk = (ix, iz) => ix * 4096 + iz;
@@ -1496,8 +1504,7 @@ function buildSnow() {
   const b = new Builder(64, 64);
   b.sign('❄️ 설산', 14, -20);
   const ice = '#bfe3f5';
-  // 🎿 가운데(서북쪽): 스키장 눈산 (코스는 n_course.js) · 부딪힘용 계단 상자(보이지 않음)
-  for (let i = 0; i < 7; i++) { const y = i * 2.7, top = i < 6 ? y + 2.7 : 24.3, r = i < 6 ? 17 - 13 * top / 16 : 4, w = r * 1.38; const bx = mkBox(58, y, 58, w, top - y, w, { t: 'solid', hidden: 1 }); W.solids.push(bx); gridAdd(grid, bx); }
+  // 🏔 가운데: 큰 눈산과 스키장 (n_course.js buildSki)
   // ⛸ 동쪽: 스케이트장
   const rk = b.box(26.5, 0, -8, 10, .14, 26, '#dff3ff', 'ice'); rk.rink = 1;
   for (const [u, v, w, d] of [[21.3, -8, .3, 26.6], [31.7, -8, .3, 26.6], [26.5, -21.3, 10.6, .3], [26.5, 5.3, 10.6, .3]]) b.deco('#7cc4ff', new THREE.BoxGeometry(w, .5, d), u, .25, v);
@@ -1635,7 +1642,7 @@ function buildDecor() {
     const b = new Builder(a.cx, a.cz);
     for (let i = 0, t = 0; i < k[1] && t < 400; t++) {
       const u = (r() - .5) * 58, v = (r() - .5) * 58, x = a.cx + u, z = a.cz + v;
-      if (roadNear(x, z) || solidNear(x, z)) continue;
+      if (roadNear(x, z) || solidNear(x, z) || mtnRaw(x, z) > 0) continue;
       if (a.key === 'maze' && u < -3 && v < -3) continue;
       b.tree(u, v, k[0], .8 + r() * .5); i++;
       if (r() < .25) { const u2 = u + (r() - .5) * 6, v2 = v + (r() - .5) * 6; if (!roadNear(a.cx + u2, a.cz + v2) && !solidNear(a.cx + u2, a.cz + v2)) b.tree(u2, v2, 'rock', .6 + r() * .4); }
@@ -1788,7 +1795,7 @@ function towerColor(tid) { if (tid.startsWith('t')) return TEAM_COL[(+tid.slice(
 function towerName(tid) { return tid.startsWith('t') ? teamName(+tid.slice(1)) : (S.players[tid]?.name || '?'); }
 // 점수: 선생님이 모아 보내 준 값 (내 점수는 내 화면 값이 더 빨라요)
 function scoreOf(pid) { const v = S.score?.[pid] || 0; return S.role === 's' && pid === S.id ? Math.max(v, me.s?.blk || 0) : v; }
-function goldOf(pid) { const v = S.gold?.[pid] || 0; return S.role === 's' && pid === S.id ? Math.max(v, me.s?.sp || 0) : v; }
+function goldOf(pid) { const v = S.gold?.[pid] || 0; return S.role === 's' && pid === S.id ? Math.max(v, (me.s?.sp || 0) + cstOf(me.s).length) : v; }
 function unitScore(tid) { return towerMembers(tid).reduce((s, p) => s + scoreOf(p.id), 0); }
 function rankList() { return computeTowerIds().map(tid => ({ tid, h: unitScore(tid), name: towerName(tid) })).sort((a, b) => b.h - a.h || a.name.localeCompare(b.name)); }
 const pillarG = new THREE.Group(); world.add(pillarG);
@@ -1990,7 +1997,7 @@ const inp = { jx: 0, jy: 0, run: false, jump: false, jumpHeld: false, keys: {} }
   // 화면 끌기(시점) · 두 손가락(확대/축소): 버튼이 아닌 곳(캔버스, 상태 칸, 미니맵 등)에서 시작한 손가락만 써요
   const cv = renderer.domElement; const ptrs = new Map(); let pinchD = 0;
   const PASSIVE = '#bars,#mini,#zoneTag,#chatTicker,#hitFeed,#toast,#banner,#notice,#rideTag,#chalBox,#dizzy';
-  const CTRL = '#pad,#btnJump,#btnRun,#btnAtk,#btnBoost,#courseCtl,#skiPick,#tRank,#qcard,#chatPanel,#helpOv,#join,#scard,#board,#tmenu,input,textarea';
+  const CTRL = '#pad,#btnJump,#btnRun,#btnAtk,#btnBoost,#courseCtl,#cCard,#tRank,#qcard,#chatPanel,#helpOv,#join,#scard,#board,#tmenu,input,textarea';
   const ok = e => e.target === cv || !(e.target.closest && e.target.closest(CTRL));
   let movedUpT = 0;
   addEventListener('click', e => { if (S.role === 's' && performance.now() - movedUpT < 350 && !e.target.closest?.(CTRL)) { e.stopPropagation(); e.preventDefault(); } }, true);
@@ -2257,7 +2264,7 @@ function teacherTick() {
   $('tOnline').querySelector('b').textContent = playerList().filter(p => p.on !== false).length;
   if (!isHost()) { renderTRank(); renderTStatus(); return; }
   // 🧱 점수: 바뀐 학생만 1초마다 한 번에 보내요 (학생 휴대폰은 이 작은 값만 받아요)
-  for (const p of playerList()) { const v = S.stats[p.id]?.blk || 0; if ((S.score[p.id] || 0) !== v) { S.score[p.id] = v; T.scoreDirty[p.id] = v; } const g = S.stats[p.id]?.sp || 0; S.gold ||= {}; if ((S.gold[p.id] || 0) !== g) { S.gold[p.id] = g; S.net.update('gold', { [p.id]: g }); } }
+  for (const p of playerList()) { const v = S.stats[p.id]?.blk || 0; if ((S.score[p.id] || 0) !== v) { S.score[p.id] = v; T.scoreDirty[p.id] = v; } const g = (S.stats[p.id]?.sp || 0) + cstOf(S.stats[p.id]).length; S.gold ||= {}; if ((S.gold[p.id] || 0) !== g) { S.gold[p.id] = g; S.net.update('gold', { [p.id]: g }); } }
   if (Object.keys(T.scoreDirty).length && performance.now() - T.lastScoreW > 1000) { T.lastScoreW = performance.now(); S.net.update('score', T.scoreDirty); T.scoreDirty = {}; }
   bossHostTick();
   if (st.phase === 'play' && st.endsAt && t >= st.endsAt && !S._adv) { S._adv = 1; finishRound().finally(() => S._adv = 0); }
@@ -3009,7 +3016,7 @@ function buildZoneMobs() {
   const r = rng(321), add = (x, z, zi, col, road) => { const bd = makeBody(x, 0, z); ZM.push({ zi, hx: x, hz: z, b: bd, hp: 3, max: 3, dead: 0, ry: 0, wt: 0, wx: x, wz: z, cd: 0, i: ZM.length, col, road, sc: road ? .8 : .9 }); };
   ZONES.forEach((z, zi) => { for (let i = 0, t = 0; i < 5 && t < 90; t++) { const sp = findSpot(z.cx + (r() - .5) * 52, z.cz + (r() - .5) * 52, 1.2, 2); if (!sp) continue; if (z.key === 'maze' && sp[0] - z.cx < -3 && sp[1] - z.cz < -3) continue; add(sp[0], sp[1], zi, ZCOL[zi]); i++; } });
   // 큰길을 어슬렁거리는 보라 괴물 (광장 안에는 없어요)
-  for (const [x1, z1, x2, z2] of W.roads) { const L = Math.hypot(x2 - x1, z2 - z1); for (let s = 14; s < L - 6; s += 26) { const x = x1 + (x2 - x1) * s / L, z = z1 + (z2 - z1) * s / L; if (Math.abs(x) < 26 && Math.abs(z) < 26) continue; if (ZM.some(m => Math.hypot(m.hx - x, m.hz - z) < 10)) continue; add(x, z, zoneIdx(x, z), RCOL, true); } }
+  for (const [x1, z1, x2, z2] of W.roads) { const L = Math.hypot(x2 - x1, z2 - z1); for (let s = 14; s < L - 6; s += 26) { const x = x1 + (x2 - x1) * s / L, z = z1 + (z2 - z1) * s / L; if (Math.abs(x) < 26 && Math.abs(z) < 26) continue; if (mtnRaw(x, z) > 0) continue; if (ZM.some(m => Math.hypot(m.hx - x, m.hz - z) < 10)) continue; add(x, z, zoneIdx(x, z), RCOL, true); } }
 }
 function resetZoneMobs() { const h = mobHP(); for (const m of ZM) { Object.assign(m.b, { x: m.hx, z: m.hz }); m.hp = m.max = h; m.dead = 0; } }
 function stepZoneMobs(dt) {
@@ -3434,8 +3441,8 @@ const SLIDES = [
     lines: ['괴물 옆에서 분홍 🔨 버튼을 눌러요. 누를 때마다 휘둘러요.', '동네마다 괴물이 있고, 큰길에는 보라 괴물이 어슬렁거려요.', '📦 나무 상자를 부숴도 ⭐ 별 조각이 나와요.', '⭐ 별 10개를 모으면 자동으로 🧱+1! 한 판에 5번(+5)까지. 기둥에 금색 블록으로 쌓여요. 😴 졸 때 주운 별은 세지 않아요.'] },
   { k: 'ride', ic: '🐎', t: '탈것 (15초)', art: `<div class="hgrid">${chip('🐎 말', '광장 · 빠르게')}${chip('🦘 캥거루', '언덕 · 높이 점프')}${chip('🦌 사슴', '숲 · 빠르고 높이')}${chip('🐫 낙타', '사막 · 모래 늪 OK')}${chip('🛷 썰매', '설산 · 쌩쌩')}${chip('🚤 보트', '호수 · 해변 · 🚀 부스터')}${chip('⛸ 스케이트', '스케이트장에 들어가면')}</div>`,
     lines: ['동물이나 탈것에 닿으면 15초 동안 타요. 내리면 15초 뒤 다시 나타나요.', '타고 있어도 괴물에 맞으면 ❤️가 줄어요.', '🚤 보트에서 🚀 버튼을 꾹 누르면 2초 동안 더 빨라져요 (3초 쉬었다 다시).', '⛸ 설산 스케이트장에 들어가면 저절로 스케이트를 신어요. 점프하면 빙글!', '⛵ 해변의 통통배는 섬까지 데려다줘요.'] },
-  { k: 'course', ic: '🎢', t: '놀거리 코스', art: `<div class="hgrid">${chip('🎿', '설산 스키장 🟢🔵⚫')}${chip('💥', '언덕 대포 발사')}${chip('🚃', '화산 광산 레일카')}${chip('🏄', '해변 서핑')}${chip('🏆', '코스 기록판 1등 ⭐+3')}${chip('🎟', '도장 4개 ⭐+10')}</div>`,
-    lines: ['출발대에서 문제를 맞히면 출발! 틀리면 30초 뒤에 다시 와요.', '🎿 꼭대기에서 코스 고르기 · ▲ 웅크리면 빨라지고 ▼ 브레이크 · 🚩 깃발 사이 통과 · 초록 칸에서 점프', '💥 각도와 세기로 포물선 · 🚃 갈림길과 끊긴 레일 점프 · 🏄 파도의 마루에서 점프 (◀ ▶ 빠르기)', '출발대 옆 🏆 기록판에 코스마다 1~3등이 올라가요. 새 1등이면 ⭐+3! 4코스를 다 타면 🎟 ⭐+10.', '실패해도 하트는 줄지 않아요.'] },
+  { k: 'course', ic: '🎢', t: '놀거리 코스', art: `<div class="hgrid">${chip('🎿', '설산 스키장 🟢🔵⚫')}${chip('💥', '언덕 대포 발사')}${chip('🚃', '화산 광산 레일카')}${chip('🏄', '해변 서핑')}${chip('🧱+1', '처음 완주하면')}${chip('⭐ 10개', '🧱 1칸')}</div>`,
+    lines: ['출발대에서 문제를 맞히면 출발! 틀리면 30초 뒤에 다시 와요.', '코스를 처음 완주하면 🧱+1! 타는 동안 ⭐을 모아요.', '🎿 🚡 리프트로 눈산 꼭대기까지 → 비탈 코스로 내려와요 · ▲ 웅크리기 ▼ 브레이크 · 🚩 깃발 사이 · 초록 칸에서 점프', '💥 각도와 세기로 포물선 · 🚃 갈림길과 끊긴 레일 점프 · 🏄 파도 꼭대기에서 점프 (◀ ▶ 빠르기)', '출발대 옆 🏆 기록판에 1~3등 이름이 올라가요. 실패해도 하트는 줄지 않아요.'] },
   { k: 'boss', ic: '👾', t: '문제 보스', art: `${chip('👾', '선생님이 부르면')}${arr}${chip('📝 ×3', '반에서 많이 틀린 문제')}${arr}${chip('🎉 🧱+2', '60% 넘으면 승리')}`,
     lines: ['모든 학생이 같은 문제 3개를 동시에 풀어요. 문제마다 20초!', '맞힌 사람 수만큼 보스 체력이 줄어요. 반 전체 정답이 60%를 넘으면 보스가 쓰러져요.', '이기면 한 문제라도 맞힌 학생은 🧱+2. 져도 벌점은 없어요.'] },
   { k: 'award', ic: '🏆', t: '시상식', art: `${chip('🥇🥈🥉', '점수 1·2·3등')}${chip('⚔️', '용사')}${chip('🤝', '도우미')}`,
@@ -3547,11 +3554,11 @@ function examChestOpen(c) { return !examOn() || !ex.closed || (areaAt(c.x, c.z)?
 /* 학생 화면: 📝 진도 · 동네 도장 */
 const STAMP_AREAS = ['forest', 'desert', 'snow', 'volcano', 'beach', 'maze', 'hill', 'lake'];
 function renderExamTop() {
-  const ph = ['play', 'boss', 'result'].includes(S.state.phase), on = examOn() && ph;
-  $('cExam').hidden = !on; $('stampRow').hidden = !ph; if (!ph) return;
-  const cst = courseStampsHTML(); let h = cst;
-  if (on) { exInit(); const n = examList().length, k = exN(); $('exN').textContent = `${k}/${n}`; $('cExam').classList.toggle('done', k >= n);
-    h = STAMP_AREAS.map(key => { const a = AREAS.find(x => x.key === key); return `<i class="${ex.stamps.has(key) ? 'on' : ''} ${ex.closed === key ? 'shut' : ''}" title="${a?.name || ''}">${a?.ic || '·'}</i>`; }).join('') + '<b class="sep">│</b>' + cst; }
+  const on = examOn() && ['play', 'boss', 'result'].includes(S.state.phase);
+  $('cExam').hidden = !on; $('stampRow').hidden = !on; if (!on) return;
+  exInit(); const n = examList().length, k = exN();
+  $('exN').textContent = `${k}/${n}`; $('cExam').classList.toggle('done', k >= n);
+  const h = STAMP_AREAS.map(key => { const a = AREAS.find(x => x.key === key); return `<i class="${ex.stamps.has(key) ? 'on' : ''} ${ex.closed === key ? 'shut' : ''}" title="${a?.name || ''}">${a?.ic || '·'}</i>`; }).join('');
   if ($('stampRow').innerHTML !== h) $('stampRow').innerHTML = h;
 }
 /* 교사 화면: 시험 결과 (다 못 푼 학생 · 많이 틀린 문제) */
@@ -3684,92 +3691,141 @@ const trailIM = new THREE.InstancedMesh(new THREE.SphereGeometry(.16, 6, 4), new
 // 두 점 사이에 상자 하나 (레일 · 받침)
 function boxBetween(bt, c, a, b, w, h, ext = 0) { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz) + ext; bt.add(c, new THREE.BoxGeometry(w, h, L), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, Math.atan2(dx, dz), -Math.atan2(dy, Math.hypot(dx, dz))); }
 
-/* ---------- 🎿 스키장 (설산 눈산 · 꼭대기에서 코스 3개가 소용돌이처럼 내려와요) ---------- */
-const SKIM = { cx: 58, cz: 58, top: 24.6, bot: 1.2, r0: 6.5, r1: 23, T: 1.3, W: 4.2 };
+/* ---------- 🎿 스키장 (설산 가운데 큰 눈산 · 🚡 리프트로 올라가 비탈에 새긴 코스로 내려와요) ---------- */
+// SKIM · mtnRaw 는 c_world.js
 const SKIC = [
-  { k: 'g', name: '🟢 초급', col: '#5cc96b', a0: .3, kick: [[.32, 1.1], [.68, 1.1]], gates: [.1, .18, .44, .52, .82, .9], mog: [], fork: null, exp: 1, stars: [] },
-  { k: 'b', name: '🔵 중급', col: '#4d96ff', a0: .3 + 2.0944, kick: [[.24, 1.6], [.5, 1.6], [.77, 1.6]], gates: [.13, .62, .9], mog: [[.33, .42], [.85, .93]], fork: null, exp: 1, stars: [] },
-  { k: 'x', name: '⚫ 상급', col: '#2f3640', a0: .3 + 4.1888, kick: [[.28, 2.2], [.8, 2.2]], gates: [], mog: [[.12, .22]], fork: [.47, .63], exp: .8, stars: [] },
+  { k: 'g', name: '🟢 초급', col: '#5cc96b', lane: '#e6f6e8', a0: 0, T: .85, kick: [[.34, 1.1], [.7, 1.1]], gates: [.1, .18, .45, .53, .84, .91], mog: [], fork: null, stars: [], tip: '완만해요 · 깃발이 많아요' },
+  { k: 'b', name: '🔵 중급', col: '#4d96ff', lane: '#e4eefc', a0: 2.094, T: .8, kick: [[.25, 1.6], [.5, 1.6], [.76, 1.6]], gates: [.13, .63, .9], mog: [[.33, .42], [.84, .92]], fork: null, stars: [], tip: '점프대 3개 · 울퉁불퉁 둔덕' },
+  { k: 'x', name: '⚫ 상급', col: '#2f3640', lane: '#e3e7ec', a0: 4.189, T: .7, kick: [[.27, 2.2], [.82, 2.2]], gates: [], mog: [[.12, .2]], fork: [.46, .64], stars: [], tip: '가팔라요 · 바위 갈림길' },
 ];
 (() => { for (const C of SKIC) {
-  const N = 260, P = []; let s = 0, px, pz;
-  for (let i = 0; i <= N; i++) { const t = i / N, th = C.a0 + Math.PI * 2 * SKIM.T * t, r = SKIM.r0 + (SKIM.r1 - SKIM.r0) * t, x = SKIM.cx + r * Math.cos(th), z = SKIM.cz + r * Math.sin(th); if (i) s += Math.hypot(x - px, z - pz); P.push({ x, z, s }); px = x; pz = z; }
+  const N = 240, P = []; let s = 0, px, pz;
+  for (let i = 0; i <= N; i++) { const t = i / N, th = C.a0 + Math.PI * 2 * C.T * t, r = 5.2 + 19.3 * t + .4 * Math.sin(t * C.T * Math.PI * 6), x = SKIM.cx + r * Math.cos(th), z = SKIM.cz + r * Math.sin(th); if (i) s += Math.hypot(x - px, z - pz); P.push({ x, z, s, h: mtnRaw(x, z) }); px = x; pz = z; }
+  for (let k = 0; k < 4; k++) for (let i = 1; i < N; i++) P[i].h = (P[i - 1].h + 2 * P[i].h + P[i + 1].h) / 4;
+  for (let i = 1; i <= N; i++) P[i].h = Math.max(.06, Math.min(P[i].h, P[i - 1].h - .04 * (P[i].s - P[i - 1].s)));
   C.P = P; C.L = s; const m = f => f * s;
   C.kk = C.kick.map(([f, R]) => ({ ks: m(f), KL: 6, R, lip: m(f) + 6 }));
   C.gg = C.gates.map((f, i) => ({ s: m(f), g: i % 2 ? .8 : -.8 }));
   C.mm = C.mog.map(([a, b]) => [m(a), m(b)]);
-  if (C.fork) { const [a, b] = C.fork.map(m), mid = (a + b) / 2; C.ff = { a, b, k: { ks: mid - 8, KL: 6, R: 1.8, lip: mid - 2 } }; for (let i = 0; i < 4; i++) C.stars.push({ s: mid + 2 + i * 2.2, u: -1, h: 2.6 - Math.abs(i - 1.5) * .4 }); C.stars.push({ s: mid + 3, u: 1, h: 1 }); }
+  if (C.fork) { const [a, b] = C.fork.map(m), mid = (a + b) / 2; C.ff = { a, b, k: { ks: mid - 7, KL: 6, R: 1.8, lip: mid - 1 } }; for (let i = 0; i < 4; i++) C.stars.push({ s: mid + 2 + i * 2.2, u: -1.05, h: 2.6 - Math.abs(i - 1.5) * .4 }); C.stars.push({ s: mid + 3, u: 1.05, h: 1 }); }
 } })();
-function skiAt(C, s) { const P = C.P; s = clamp(s, 0, C.L); let lo = 0, hi = P.length - 1; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (P[mid].s < s) lo = mid; else hi = mid; } const a = P[lo], b = P[hi], k = (s - a.s) / ((b.s - a.s) || 1), dx = b.x - a.x, dz = b.z - a.z, h = Math.hypot(dx, dz) || 1; return { x: a.x + dx * k, z: a.z + dz * k, fx: dx / h, fz: dz / h }; }
-function bumpK(K, s) { if (s >= K.ks && s <= K.lip) return K.R * (s - K.ks) / K.KL; if (s > K.lip && s < K.lip + 14) return -(K.R + 1.2) * (1 - (s - K.lip) / 14); return 0; }
+function skiAt(C, s) { const P = C.P; s = clamp(s, 0, C.L); let lo = 0, hi = P.length - 1; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (P[mid].s < s) lo = mid; else hi = mid; } const a = P[lo], b = P[hi], k = (s - a.s) / ((b.s - a.s) || 1), dx = b.x - a.x, dz = b.z - a.z, h = Math.hypot(dx, dz) || 1; return { x: a.x + dx * k, z: a.z + dz * k, h: a.h + (b.h - a.h) * k, fx: dx / h, fz: dz / h }; }
+function bumpK(K, s) { return s >= K.ks && s <= K.lip ? K.R * (s - K.ks) / K.KL : 0; }
 function skiH(C, s, u = 0) {
-  let h = SKIM.top - (SKIM.top - SKIM.bot) * Math.pow(clamp(s / C.L, 0, 1), C.exp);
+  let h = skiAt(C, s).h;
   for (const K of C.kk) h += bumpK(K, s);
   for (const [a, b] of C.mm) if (s > a && s < b) h += .38 * Math.abs(Math.sin(Math.PI * (s - a) / 2.6));
   if (C.ff && u < 0 && s > C.ff.a && s < C.ff.b) h += bumpK(C.ff.k, s);
   return h;
 }
 function skiG(C, s, u) { return (skiH(C, s + .25, u) - skiH(C, s - .25, u)) / .5; }
-function buildSki(bt) {
-  const { cx, cz, W } = SKIM, hw = W / 2;
-  // 눈산
-  bt.add('#f4f9fc', new THREE.CylinderGeometry(4, 17, 16, 28, 1), cx, 8, cz);
-  bt.add('#e3eef5', new THREE.CylinderGeometry(3.6, 4.2, 8.4, 16), cx, 20.1, cz);
-  bt.add('#7cc4ff', new THREE.CylinderGeometry(4.6, 4.6, .3, 20), cx, 24.45, cz);
-  for (let i = 0; i < 12; i++) { const a = i * 2.39, r = 7 + (i % 4) * 2.4, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, y = 16 * (1 - (r - 4) / 13); bt.add('#2f7a3a', new THREE.ConeGeometry(.9, 2.4, 6), x, y + 1.1, z); bt.add('#ffffff', new THREE.ConeGeometry(.55, .9, 6), x, y + 2.1, z); }
-  for (const C of SKIC) {
-    const side = (C.k === 'x') ? '#2f3640' : C.col;
-    let prev = null;
-    for (let s = 0; s <= C.L + .01; s += 1.4) {
-      const p = skiAt(C, s), lx = p.fz, lz = -p.fx, y = skiH(C, s);
-      if (prev) {
-        const kick = C.kk.some(K => s > K.ks && s <= K.lip + .1), mog = C.mm.some(([a, b]) => s > a && s < b);
-        if (C.ff && s > C.ff.a && s < C.ff.b) { // 갈림길: 왼쪽(점프대) · 오른쪽(평평) · 가운데 줄
-          const yl = skiH(C, s, -1), pyl = skiH(C, prev.s, -1), lk = s > C.ff.k.ks && s <= C.ff.k.lip + .1;
-          boxBetween(bt, lk ? '#7cc4ff' : '#ffffff', [prev.x + prev.lx * -1.05, pyl - .25, prev.z + prev.lz * -1.05], [p.x + lx * -1.05, yl - .25, p.z + lz * -1.05], 2.1, .5, .4);
-          boxBetween(bt, '#ffffff', [prev.x + prev.lx * 1.05, prev.y - .25, prev.z + prev.lz * 1.05], [p.x + lx * 1.05, y - .25, p.z + lz * 1.05], 2.1, .5, .4);
-          boxBetween(bt, '#ff6b6b', [prev.x, prev.y + .45, prev.z], [p.x, y + .45, p.z], .08, .08);
-        } else boxBetween(bt, kick ? '#7cc4ff' : mog ? '#eef6fb' : '#ffffff', [prev.x, prev.y - .25, prev.z], [p.x, y - .25, p.z], W, .5, .5);
-        for (const sd of [-1, 1]) boxBetween(bt, side, [prev.x + prev.lx * sd * (hw + .1), prev.y + .2, prev.z + prev.lz * sd * (hw + .1)], [p.x + lx * sd * (hw + .1), y + .2, p.z + lz * sd * (hw + .1)], .14, .4);
-      }
-      if (Math.round(s / 1.4) % 7 === 3 && y > 2.5) bt.box('#b9c8d4', .5, y - .3, .5, p.x, (y - .3) / 2, p.z);
-      prev = { x: p.x, z: p.z, y, lx, lz, s };
-    }
-    for (const K of [...C.kk, ...(C.ff ? [C.ff.k] : [])]) { const p = skiAt(C, K.lip - 2.2), y = skiH(C, K.lip - 2.2, C.ff && K === C.ff.k ? -1 : 0), off = C.ff && K === C.ff.k ? -1.05 : 0; boxBetween(bt, '#5cc96b', [p.x + p.fz * off - p.fx * 2.2, y + .02, p.z - p.fx * off - p.fz * 2.2], [p.x + p.fz * off + p.fx * 2.2, skiH(C, K.lip, off ? -1 : 0) + .02, p.z - p.fx * off + p.fz * 2.2], off ? 2 : W - .1, .06); }
-    for (const G of C.gg) { const p = skiAt(C, G.s), y = skiH(C, G.s); for (const d of [-1.05, 1.05]) { const x = p.x + p.fz * (G.g + d), z = p.z - p.fx * (G.g + d); bt.box('#6b4f33', .1, 1.5, .1, x, y + .75, z); bt.box(G.g < 0 ? '#ff6b6b' : '#4d96ff', .05, .45, .6, x, y + 1.3, z); } }
-    const e = skiAt(C, C.L), ey = skiH(C, C.L); for (const d of [-2.4, 2.4]) bt.box('#ffd84d', .3, 3, .3, e.x + e.fz * d, ey + 1.5, e.z - e.fx * d); boxBetween(bt, C.col, [e.x + e.fz * 2.4, ey + 3, e.z - e.fx * 2.4], [e.x - e.fz * 2.4, ey + 3, e.z + e.fx * 2.4], .5, .6);
-    const st = skiAt(C, 1.5); const lb = labelSprite(C.name, C.k === 'x' ? 'rgba(20,20,28,.92)' : C.col, '#fff', .55); lb.position.set(st.x, SKIM.top + 1.6, st.z); world.add(lb);
+// 눈산 높이 그물 (코스 자리는 평평하게 깎아요)
+const MG = { n: 108, d: .5, x0: SKIM.cx - 27, z0: SKIM.cz - 27, H: null, L: null };
+function mtnGrid() {
+  const { n, d, x0, z0 } = MG, H = new Float32Array((n + 1) * (n + 1)), L = new Int8Array((n + 1) * (n + 1)).fill(-1), SP = [];
+  SKIC.forEach((C, ci) => C.P.forEach(p => SP.push(p.x, p.z, p.h, ci)));
+  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
+    const x = x0 + i * d, z = z0 + j * d, raw = mtnRaw(x, z); let bd = 99, bh = 0, bc = -1;
+    if (Math.hypot(x - SKIM.cx, z - SKIM.cz) < SKIM.R + 3) for (let k = 0; k < SP.length; k += 4) { const dd = (SP[k] - x) ** 2 + (SP[k + 1] - z) ** 2; if (dd < bd) { bd = dd; bh = SP[k + 2]; bc = SP[k + 3]; } }
+    bd = Math.sqrt(bd); let h = raw;
+    if (bd < 2.3) { h = bh; L[j * (n + 1) + i] = bc; } else if (bd < 5) { const k = (bd - 2.3) / 2.7, e = k * k * (3 - 2 * k); h = bh + (raw - bh) * e; }
+    H[j * (n + 1) + i] = h;
   }
-  const lb = labelSprite('🎿 스키장', 'rgba(124,196,255,.95)', '#1e1b18', 1.4); lb.position.set(SKIM.cx, SKIM.top + 4.5, SKIM.cz); world.add(lb);
+  // 깎은 벽을 부드럽게 (코스 바닥은 그대로)
+  for (let it = 0; it < 2; it++) { const H2 = H.slice(); for (let j = 1; j < n; j++) for (let i = 1; i < n; i++) { const k = j * (n + 1) + i; if (L[k] >= 0) continue; H2[k] = (H[k] * 4 + H[k - 1] + H[k + 1] + H[k - n - 1] + H[k + n + 1]) / 8; } H.set(H2); }
+  MG.H = H; MG.L = L;
 }
-function skiStart(c) { Object.assign(c, { pick: true, wait: 0, s: 0, u: 0, v: 0, y: SKIM.top, air: false, crash: 0, score: 0, ok: 0, lip: 0, gate: 0, gotS: new Set() }); skiPickShow(true); const p = { x: SKIM.cx, z: SKIM.cz }; Object.assign(me.body, { x: p.x, y: SKIM.top - .15, z: p.z }); msgCourse('코스를 골라요', true); }
-function skiPickShow(on) { const el = $('skiPick'); el.hidden = !on; if (on) el.innerHTML = `<b>🎿 어느 코스로 내려갈까요?</b>` + SKIC.map((C, i) => `<button data-i="${i}" style="--c:${C.col}">${C.name}<small>${['완만 · 깃발 많음 · 작은 점프대 2개', '점프대 3개 · 울퉁불퉁 둔덕', '가파름 · 큰 점프대 · 갈림길'][i]}</small></button>`).join(''); }
-function skiChoose(c, i) {
-  const C = SKIC[i]; c.C2 = C; c.pick = false; skiPickShow(false); c.wait = 3; c.s = 1; c.u = 0; c.v = 0; c.y = skiH(C, 1); c.lip = 0; c.gi = 0;
+function mtnH(x, z) { const { n, d, x0, z0, H } = MG, fi = (x - x0) / d, fj = (z - z0) / d; if (fi < 0 || fj < 0 || fi >= n || fj >= n) return 0; const i = Math.floor(fi), j = Math.floor(fj), a = fi - i, b = fj - j, w = n + 1; return (H[j * w + i] * (1 - a) + H[j * w + i + 1] * a) * (1 - b) + (H[(j + 1) * w + i] * (1 - a) + H[(j + 1) * w + i + 1] * a) * b; }
+const LIFT = { chairs: [], my: null };
+function liftAt(u) { const [ax, ay, az] = SKIM.lift.a, [bx, by, bz] = SKIM.lift.b; return { x: ax + (bx - ax) * u, y: ay + (by - ay) * u - 1.1 * Math.sin(Math.PI * u), z: az + (bz - az) * u }; }
+function makeChair() { const g = new THREE.Group(); mesh(g, geo('lch1', () => new THREE.BoxGeometry(.06, 1.4, .06)), lam('#4a4a4a'), 0, -.7, 0, false); mesh(g, geo('lch2', () => new THREE.BoxGeometry(1.1, .12, .6)), lam('#ff9a3c'), 0, -1.45, 0); mesh(g, geo('lch3', () => new THREE.BoxGeometry(1.1, .6, .1)), lam('#ff9a3c'), 0, -1.15, -.3); return g; }
+function buildSki(bt) {
+  mtnGrid();
+  const { n, d, x0, z0, H, L } = MG, w = n + 1;
+  // 눈산 겉모습 (그물 높이 + 코스 색)
+  const g = new THREE.PlaneGeometry(n * d, n * d, n, n); g.rotateX(-Math.PI / 2); g.translate(x0 + n * d / 2, 0, z0 + n * d / 2);
+  const pos = g.attributes.position, col = new Float32Array(pos.count * 3), cs = new THREE.Color('#f8fbfd'), cb = new THREE.Color('#dde8f1'), lc = SKIC.map(C => new THREE.Color(C.lane)), o = new THREE.Color();
+  for (let k = 0; k < pos.count; k++) { const i = Math.round((pos.getX(k) - x0) / d), j = Math.round((pos.getZ(k) - z0) / d), h = H[j * w + i], li = L[j * w + i]; pos.setY(k, h > .02 || li >= 0 ? h : -.12); if (li >= 0) o.copy(lc[li]); else o.copy(cs).lerp(cb, clamp(h / SKIM.top, 0, 1) * .55); col.set([o.r, o.g, o.b], k * 3); }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
+  const mm = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true })); mm.receiveShadow = true; mm.castShadow = true; world.add(mm);
+  // 부딪힘: 2m 칸 기둥(보이지 않음) · 위쪽은 계단을 높게 해서 걸어서는 못 올라가요
+  for (let tz = z0 + 1; tz < z0 + n * d; tz += 2) for (let tx = x0 + 1; tx < x0 + n * d; tx += 2) {
+    let sm = 0, c = 0; for (let jj = -2; jj <= 2; jj++) for (let ii = -2; ii <= 2; ii++) { const i = Math.round((tx - x0) / d) + ii, j = Math.round((tz - z0) / d) + jj; if (i < 0 || j < 0 || i > n || j > n) continue; sm += H[j * w + i]; c++; }
+    let h = sm / c; if (h < .45) continue; if (h > 2.5) h = Math.ceil(h / .9) * .9;
+    const bx = mkBox(tx, 0, tz, 2, h, 2, { t: 'solid', hidden: 1, mtn: 1 }); W.solids.push(bx); gridAdd(grid, bx);
+  }
+  // 산 위 나무 · 바위 (코스를 피해서)
+  const rr = rng(77); for (let i = 0, t = 0; i < 26 && t < 400; t++) { const a = rr() * 6.28, r = 7 + rr() * 18, x = SKIM.cx + Math.cos(a) * r, z = SKIM.cz + Math.sin(a) * r; if (SKIC.some(C => C.P.some(p => Math.hypot(p.x - x, p.z - z) < 4))) continue; const y = mtnH(x, z) - .2; if (i % 5 === 4) { bt.add('#9aa6b2', new THREE.DodecahedronGeometry(.9, 0), x, y + .4, z); bt.add('#ffffff', new THREE.SphereGeometry(.6, 6, 4), x, y + .9, z); } else { bt.add('#2f7a3a', new THREE.ConeGeometry(.95, 2.6, 6), x, y + 1.3, z); bt.add('#ffffff', new THREE.ConeGeometry(.6, 1, 6), x, y + 2.3, z); } i++; }
+  // 꼭대기
+  bt.add('#7cc4ff', new THREE.CylinderGeometry(4.3, 4.3, .12, 24), SKIM.cx, SKIM.top + .03, SKIM.cz);
+  bt.box('#6b4f33', .2, 4, .2, SKIM.cx, SKIM.top + 2, SKIM.cz); bt.box('#ffd84d', 1.4, .9, .06, SKIM.cx + .7, SKIM.top + 3.5, SKIM.cz);
+  for (const C of SKIC) {
+    const side = C.col;
+    // 깃대 울타리
+    for (let s = 2; s < C.L - 1; s += 3) { const p = skiAt(C, s); for (const sd of [-1, 1]) { const x = p.x + p.fz * sd * 2.45, z = p.z - p.fx * sd * 2.45; bt.box(side, .12, .9, .12, x, mtnH(x, z) + .4, z); } }
+    // 점프대 (오르막 판 + 앞면) · 초록 칸 = 완벽 점프
+    for (const K of [...C.kk, ...(C.ff ? [C.ff.k] : [])]) {
+      const fk = C.ff && K === C.ff.k, off = fk ? -1.05 : 0, wd = fk ? 1.9 : SKIM.W - .3, P1 = skiAt(C, K.ks), P2 = skiAt(C, K.lip), y2 = P2.h + K.R;
+      const A = [P1.x + P1.fz * off, P1.h, P1.z - P1.fx * off], B = [P2.x + P2.fz * off, y2, P2.z - P2.fx * off];
+      boxBetween(bt, '#f4f9fc', [A[0], A[1] - .2, A[2]], [B[0], B[1] - .2, B[2]], wd, .4, .2);
+      for (let q = 0; q < 6; q++) { const sq = K.ks + (q + .5) * K.KL / 6, P = skiAt(C, sq), hq = K.R * (q + .5) / 6; bt.add('#e8f1f8', new THREE.BoxGeometry(wd, hq, K.KL / 6 + .05), P.x + P.fz * off, P.h + hq / 2 - .2, P.z - P.fx * off, Math.atan2(P.fx, P.fz)); }
+      const Pg = skiAt(C, K.lip - 2.2), yg = Pg.h + K.R * (K.KL - 2.2) / K.KL; boxBetween(bt, '#5cc96b', [Pg.x + Pg.fz * off, yg + .02, Pg.z - Pg.fx * off], [B[0], y2 + .02, B[2]], wd - .1, .05);
+    }
+    // 둔덕
+    for (const [a, b] of C.mm) for (let s = a + 1.3; s < b; s += 2.6) { const p = skiAt(C, s), gm = new THREE.SphereGeometry(1, 10, 6); gm.scale(SKIM.W / 2 - .1, .42, 1.25); bt.add('#f2f8fc', gm, p.x, p.h, p.z, Math.atan2(p.fx, p.fz)); }
+    // 갈림길 바위 줄
+    if (C.ff) for (let s = C.ff.a + .8; s < C.ff.b; s += 1.6) { const p = skiAt(C, s); bt.add('#8a96a3', new THREE.DodecahedronGeometry(.42, 0), p.x, p.h + .25, p.z); }
+    // 🚩 깃발 문
+    for (const G of C.gg) { const p = skiAt(C, G.s); for (const dd of [-1.05, 1.05]) { const x = p.x + p.fz * (G.g + dd), z = p.z - p.fx * (G.g + dd); bt.box('#6b4f33', .1, 1.5, .1, x, p.h + .75, z); bt.box(G.g < 0 ? '#ff6b6b' : '#4d96ff', .05, .45, .6, x, p.h + 1.3, z); } }
+    // 도착 문
+    const e = skiAt(C, C.L - .5); for (const dd of [-2.4, 2.4]) bt.box('#ffd84d', .3, 3, .3, e.x + e.fz * dd, e.h + 1.5, e.z - e.fx * dd); boxBetween(bt, C.col, [e.x + e.fz * 2.4, e.h + 3, e.z - e.fx * 2.4], [e.x - e.fz * 2.4, e.h + 3, e.z + e.fx * 2.4], .5, .6);
+    const st = skiAt(C, 1); const lb = labelSprite(C.name, C.k === 'x' ? 'rgba(20,20,28,.92)' : C.col, '#fff', .55); lb.position.set(st.x, st.h + 2.4, st.z); world.add(lb);
+    const lb2 = labelSprite('🏁 ' + C.name.split(' ')[1], 'rgba(20,16,28,.8)', '#fff', .45); lb2.position.set(e.x, e.h + 4, e.z); world.add(lb2);
+  }
+  // 🚡 리프트: 아래 · 위 정류장, 줄, 움직이는 의자
+  const [ax, ay, az] = SKIM.lift.a, [bx, by, bz] = SKIM.lift.b;
+  bt.box('#8a5a3b', .5, ay + .6, .5, ax, (ay + .6) / 2, az); bt.box('#ff9a3c', 2.6, .3, 1.6, ax, ay + .75, az); bt.box('#e9e1d3', 3, 1.4, 2.4, ax, .7, az - 1.6);
+  bt.box('#8a5a3b', .5, by - SKIM.top + .6, .5, bx, (by + SKIM.top + .6) / 2, bz); bt.box('#ff9a3c', 2.6, .3, 1.6, bx, by + .75, bz);
+  let pr = liftAt(0); for (let i = 1; i <= 16; i++) { const q = liftAt(i / 16); for (const sd of [-.55, .55]) boxBetween(bt, '#4a4a4a', [pr.x + sd, pr.y + .7, pr.z], [q.x + sd, q.y + .7, q.z], .05, .05); pr = q; }
+  for (let i = 0; i < 6; i++) { const ch = makeChair(); world.add(ch); LIFT.chairs.push(ch); }
+  const ll = labelSprite('🚡 리프트', 'rgba(255,154,60,.95)', '#1e1b18', .6); ll.position.set(ax, ay + 2.6, az); world.add(ll);
+  const lb = labelSprite('🎿 스키장', 'rgba(124,196,255,.95)', '#1e1b18', 1.3); lb.position.set(SKIM.cx, SKIM.top + 6, SKIM.cz); world.add(lb);
+}
+function liftTick(t) {
+  const [ax, , az] = SKIM.lift.a, [bx, , bz] = SKIM.lift.b, ry = Math.atan2(bx - ax, bz - az);
+  LIFT.chairs.forEach((ch, i) => { const u = ((t / 22 + i / 6) % 1), up = u < .5, k = up ? u * 2 : 2 - u * 2, p = liftAt(k), sd = up ? .55 : -.55; ch.position.set(p.x + sd, p.y + .7, p.z); ch.rotation.y = up ? ry : ry + Math.PI; });
+}
+function skiStart(c) {
+  const C = SKIC[c.C.pick || 0]; Object.assign(c, { C2: C, lift: 0, wait: 0, s: 0, u: 0, v: 0, y: 0, air: false, crash: 0, score: 0, ok: 0, lip: 0, gi: 0, gotS: new Set() });
+  LIFT.my = makeChair(); world.add(LIFT.my); me.ch.pose = 'sit'; msgCourse(`🚡 리프트를 타고 올라가요 · ${C.name}`, true);
 }
 function skiStep(c, dt) {
-  const ch = me.ch; if (c.pick) { const k = ['Digit1', 'Digit2', 'Digit3'].findIndex(x => inp.keys[x]); if (k >= 0) skiChoose(c, k); return skiPose(c); }
-  const C = c.C2; if (c.done != null) return skiPose(c);
-  if (c.wait > 0) { c.wait -= dt; msgCourse(c.wait > 0 ? `${Math.ceil(c.wait)}` : '출발!', true); if (c.wait > 0) return skiPose(c); SND.whoosh(); c.v = 7; msgCourse('▲ 웅크리면 빨라지고 ▼ 브레이크 · 초록 칸에서 점프!'); }
+  const ch = me.ch, C = c.C2; if (c.done != null) return skiPose(c);
+  if (c.lift != null) {
+    c.lift += dt / 5; if (c.lift < 1) return skiPose(c);
+    c.lift = null; if (LIFT.my) { world.remove(LIFT.my); LIFT.my = null; } ch.pose = ''; c.wait = 3; c.s = 1; c.y = skiH(C, 1);
+  }
+  if (c.wait > 0) { c.wait -= dt; msgCourse(c.wait > 0 ? `${C.name} · ${Math.ceil(c.wait)}` : '출발!', true); if (c.wait > 0) return skiPose(c); SND.whoosh(); c.v = 7; msgCourse('▲ 웅크리면 빨라지고 ▼ 브레이크 · 초록 칸에서 점프!'); }
   if (c.crash > 0) { c.crash -= dt; if (c.crash <= 0) ch.ko = false; return skiPose(c); }
   const steer = (cin.r ? 1 : 0) - (cin.l ? 1 : 0), fk = C.ff && c.s > C.ff.a - 1 && c.s < C.ff.b; c.u = clamp(c.u + steer * 4.5 * dt, -1.7, 1.7); c.steer = steer;
+  if (C.ff && c.s > C.ff.a && c.s < C.ff.b && Math.abs(c.u) < .6) c.u = c.u < 0 || (c.u === 0 && steer < 0) ? -.6 : .6;
   const K = C.kk[c.lip] || (fk && c.u < 0 && !c.forkDone ? C.ff.k : null);
   if (!c.air) {
-    const g = skiG(C, c.s, c.u); c.v = clamp(c.v + (-9.8 * g / Math.hypot(1, g) - .003 * c.v * c.v - .2 + (cin.u ? 3 : 0) - (cin.v ? 9 : 0)) * dt, cin.v ? 2 : 4, 22);
+    const g = skiG(C, c.s, c.u); c.v = clamp(c.v + (-9.8 * g / Math.hypot(1, g) - .003 * c.v * c.v - .08 + (cin.u ? 3 : 0) - (cin.v ? 9 : 0)) * dt, cin.v ? 2 : 5, 22);
     c.crouch = !!cin.u;
-    if (cin.aP) { if (K && c.s >= K.lip - 4.5 && c.s <= K.lip) { c.perfect = true; c.jumpUsed = true; SND.check(); } else if (!K || c.s < K.ks - 2 || c.s > K.lip) { c.air = true; c.vs = c.v; c.vy = 3.6; c.fromKick = false; c.rot = 0; c.rotV = 0; c.trick = ''; c.hMax = 0; c.grabT = 0; SND.jump(); } }
+    if (cin.aP) { if (K && c.s >= K.lip - 4.5 && c.s <= K.lip) { c.perfect = true; SND.check(); } else if (!K || c.s < K.ks - 2 || c.s > K.lip) { c.air = true; c.vs = c.v; c.vy = 3.6; c.fromKick = false; c.rot = 0; c.rotV = 0; c.trick = ''; c.hMax = 0; c.grabT = 0; SND.jump(); } }
     const ns = c.s + c.v * dt / Math.hypot(1, g);
     if (K && c.s < K.lip && ns >= K.lip) {
-      const kg = K.R / K.KL, n = Math.hypot(1, kg); c.s = K.lip; c.air = true; c.vs = c.v / n; c.vy = c.v * kg / n + (c.perfect ? 4.5 : 0); c.y = skiH(C, c.s, c.u); c.fromKick = true; c.kickK = K;
+      const kg = K.R / K.KL, nn = Math.hypot(1, kg); c.s = K.lip; c.air = true; c.vs = c.v / nn; c.vy = c.v * kg / nn + (c.perfect ? 4.5 : 0); c.y = skiH(C, c.s, c.u); c.fromKick = true; c.kickK = K;
       if (c.perfect) banner('완벽! 🟩', 900); SND.jump(); c.rot = 0; c.rotV = 0; c.rotT = null; c.grabT = 0; c.trick = ''; c.hMax = 0;
-    } else { c.s = ns; c.y = skiH(C, c.s, c.u); }
+    } else if (!c.air) { c.s = ns; c.y = skiH(C, c.s, c.u); }
   } else {
     c.vy -= 9.8 * dt; c.s += c.vs * dt; c.y += c.vy * dt; c.hMax = Math.max(c.hMax, c.y - skiH(C, c.s, c.u));
     const FL = Math.PI * 2 / .8;
     if (cin.b) { c.rotV = FL; c.trick ||= '앞돌기'; } else if (cin.c) { c.rotV = -FL; c.trick ||= '뒤돌기'; }
     else if (c.rotV) { c.rotT = Math.round(c.rot / (Math.PI * 2)) * Math.PI * 2 || Math.sign(c.rotV) * Math.PI * 2; }
     if (cin.b || cin.c) c.rotT = null;
-    if (c.rotT != null && c.rotV) { const ns = c.rot + c.rotV * dt; if ((c.rotV > 0 && ns >= c.rotT) || (c.rotV < 0 && ns <= c.rotT)) { c.rot = c.rotT; c.rotV = 0; c.rotT = null; } else c.rot = ns; } else c.rot += c.rotV * dt;
+    if (c.rotT != null && c.rotV) { const nr = c.rot + c.rotV * dt; if ((c.rotV > 0 && nr >= c.rotT) || (c.rotV < 0 && nr <= c.rotT)) { c.rot = c.rotT; c.rotV = 0; c.rotT = null; } else c.rot = nr; } else c.rot += c.rotV * dt;
     if (cin.d) { c.grabT += dt; c.trick ||= '잡기'; }
     if (c.y <= skiH(C, c.s, c.u)) {
       c.y = skiH(C, c.s, c.u); c.air = false; c.v = Math.max(5, c.vs);
@@ -3777,29 +3833,30 @@ function skiStep(c, dt) {
       if (holding || off > .7) { c.crash = 1.1; ch.ko = true; SND.boom(); banner('꽈당! 💥', 1000); msgCourse(holding ? '착지 전에 버튼에서 손을 떼요!' : '한 바퀴를 다 돌고 착지해요!'); c.s = Math.max(2, (c.kickK?.ks || c.s) - 12); c.y = skiH(C, c.s, c.u); c.v = 8; c.rot = 0; c.rotV = 0; c.rotT = null; c.perfect = false; c.fromKick = false; return skiPose(c); }
       const trick = turns >= 2 ? `${turns}바퀴 ${c.trick}` : turns === 1 ? c.trick : c.grabT > .25 ? '잡기' : '';
       if (c.fromKick) {
-        const n = c.perfect && trick ? 2 : 1; gotStar(n); c.got += n; c.ok++;
+        const nst = c.perfect && trick ? 2 : 1; gotStar(nst); c.got += nst; c.ok++;
         const pts = 10 + Math.round(c.hMax * 3) + turns * 20 + (c.grabT > .25 ? 10 : 0) + (c.perfect ? 10 : 0); c.score += pts; SND.ok();
-        banner(trick || '곧은 점프', 1000); msgCourse(`${trick || '스트레이트 에어'}${c.perfect ? ' · 완벽!' : ''} · ⭐+${n} · +${pts}점 · 높이 ${c.hMax.toFixed(1)}m`);
+        banner(trick || '곧은 점프', 1000); msgCourse(`${trick || '스트레이트 에어'}${c.perfect ? ' · 완벽!' : ''} · ⭐+${nst} · +${pts}점 · 높이 ${c.hMax.toFixed(1)}m`);
         if (c.kickK === C.ff?.k) c.forkDone = true; else c.lip++;
       } else if (trick) { c.score += 5 + turns * 10; msgCourse(`${trick}! +${5 + turns * 10}점`); }
       c.rot = 0; c.rotV = 0; c.rotT = null; c.perfect = false; c.fromKick = false;
     }
   }
-  // 점프대를 놓쳤으면 다음 점프대로
   while (C.kk[c.lip] && c.s > C.kk[c.lip].lip + 1 && !c.air) c.lip++;
-  // 🚩 깃발 사이 지나기
   while (C.gg[c.gi] && c.s >= C.gg[c.gi].s) { const G = C.gg[c.gi++]; if (Math.abs(c.u - G.g) < 1.0) { gotStar(1); c.got++; c.score += 5; SND.check(); msgCourse('🚩 깃발 통과! ⭐+1'); } else msgCourse('깃발을 놓쳤어요 · ◀ ▶ 로 깃발 사이로!'); }
-  // ⭐ 갈림길 별
   C.stars.forEach((st, i) => { if (c.gotS.has(i)) return; if (Math.abs(st.s - c.s) < 1.2 && Math.sign(c.u) === Math.sign(st.u) && Math.abs(c.y - (skiH(C, st.s, st.u) + st.h)) < 1.6) { c.gotS.add(i); gotStar(1); c.got++; c.score += 3; } });
   if (fk && c.s < C.ff.a + 2) msgCourse('갈림길! ◀ 왼쪽 점프대 · 별 많음 / ▶ 오른쪽 안전', false, true);
-  if (c.s >= C.L - .5 && !c.air) { c.s = C.L; c.done = 1.8; banner(`🏁 도착! ${c.score}점 · ⭐ ${c.got}개`, 1800); SND.win(); courseFinish(c, c.score, `${c.score}점 (${C.name.split(" ")[1]})`); }
+  if (c.s >= C.L - .5 && !c.air) { c.s = C.L - .5; c.done = 1.8; banner(`🏁 도착! ${c.score}점 · ⭐ ${c.got}개`, 1800); SND.win(); courseFinish(c, c.score, `${c.score}점 (${C.name.split(' ')[1]})`); }
   $('cStars').textContent = `⭐ ${c.got} · ${c.score}점 · ${Math.round(c.v * 3.6)}km/h`;
   skiPose(c);
 }
 function skiPose(c) {
-  const b = me.body, ch = me.ch;
-  if (c.pick || !c.C2) { ch.root.position.set(b.x, b.y, b.z); ch.root.rotation.set(0, 0, 0); ch.walk = 0; return; }
-  const C = c.C2, p = skiAt(C, c.s); b.x = p.x + p.fz * c.u; b.z = p.z - p.fx * c.u; b.y = c.y; b.ry = Math.atan2(p.fx, p.fz) - (c.steer || 0) * .25;
+  const b = me.body, ch = me.ch, C = c.C2;
+  if (c.lift != null) {
+    const p = liftAt(Math.min(1, c.lift)), [ax, , az] = SKIM.lift.a, [bx, , bz] = SKIM.lift.b, ry = Math.atan2(bx - ax, bz - az);
+    LIFT.my?.position.set(p.x + .55, p.y + .7, p.z); if (LIFT.my) LIFT.my.rotation.y = ry;
+    b.x = p.x + .55; b.z = p.z; b.y = p.y + .7 - 1.45 - .05; b.ry = ry; ch.root.position.set(b.x, b.y, b.z); ch.root.rotation.set(0, ry, 0); ch.walk = 0; ch.air = false; ch.seat = .05; return;
+  }
+  const p = skiAt(C, c.s); b.x = p.x + p.fz * c.u; b.z = p.z - p.fx * c.u; b.y = c.y; b.ry = Math.atan2(p.fx, p.fz) - (c.steer || 0) * .25;
   ch.root.position.set(b.x, b.y, b.z); ch.root.rotation.y = b.ry; ch.root.rotation.x = c.air ? 0 : -Math.atan(skiG(C, c.s, c.u)) * .7; ch.pitch = c.rot || 0; ch.grab = c.air && !!cin.d; ch.air = c.air; ch.walk = 0; ch.seat = c.crouch && !c.air ? -.18 : RIDES.ski.seat;
 }
 /* ---------- 💥 대포 발사 (언덕 · 포물선 운동) ---------- */
@@ -3894,7 +3951,7 @@ function cartStep(c, dt) {
   // 안내
   const nf = CART.forks.find(f => f.s0 - c.s > 0 && f.s0 - c.s < 28), ng = CART.gaps.find(g => g.a - c.s > 0 && g.a - c.s < 14 && (g.side === 0 || (cartFork(g.a) && g.side === c.side)));
   msgCourse(ng ? '⚠ 끊긴 레일! ⤴ 점프!' : nf ? `갈림길! ◀ 왼쪽 ⭐ 많음(점프 필요) · ▶ 오른쪽 안전 · 지금 ${c.pick > 0 ? '◀ 왼쪽' : '▶ 오른쪽'}` : `속력 ${v.toFixed(1)} m/s · 낮은 곳일수록 빨라요`);
-  if (c.s >= CART.total) { c.s = CART.total; gotStar(2); c.got += 2; banner(`🏁 도착! ⭐ ${c.got}개`, 1800); SND.win(); c.done = 1.8; courseFinish(c, c.got * 1000 - Math.round(c.t * 10), `⭐${c.got} · ${c.t.toFixed(1)}초`); }
+  if (c.s >= CART.total) { c.s = CART.total; banner(`🏁 도착! ⭐ ${c.got}개`, 1800); SND.win(); c.done = 1.8; courseFinish(c, c.got * 1000 - Math.round(c.t * 10), `⭐${c.got} · ${c.t.toFixed(1)}초`); }
   cartPose(c, fk ? fk.off * c.side : 0);
 }
 function cartPose(c, off) { const p = cartAt(c.s), b = me.body, ch = me.ch; const lx = p.fz, lz = -p.fx; b.x = p.x + lx * off; b.z = p.z + lz * off; b.y = p.y + c.jy + .05; b.ry = Math.atan2(p.fx, p.fz); ch.root.position.set(b.x, b.y, b.z); c.ryS = c.ryS == null ? b.ry : c.ryS + Math.atan2(Math.sin(b.ry - c.ryS), Math.cos(b.ry - c.ryS)) * .2; ch.root.rotation.y = c.ryS; ch.root.rotation.x = 0; ch.air = false; ch.walk = 0; ch.pitch = 0; }
@@ -3936,22 +3993,32 @@ function surfStep(c, dt, t) {
   const gauge = $('cGauge'); if (gauge) { gauge.style.setProperty('--h', ((phase + 1) / 2 * 100).toFixed(0) + '%'); gauge.classList.toggle('now', phase > .7 && !c.lock); }
 }
 
-/* ---------- 🏆 코스 기록판 · 🎟 코스 도장 ---------- */
+/* ---------- 🏆 코스 기록판 · 처음 완주 🧱+1 · 출발대 안내 카드 ---------- */
 const COURSE_KEYS = ['ski', 'cannon', 'cart', 'surf'];
-function courseStampsHTML() { const got = new Set(String(me.s?.cst || '').split(',').filter(Boolean)); return COURSES.map(C => `<i class="${got.has(C.k) ? 'on' : ''}" title="${C.name}">${C.ic}</i>`).join(''); }
-// 완주하면: 도장 · 기록 확인 (값이 클수록 좋은 기록)
+const CARD_TIP = { ski: '깃발·점프로 ⭐을 모아요', cannon: '과녁을 맞혀 ⭐을 모아요', cart: '레일 위 ⭐을 모아요', surf: '파도 꼭대기에서 점프해 ⭐을 모아요' };
+const cstOf = st => String(st?.cst || '').split(',').filter(Boolean);
+// 완주하면: 처음이면 🧱+1(금색 블록) · 기록 확인 (값이 클수록 좋은 기록)
 function courseFinish(c, v, txt) {
-  if (c.fin) return; c.fin = 1; const k = c.k, got = new Set(String(me.s.cst || '').split(',').filter(Boolean)), up = {};
-  if (!got.has(k)) { got.add(k); me.s.cst = [...got].join(','); up.cst = me.s.cst; toast(`🎟 ${c.C.ic} 코스 도장! (${got.size}/4)`, 2600); if (got.size >= 4 && !me.s.cst4) { me.s.cst4 = 1; up.cst4 = 1; setTimeout(() => { banner('🎟 코스 도장 4개 완성! ⭐+10', 2200); SND.win(); gotStar(10); c.got += 10; }, 1200); } }
-  if (Object.keys(up).length) S.net.update('stats/' + S.id, up);
+  if (c.fin) return; c.fin = 1; const k = c.k, got = new Set(cstOf(me.s));
+  if (!got.has(k)) { got.add(k); me.s.cst = [...got].join(','); me.s.blk = (me.s.blk || 0) + 1; S.net.update('stats/' + S.id, { cst: me.s.cst, blk: me.s.blk }); saveLife(); setTimeout(() => { banner(`🎉 ${c.C.ic} 처음 완주! 🧱+1`, 2000); SND.coin(); }, 500); }
   const list = (S.rec?.[k] || []).filter(x => x && x.id !== S.id), mine = (S.rec?.[k] || []).find(x => x?.id === S.id);
   if (mine && mine.v >= v) return;
   const top = list[0], nl = [...list, { id: S.id, n: S.name, v, t: txt }].sort((a, b) => b.v - a.v).slice(0, 3);
   if (nl.some(x => x.id === S.id)) { S.net.set('rec/' + k, nl); S.rec[k] = nl; drawRecBoards();
-    if (!top || v > top.v) setTimeout(() => { banner(`🎉 ${c.C.ic} 신기록! ${txt} · ⭐+3`, 2200); SND.win(); gotStar(3); c.got += 3; }, 600);
-    else toast(`🏆 ${c.C.ic} 기록판 ${nl.findIndex(x => x.id === S.id) + 1}등에 올랐어요!`, 2600); }
+    setTimeout(() => toast(!top || v > top.v ? `🏆 ${c.C.ic} 신기록! 기록판 1등이에요 · ${txt}` : `🏆 ${c.C.ic} 기록판 ${nl.findIndex(x => x.id === S.id) + 1}등에 올랐어요!`, 3000), 1600); }
 }
-function recNews(old) { if (S.role !== 't') return; for (const C of COURSES) { const a = old?.[C.k]?.[0], b = S.rec?.[C.k]?.[0]; if (b && (!a || a.id !== b.id || a.v !== b.v) && (!a || b.v > a.v)) toast(`🎉 ${C.ic} ${C.name} 신기록! ${b.n} · ${b.t}`, 4500); } }
+function cardSeen() { const g = S.state.gid || ''; if (me.cardG !== g) { me.cardG = g; me.cardSet = new Set(); } return me.cardSet; }
+function showCourseCard(C) {
+  const el = $('cCard'), done = cstOf(me.s).includes(C.k), n = clamp(me.stars || 0, 0, 10), full = (me.s?.sp || 0) >= STAR_PT_MAX;
+  const btn = C.k === 'ski' ? SKIC.map((K, i) => `<button data-i="${i}" style="--c:${K.col}">${K.name}<small>${K.tip}</small></button>`).join('') : `<button data-i="0" style="--c:${C.col}">출발하기</button>`;
+  el.innerHTML = `<button class="x" aria-label="닫기">✕</button><b class="t">${C.ic} ${C.name}</b><p>${CARD_TIP[C.k]}</p><p class="${done ? 'done' : ''}">${done ? '✔ 완주 🧱 받음' : '처음 완주하면 🧱+1'}</p><p>⭐ 10개 = 🧱 1칸</p><div class="bar">${full ? '⭐ 다 모음' : `<span>${'★'.repeat(n)}<i>${'☆'.repeat(10 - n)}</i></span> <b>${n}/10</b>`}</div><div class="bt">${btn}</div><small class="nt">누르면 출발 문제가 나와요</small>`;
+  el.hidden = false; me.card = C; SND.pop?.();
+}
+function hideCourseCard() { $('cCard').hidden = true; me.card = null; }
+function pickCourseCard(i) { const C = me.card; if (!C) return; C.pick = i; cardSeen().add(C.k); hideCourseCard(); C.cd = 4; openQ('course', { course: C, zi: C.zi }); }
+$('cCard').addEventListener('click', e => { const C = me.card; if (!C) return; if (e.target.closest('.x')) { hideCourseCard(); C.cd = 3; return; } const b = e.target.closest('button[data-i]'); if (b) pickCourseCard(+b.dataset.i); });
+addEventListener('keydown', e => { if (!me.card || e.target.tagName === 'INPUT') return; const i = { Digit1: 0, Digit2: 1, Digit3: 2, Enter: 0 }[e.code]; if (i == null) { if (e.code === 'Escape') { me.card.cd = 3; hideCourseCard(); } return; } if (me.card.k !== 'ski' && i > 0) return; e.preventDefault(); pickCourseCard(i); });
+function recNews(old) { if (S.role !== 't') return; for (const C of COURSES) { const a = old?.[C.k]?.[0], b = S.rec?.[C.k]?.[0]; if (b && (!a || a.id !== b.id || a.v !== b.v) && (!a || b.v > a.v)) toast(`🏆 ${C.ic} ${C.name} 신기록! ${b.n} · ${b.t}`, 4500); } }
 function buildRecBoards() {
   for (const C of COURSES) {
     const cv = document.createElement('canvas'); cv.width = 512; cv.height = 300; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
@@ -3989,8 +4056,9 @@ function stepCourseGates(dt) {
   for (const C of COURSES) {
     if (C.cd > 0) C.cd -= dt; const shut = zoneLocked(C.zi) || (examOn() && ex.closed && (areaAt(C.gate[0], C.gate[1])?.key === ex.closed));
     C.ring.material.opacity = 1; C.ring.visible = st.phase === 'play';
-    if (shut || C.cd > 0 || me.q || me.ko || st.phase !== 'play') continue;
-    if (Math.hypot(C.gate[0] - b.x, C.gate[1] - b.z) < 1.5 && b.y < 1.5) { if (me.ride) dismount(); C.cd = 4; openQ('course', { course: C, zi: C.zi }); }
+    if (me.card === C) { if (Math.hypot(C.gate[0] - b.x, C.gate[1] - b.z) > 3.5 || shut || st.phase !== 'play') { hideCourseCard(); C.cd = 2; } continue; }
+    if (shut || C.cd > 0 || me.q || me.ko || me.card || st.phase !== 'play') continue;
+    if (Math.hypot(C.gate[0] - b.x, C.gate[1] - b.z) < 1.5 && b.y < 1.5) { if (me.ride) dismount(); C.cd = 4; if (C.k === 'ski' || !cardSeen().has(C.k)) showCourseCard(C); else { C.pick = 0; openQ('course', { course: C, zi: C.zi }); } }
   }
 }
 function startCourse(C) {
@@ -4001,7 +4069,7 @@ function startCourse(C) {
   if (C.k === 'cannon') trailIM.count = 0;
 }
 function endCourse(quiet) {
-  const c = me.course; if (!c) return; me.course = null; setGear(''); document.body.classList.remove('incourse'); skiPickShow(false);
+  const c = me.course; if (!c) return; me.course = null; setGear(''); document.body.classList.remove('incourse'); if (LIFT.my) { world.remove(LIFT.my); LIFT.my = null; } me.ch.pose = '';
   const ch = me.ch; ch.pitch = 0; ch.roll = 0; ch.grab = false; ch.ko = false; ch.root.rotation.x = 0; ch.root.rotation.z = 0; ch.root.visible = true;
   if (CAN.target) CAN.target.visible = false; trailIM.count = 0; cStarIM.count = 0;
   const [x, z] = c.C.ret, sp = findSpot(x, z, .8, 6) || [x, z]; Object.assign(me.body, { x: sp[0], y: .1, z: sp[1], vx: 0, vy: 0, vz: 0, launched: false, zip: null, ry: Math.atan2(c.C.gate[0] - sp[0], c.C.gate[1] - sp[1]) + Math.PI });
@@ -4018,7 +4086,7 @@ function stepCourse(dt, t) {
   if (c.k !== 'ski') $('cStars').textContent = `⭐ ${c.got}`;
 }
 function stepCourseFx(dt, t) {
-  stepWaves(gnow() / 1000);
+  stepWaves(gnow() / 1000); liftTick(gnow() / 1000);
   const c = me.course; let n = 0;
   if (c?.k === 'ski' && c.C2) for (const [i, st] of c.C2.stars.entries()) { if (c.gotS.has(i)) continue; const p = skiAt(c.C2, st.s), y = skiH(c.C2, st.s, st.u) + st.h; tmpO.position.set(p.x + p.fz * st.u, y + Math.sin(t * 3 + i) * .1, p.z - p.fx * st.u); tmpO.rotation.set(0, t * 3, 0); tmpO.scale.setScalar(1.2); tmpO.updateMatrix(); cStarIM.setMatrixAt(n++, tmpO.matrix); }
   if (c?.k === 'cart') for (const [i, st] of CART.stars.entries()) { if (c.gotS.has(i) || n >= 40) continue; const p = cartAt(st.s), fk = cartFork(st.s), off = st.side && fk ? fk.off * st.side : 0; tmpO.position.set(p.x + p.fz * off, p.y + 1.1 + Math.sin(t * 3 + i) * .1, p.z - p.fx * off); tmpO.rotation.set(0, t * 3, 0); tmpO.scale.setScalar(1.2); tmpO.updateMatrix(); cStarIM.setMatrixAt(n++, tmpO.matrix); }
@@ -4028,7 +4096,7 @@ function stepCourseFx(dt, t) {
 const ccam = { p: new THREE.Vector3(), l: new THREE.Vector3(), init: false };
 function camCourse(dt) {
   const c = me.course, b = me.body, tall = innerWidth < innerHeight; let p, l;
-  if (c.k === 'ski') { if (!c.C2) { p = new THREE.Vector3(SKIM.cx + 10, SKIM.top + 9, SKIM.cz + 14); l = new THREE.Vector3(SKIM.cx, SKIM.top - 4, SKIM.cz); } else { const f = skiAt(c.C2, c.s); p = new THREE.Vector3(b.x - f.fx * (tall ? 8.5 : 7), b.y + (tall ? 4.6 : 3.6), b.z - f.fz * (tall ? 8.5 : 7)); l = new THREE.Vector3(b.x + f.fx * 7, b.y + .6, b.z + f.fz * 7); } }
+  if (c.k === 'ski') { if (c.lift != null) { const [ax, , az] = SKIM.lift.a, [bx, , bz] = SKIM.lift.b, L = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / L, dz = (bz - az) / L; p = new THREE.Vector3(b.x - dx * 6.5 + dz * 2.5, b.y + 3, b.z - dz * 6.5 - dx * 2.5); l = new THREE.Vector3(b.x + dx * 6, b.y + 1.2, b.z + dz * 6); } else { const f = skiAt(c.C2, c.s); p = new THREE.Vector3(b.x - f.fx * (tall ? 8.5 : 7), b.y + (tall ? 4.6 : 3.6), b.z - f.fz * (tall ? 8.5 : 7)); l = new THREE.Vector3(b.x + f.fx * 7, b.y + .6, b.z + f.fz * 7); } }
   else if (c.k === 'cannon') { const D = c.dist || 28; if (tall) { const fx = c.fly ? Math.min(b.x, CAN.x + D) : CAN.x; p = new THREE.Vector3(fx - 9, 9, CAN.z + 5); l = new THREE.Vector3(Math.max(fx + 8, CAN.x + D * .65), 2.5, CAN.z); } else { const mx = CAN.x + D * .5 + 1; p = new THREE.Vector3(mx, 11, CAN.z - 38); l = new THREE.Vector3(mx, 5, CAN.z); } }
   else if (c.k === 'cart') { const f = cartAt(c.s); p = new THREE.Vector3(b.x - f.fx * 7, b.y + 3.6, b.z - f.fz * 7); l = new THREE.Vector3(b.x + f.fx * 6, b.y + .8, b.z + f.fz * 6); }
   else { p = new THREE.Vector3(b.x - c.dir * 5, 2.6, b.z + (tall ? 11 : 8)); l = new THREE.Vector3(b.x + c.dir * 3, b.y + .6, b.z - 1); }
@@ -4048,7 +4116,7 @@ const CTL = {
 function buildCourseCtl(k) {
   const box = $('courseCtl'); box.className = 'c-' + k;
   box.innerHTML = `<div class="cl">${CTL[k].filter(x => x[2] === 'dir').map(([key, t]) => `<button data-k="${key}" class="dir">${t}</button>`).join('')}</div><div class="cr">${k === 'surf' ? '<div id="cGauge"><i></i><b>마루</b><span>골</span></div>' : ''}${CTL[k].filter(x => x[2] !== 'dir').map(([key, t, cl]) => `<button data-k="${key}" class="${cl}">${t}</button>`).join('')}</div>`;
-  $('cHelp').textContent = { ski: '▲ 웅크리면 빨라지고 ▼ 브레이크 · ◀ ▶ 로 깃발 사이를 지나요 · 초록 칸에서 점프! 공중에서 기술을 꾹, 착지 전에 손을 떼요.', cannon: '▲ ▼ 로 각도를 정하고, 💥를 꾹 눌러 세기를 모았다가 떼면 발사! 과녁 가운데 ⭐3', cart: '갈림길 전에 ◀ ▶ 로 길을 고르고, 끊긴 레일 앞에서 ⤴ 점프!', surf: '파도가 가장 높은 "마루"에 올라왔을 때 🌊 점프! 낮은 "골"에서는 기다려요. ◀ ▶ 로 빠르기를 조절해요.' }[k];
+  $('cHelp').textContent = { ski: '리프트로 꼭대기까지 올라가요. ▲ 웅크리면 빨라지고 ▼ 브레이크 · ◀ ▶ 로 깃발 사이를 지나요 · 초록 칸에서 점프! 공중에서 기술을 꾹, 착지 전에 손을 떼요.', cannon: '▲ ▼ 로 각도를 정하고, 💥를 꾹 눌러 세기를 모았다가 떼면 발사! 과녁 가운데 ⭐3', cart: '갈림길 전에 ◀ ▶ 로 길을 고르고, 끊긴 레일 앞에서 ⤴ 점프!', surf: '파도가 가장 높은 "마루"에 올라왔을 때 🌊 점프! 낮은 "골"에서는 기다려요. ◀ ▶ 로 빠르기를 조절해요.' }[k];
   box.querySelectorAll('button[data-k]').forEach(btn => {
     const key = btn.dataset.k, on = e => { e.preventDefault(); if (!cin[key]) cin[key + 'P'] = true; cin[key] = 1; btn.classList.add('on'); }, off = () => { cin[key] = 0; btn.classList.remove('on'); };
     btn.addEventListener('pointerdown', on); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) btn.addEventListener(ev, off);
@@ -4061,7 +4129,6 @@ function buildCourseCtl(k) {
 
 $('cQuit').onclick = () => { if (me.course && confirm('이 놀거리를 그만할까요? 모은 별은 그대로예요')) endCourse(); };
 
-$('skiPick').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b && me.course?.k === 'ski' && me.course.pick) skiChoose(me.course, +b.dataset.i); });
 
 /* =========================================================
    👾 문제 보스 : 선생님이 부르면 모든 학생이 같은 문제를 동시에 풀어요
