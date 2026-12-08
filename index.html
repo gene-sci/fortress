@@ -204,6 +204,18 @@ textarea.dkin{min-height:110px;resize:vertical;line-height:1.5}
 #rideTag{position:fixed;bottom:250px;left:50%;transform:translateX(-50%);z-index:22;font-size:15px;font-weight:800;padding:6px 14px;border-radius:14px}
 #tRank{position:fixed;left:12px;top:86px;z-index:20;padding:10px 14px;min-width:260px;font-size:17px}
 #tRank .rh{font-weight:900;margin-bottom:6px;font-size:16px;opacity:.9}
+#btnBoost{position:fixed;z-index:23;right:110px;bottom:100px;width:72px;height:72px;border-radius:50%;background:rgba(255,154,60,.92);color:#fff;font-size:28px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid rgba(255,255,255,.5);touch-action:none}
+#btnBoost small{font-size:11px;font-weight:800}#btnBoost.cd{background:rgba(120,110,130,.8)}#btnBoost.on{background:#ff6b3c;transform:scale(1.08)}
+#skiPick{position:fixed;z-index:40;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(255,253,247,.97);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px;width:min(92vw,420px);box-shadow:0 10px 40px rgba(0,0,0,.35);touch-action:manipulation}
+#skiPick b{font-size:20px;text-align:center;color:#1e1b18}
+#skiPick button{border:0;border-radius:16px;padding:12px;background:var(--c);color:#fff;font-size:21px;font-weight:900;display:flex;flex-direction:column;align-items:center;gap:2px}
+#skiPick button small{font-size:13px;font-weight:700;opacity:.92}
+#stampRow .sep{opacity:.35;font-weight:400;margin:0 2px}
+#tRank{pointer-events:auto;max-height:max(180px,calc(100vh - 370px));overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y!important}
+#tRank .rh{display:flex;align-items:center;gap:6px;cursor:pointer;position:sticky;top:-10px;background:#2a2540;margin:-10px -14px 6px;padding:10px 14px 6px;z-index:1}
+#tRank .rh .fold{margin-left:auto;font-size:14px;color:#d8d3ea;padding:2px 8px;border-radius:8px;background:#3a3456}
+#tRank.folded{max-height:none;overflow:hidden}#tRank.folded .rl{display:none}#tRank.folded .rh{margin-bottom:0}
+
 #tRank .rr{display:grid;grid-template-columns:34px 1fr 58px 54px;gap:6px;padding:3px 0;font-weight:800;align-items:center}
 #tRank .rr.top{font-size:19px}
 #tRank .rnm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -622,6 +634,8 @@ body.twalk #tRank{display:none}
 <button id="btnRun" hidden>🏃<small>달리기</small></button>
 <button id="btnJump" hidden>⤴<small>점프</small></button>
 <button id="btnAtk" hidden>🔨<small>공격</small></button>
+<button id="btnBoost" hidden>🚀<small>꾹</small></button>
+<div id="skiPick" hidden></div>
 <div id="chalBox" class="dk" hidden></div>
 <div id="rideTag" class="dk" hidden></div>
 <div id="dizzy" hidden>💫 어질어질…</div>
@@ -1130,7 +1144,7 @@ Object.assign(SND, {
    ========================================================= */
 const S = {
   role: '', room: '', net: null, id: '', name: '', look: null,
-  state: {}, players: {}, stats: {}, score: {}, quiz: {}, pos: {}, found: {}, plate: {}, doorok: {},
+  state: {}, players: {}, stats: {}, score: {}, gold: {}, rec: {}, quiz: {}, pos: {}, found: {}, plate: {}, doorok: {},
   lite: ls.get('fz_lite', null), sets: null, setIdx: ls.get('fz_setidx', 0), log: [],
 };
 const now = () => Date.now() + (S.net?.offset || 0);
@@ -1480,28 +1494,30 @@ function buildDesert() {
 }
 function buildSnow() {
   const b = new Builder(64, 64);
-  b.sign('❄️ 설산', -6, -4);
+  b.sign('❄️ 설산', 14, -20);
   const ice = '#bfe3f5';
-  // 동남: 얼음 계단 → 무너지는 얼음 → 점프대 → 꼭대기 보물 방
-  b.box(7, 0, 8, 3, 1.2, 3, ice, 'ice'); b.box(10.5, 0, 8, 3, 2.4, 3, ice, 'ice'); b.box(14, 0, 8, 3, 3.6, 3, ice, 'ice'); b.box(17.5, 0, 8, 3, 4.8, 3, ice, 'ice');
-  b.check(17.5, 4.8, 8);
-  b.vol('kill', 17.5, -.05, 17, 7, .3, 12, { why: '얼음 틈' }, '!crev');
-  for (let i = 0; i < 4; i++) b.crumble(17.5, 4.4, 12 + i * 2.8, 2.3, .4, 2.3, '#dff3ff');
-  b.box(17.5, 0, 24.5, 3, 4.8, 3, ice, 'ice');
-  b.pad(17.5, 4.8, 24.5, 17, 5, 0, '#7cc4ff');
+  // 🎿 가운데(서북쪽): 스키장 눈산 (코스는 n_course.js) · 부딪힘용 계단 상자(보이지 않음)
+  for (let i = 0; i < 7; i++) { const y = i * 2.7, top = i < 6 ? y + 2.7 : 24.3, r = i < 6 ? 17 - 13 * top / 16 : 4, w = r * 1.38; const bx = mkBox(58, y, 58, w, top - y, w, { t: 'solid', hidden: 1 }); W.solids.push(bx); gridAdd(grid, bx); }
+  // ⛸ 동쪽: 스케이트장
+  const rk = b.box(26.5, 0, -8, 10, .14, 26, '#dff3ff', 'ice'); rk.rink = 1;
+  for (const [u, v, w, d] of [[21.3, -8, .3, 26.6], [31.7, -8, .3, 26.6], [26.5, -21.3, 10.6, .3], [26.5, 5.3, 10.6, .3]]) b.deco('#7cc4ff', new THREE.BoxGeometry(w, .5, d), u, .25, v);
+  b.deco('#ff6b8b', new THREE.BoxGeometry(10.2, .03, .25), 26.5, .16, -8);
+  b.sign('⛸ 스케이트장', 20, 7);
+  // 동남: 얼음 계단 → 무너지는 얼음 → 점프대 → 꼭대기 보물 방 (협동 문)
+  b.box(-10, 0, 28, 3, 1.2, 3, ice, 'ice'); b.box(-6.5, 0, 28, 3, 2.4, 3, ice, 'ice'); b.box(-3, 0, 28, 3, 3.6, 3, ice, 'ice'); b.box(.5, 0, 28, 3, 4.8, 3, ice, 'ice');
+  b.check(.5, 4.8, 28);
+  b.vol('kill', 8, -.05, 28, 11, .3, 7, { why: '얼음 틈' }, '!crev');
+  for (let i = 0; i < 4; i++) b.crumble(4 + i * 2.8, 4.4, 28, 2.3, .4, 2.3, '#dff3ff');
+  b.box(15.5, 0, 28, 3, 4.8, 3, ice, 'ice');
+  b.pad(15.5, 4.8, 28, 17, 4.6, -1.4, '#7cc4ff');
   b.box(25, 0, 25, 9, 8.5, 9, '#d6eaf5');
   b.box(28.5, 8.5, 25, 1, 3, 7, '#9fb8c9'); b.box(25, 8.5, 28.5, 7, 3, 1, '#9fb8c9'); b.box(25, 8.5, 21.5, 7, 3, 1, '#9fb8c9');
   b.door('snow', 21.5, 8.5, 25, 1, 3, 5); roof(b, 25, 25, 9, 9, 11.5);
   b.chest(26, 8.5, 25, true);
   b.plate('snow', 22, 8.5, 25.5); b.check(22.5, 8.5, 22);
-  b.zip(23, 11.2, 21.6, -14, 2.6, 16);
-  // 동북: 얼음판
-  b.box(16, 0, -16, 22, .12, 18, '#d4ecf8', 'ice');
-  b.chest(12, .1, -12); b.chest(22, .1, -22); b.chest(-18, 0, -14);
-  b.pad(-10, 0, -20, 15, 0, 0);
-  b.box(-10, 0, -28, 4, 6, 3, '#d6eaf5'); b.chest(-10, 6, -28);
-  b.chest(-20, 0, 20); b.chest(6, 0, 26);
-  b.tele('snow-desert', 24, -26, [46, 0, -36], '설산 → 사막');
+  b.zip(23, 11.2, 21.6, -20, 2.6, 30);
+  b.chest(28, 0, 12); b.chest(-24, 0, 26); b.chest(8, 0, 22); b.chest(-28, 0, -28); b.chest(28, 0, -26);
+  b.tele('snow-desert', 24, -27, [46, 0, -36], '설산 → 사막');
   b.build();
 }
 function buildVolcano() {
@@ -1533,14 +1549,14 @@ function buildVolcano() {
 function buildBeach() {
   const b = new Builder(-64, 64);
   b.sign('🌊 해변', 6, -6);
-  // 서남: 바다 + 밀물 징검다리 + 섬
-  b.vol('water', -17, -.1, 17, 24, .7, 24, { deep: 1 }, '!water');
-  for (let i = 0; i < 5; i++) b.tide(-8 - i * 3.2, 8 + i * 3.2, i * .9);
-  b.box(-24, 0, 26, 9, .9, 9, '#f3e3b3');
-  b.box(-27.5, .9, 26, 1, 3, 7, '#c99b62'); b.box(-24, .9, 29.5, 7, 3, 1, '#c99b62'); b.box(-24, .9, 22.5, 7, 3, 1, '#c99b62');
-  b.door('beach', -20.5, .9, 26, 1, 3, 5); roof(b, -24, 26, 9, 9, 3.9);
-  b.chest(-25, .9, 26, true); b.plate('beach', -18, 0, 20);
-  b.check(-3, 0, 4);
+  // 서남: 큰 만 (남쪽은 🏄 서핑 파도) + 밀물 징검다리 + 섬 방(협동 문)
+  b.vol('water', -14, -.1, 17.5, 34, .7, 27, { deep: 1 }, '!water');
+  b.tide(-14, 6, 0); b.tide(-15.5, 9.5, .9); b.tide(-17.5, 12.6, 1.8);
+  b.box(-25, 0, 16, 9, .9, 9, '#f3e3b3'); b.box(-17.5, 0, 16, 6, .9, 5, '#f3e3b3');
+  b.box(-28.5, .9, 16, 1, 3, 7, '#c99b62'); b.box(-25, .9, 19.5, 7, 3, 1, '#c99b62'); b.box(-25, .9, 12.5, 7, 3, 1, '#c99b62');
+  b.door('beach', -21.5, .9, 16, 1, 3, 5); roof(b, -25, 16, 9, 9, 3.9);
+  b.chest(-26, .9, 16, true); b.plate('beach', -17.5, .9, 16);
+  b.check(-3, 0, 1.5);
   // 서북: 해적선
   const hull = '#8a5a32';
   b.box(-17, 0, -16, 18, 2, 7, hull); b.box(-26.5, 0, -16, 1, 3.2, 7, shade(hull, .85)); b.box(-7.5, 0, -16, 1, 3.2, 7, shade(hull, .85));
@@ -1772,10 +1788,12 @@ function towerColor(tid) { if (tid.startsWith('t')) return TEAM_COL[(+tid.slice(
 function towerName(tid) { return tid.startsWith('t') ? teamName(+tid.slice(1)) : (S.players[tid]?.name || '?'); }
 // 점수: 선생님이 모아 보내 준 값 (내 점수는 내 화면 값이 더 빨라요)
 function scoreOf(pid) { const v = S.score?.[pid] || 0; return S.role === 's' && pid === S.id ? Math.max(v, me.s?.blk || 0) : v; }
+function goldOf(pid) { const v = S.gold?.[pid] || 0; return S.role === 's' && pid === S.id ? Math.max(v, me.s?.sp || 0) : v; }
 function unitScore(tid) { return towerMembers(tid).reduce((s, p) => s + scoreOf(p.id), 0); }
 function rankList() { return computeTowerIds().map(tid => ({ tid, h: unitScore(tid), name: towerName(tid) })).sort((a, b) => b.h - a.h || a.name.localeCompare(b.name)); }
 const pillarG = new THREE.Group(); world.add(pillarG);
 const PIL = {}; let pilOrder = [], pilT = -99, blocksDirty = true;
+const GOLD_A = new THREE.Color('#ffcf33'), GOLD_B = new THREE.Color('#f2b705');
 const BH = .3, BMAX = 70, PCOL = ['#ffd84d', '#d8dde6', '#e0a06a'];
 const blockIM = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: '#ffffff' }), 2800); blockIM.count = 0; blockIM.castShadow = true; blockIM.frustumCulled = false; world.add(blockIM);
 const myRing = mesh(pillarG, new THREE.RingGeometry(1.05, 1.35, 4, 1).rotateX(-Math.PI / 2).rotateY(Math.PI / 4), new THREE.MeshBasicMaterial({ color: '#ffd84d', side: THREE.DoubleSide }), 0, .2, 0, false); myRing.visible = false;
@@ -1794,7 +1812,8 @@ function layoutPillars(force) {
     const [x, z] = pillarSlot(ids.indexOf(pid)); g.position.set(x, 0, z);
     PIL[pid] = { pid, g, base, x, z, tx: x, tz: z, h: -1, name: '', crown: null, rank: -1 }; force = true;
   }
-  for (const pid of ids) { const P = PIL[pid], h = Math.min(BMAX, scoreOf(pid)), nm = S.players[pid]?.name || '?', col = towerColor(pid);
+  for (const pid of ids) { const P = PIL[pid], h = Math.min(BMAX, scoreOf(pid)), nm = S.players[pid]?.name || '?', col = towerColor(pid), gd = goldOf(pid);
+    if (P.gd !== gd) { P.gd = gd; blocksDirty = true; }
     if (P.h !== h || P.name !== nm || P.colKey !== col) { if (P.h >= 0 && h > P.h) P.drop = 1; P.h = h; P.name = nm; P.colKey = col; P.cA = new THREE.Color(col); P.cB = new THREE.Color(shade(col, .82)); pillarLabel(P); blocksDirty = true; } }
   if (force || pn - pilT > 10) {
     pilT = pn; pilOrder = ids.slice().sort((a, b) => PIL[b].h - PIL[a].h || PIL[a].name.localeCompare(PIL[b].name));
@@ -1814,7 +1833,7 @@ function stepPillars(dt) {
   if (!moving && !blocksDirty) return; blocksDirty = false; let n = 0;
   for (const P of Object.values(PIL)) for (let i = 0; i < P.h && n < 2800; i++) {
     let y = .22 + i * BH + BH / 2; if (i === P.h - 1 && P.drop > 0) y += P.drop * P.drop * 4;
-    tmpO.position.set(P.x, y, P.z); tmpO.rotation.set(0, 0, 0); tmpO.scale.set(1.45, BH * .94, 1.45); tmpO.updateMatrix(); blockIM.setMatrixAt(n, tmpO.matrix); blockIM.setColorAt(n, P.rank >= 0 && i === P.h - 1 ? new THREE.Color(PCOL[P.rank]) : i % 2 ? P.cB : P.cA); n++;
+    tmpO.position.set(P.x, y, P.z); tmpO.rotation.set(0, 0, 0); tmpO.scale.set(1.45, BH * .94, 1.45); tmpO.updateMatrix(); blockIM.setMatrixAt(n, tmpO.matrix); blockIM.setColorAt(n, P.rank >= 0 && i === P.h - 1 ? new THREE.Color(PCOL[P.rank]) : i < (P.gd || 0) ? (i % 2 ? GOLD_B : GOLD_A) : i % 2 ? P.cB : P.cA); n++;
   }
   blockIM.count = n; blockIM.instanceMatrix.needsUpdate = true; if (blockIM.instanceColor) blockIM.instanceColor.needsUpdate = true;
 }
@@ -1963,13 +1982,15 @@ const inp = { jx: 0, jy: 0, run: false, jump: false, jumpHeld: false, keys: {} }
   const jb = $('btnJump');
   jb.addEventListener('pointerdown', e => { e.preventDefault(); inp.jump = true; inp.jumpHeld = true; });
   const je = () => { inp.jumpHeld = false; }; jb.addEventListener('pointerup', je); jb.addEventListener('pointercancel', je); jb.addEventListener('pointerleave', je);
+  const bo = $('btnBoost'); bo.addEventListener('pointerdown', e => { e.preventDefault(); inp.boost = true; }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) bo.addEventListener(ev, () => inp.boost = false);
+  addEventListener('keydown', e => { if (e.code === 'KeyB' || e.code === 'KeyE') inp.boost = true; }); addEventListener('keyup', e => { if (e.code === 'KeyB' || e.code === 'KeyE') inp.boost = false; });
   const rb = $('btnRun'); rb.addEventListener('pointerdown', e => { e.preventDefault(); inp.run = !inp.run; rb.classList.toggle('on', inp.run); });
   addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return; inp.keys[e.code] = true; if (e.code === 'Space') { if (!e.repeat) inp.jump = true; inp.jumpHeld = true; e.preventDefault(); } });
   addEventListener('keyup', e => { inp.keys[e.code] = false; if (e.code === 'Space') inp.jumpHeld = false; });
   // 화면 끌기(시점) · 두 손가락(확대/축소): 버튼이 아닌 곳(캔버스, 상태 칸, 미니맵 등)에서 시작한 손가락만 써요
   const cv = renderer.domElement; const ptrs = new Map(); let pinchD = 0;
   const PASSIVE = '#bars,#mini,#zoneTag,#chatTicker,#hitFeed,#toast,#banner,#notice,#rideTag,#chalBox,#dizzy';
-  const CTRL = '#pad,#btnJump,#btnRun,#btnAtk,#qcard,#chatPanel,#helpOv,#join,#scard,#board,#tmenu,input,textarea';
+  const CTRL = '#pad,#btnJump,#btnRun,#btnAtk,#btnBoost,#courseCtl,#skiPick,#tRank,#qcard,#chatPanel,#helpOv,#join,#scard,#board,#tmenu,input,textarea';
   const ok = e => e.target === cv || !(e.target.closest && e.target.closest(CTRL));
   let movedUpT = 0;
   addEventListener('click', e => { if (S.role === 's' && performance.now() - movedUpT < 350 && !e.target.closest?.(CTRL)) { e.stopPropagation(); e.preventDefault(); } }, true);
@@ -2141,6 +2162,8 @@ function startTeacher() {
   S.net.on('players', v => { S.players = v || {}; layoutPillars(true); renderStu(); renderGameTab(); renderTStatus(); updateTop(); });
   S.net.on('stats', v => { S.stats = v || {}; renderStu(); updateTop(); });
   S.net.on('score', v => { S.score = v || {}; });
+  S.net.on('gold', v => { S.gold = v || {}; });
+  S.net.on('rec', v => { const old = S.rec || {}; S.rec = v || {}; recNews(old); drawRecBoards(); });
   S.net.on('doorok', v => { S.doorok = v || {}; });
   S.net.on('quiz', v => { S.quiz = v || {}; });
   S.net.on('chat', onChat); S.net.on('ask', onTAsk);
@@ -2188,7 +2211,7 @@ async function startGame() {
   const list = playerList(); if (!list.length) { openMenu('join'); return toast('아직 들어온 학생이 없어요'); }
   const c = cfg();
   if (c.mode === 'team') { const cnt = Array(c.teams + 1).fill(0), up = {}; list.forEach(p => { if (p.team >= 1 && p.team <= c.teams) cnt[p.team]++; }); list.forEach(p => { if (!(p.team >= 1 && p.team <= c.teams)) { let b = 1; for (let k = 1; k <= c.teams; k++) if (cnt[k] < cnt[b]) b = k; cnt[b]++; up[p.id + '/team'] = b; } }); if (Object.keys(up).length) await S.net.update('players', up); }
-  await S.net.remove('stats'); await S.net.remove('score'); await S.net.remove('bossans'); await S.net.remove('doorok'); await S.net.remove('plate'); S.stats = {}; S.score = {};
+  await S.net.remove('stats'); await S.net.remove('score'); await S.net.remove('gold'); await S.net.remove('rec'); S.gold = {}; S.rec = {}; await S.net.remove('bossans'); await S.net.remove('doorok'); await S.net.remove('plate'); S.stats = {}; S.score = {};
   await S.net.set('quiz', q);
   const gid = Math.random().toString(36).slice(2, 8);
   S.log = []; ls.set('fz_log:' + S.room, S.log); botsReset();
@@ -2234,7 +2257,7 @@ function teacherTick() {
   $('tOnline').querySelector('b').textContent = playerList().filter(p => p.on !== false).length;
   if (!isHost()) { renderTRank(); renderTStatus(); return; }
   // 🧱 점수: 바뀐 학생만 1초마다 한 번에 보내요 (학생 휴대폰은 이 작은 값만 받아요)
-  for (const p of playerList()) { const v = S.stats[p.id]?.blk || 0; if ((S.score[p.id] || 0) !== v) { S.score[p.id] = v; T.scoreDirty[p.id] = v; } }
+  for (const p of playerList()) { const v = S.stats[p.id]?.blk || 0; if ((S.score[p.id] || 0) !== v) { S.score[p.id] = v; T.scoreDirty[p.id] = v; } const g = S.stats[p.id]?.sp || 0; S.gold ||= {}; if ((S.gold[p.id] || 0) !== g) { S.gold[p.id] = g; S.net.update('gold', { [p.id]: g }); } }
   if (Object.keys(T.scoreDirty).length && performance.now() - T.lastScoreW > 1000) { T.lastScoreW = performance.now(); S.net.update('score', T.scoreDirty); T.scoreDirty = {}; }
   bossHostTick();
   if (st.phase === 'play' && st.endsAt && t >= st.endsAt && !S._adv) { S._adv = 1; finishRound().finally(() => S._adv = 0); }
@@ -2382,7 +2405,7 @@ async function kickAll() {
   const n = playerList().length; if (!n) return toast('내보낼 학생이 없어요');
   if (!confirm(`👥 학생 ${n}명을 모두 내보낼까요?\n점수와 진도도 지워지고, 게임은 대기실로 돌아가요.\n학생은 새로 고침하면 다시 들어올 수 있어요.`)) return;
   await toLobby();
-  for (const k of ['players', 'stats', 'score', 'pos', 'sos', 'ask', 'bossans', 'plate', 'doorok']) await S.net.remove(k);
+  for (const k of ['players', 'stats', 'score', 'gold', 'rec', 'pos', 'sos', 'ask', 'bossans', 'plate', 'doorok']) await S.net.remove(k);
   for (const k of Object.keys(bots)) delete bots[k];
   S.players = {}; S.stats = {}; S.score = {}; S.log = []; ls.set('fz_log:' + S.room, S.log);
   layoutPillars(true); renderStu(); renderRes(); toast(`🚪 학생 ${n}명을 모두 내보냈어요`);
@@ -2683,6 +2706,7 @@ function animalGeo(kind) {
       add(Bx(.8, .08, 1.35), w, 0, .3, -.05); add(Bx(.8, .38, .07), w, 0, .5, -.7); add(Bx(.86, .05, .1), '#ffd84d', 0, .7, -.7); break; }
     case 'boat': { add(Bx(1.0, .42, 1.8), '#ffffff', 0, .21, -.1); add(Sp(.5, 10, 6), '#ffffff', 0, .21, .78, [1, .42, 1.1]); add(Bx(1.03, .09, 1.82), '#4d96ff', 0, .3, -.1); add(Bx(.82, .26, .05), '#bfe3f5', 0, .56, .42, [1, 1, 1], [-.45, 0, 0]); add(Bx(.26, .4, .24), '#2f3640', 0, .32, -1.08); add(Bx(.7, .06, .5), '#4d96ff', 0, .45, -.45); break; }
     case 'ski': { for (const s of [-1, 1]) { add(Bx(.11, .04, 1.55), '#ff5c6c', s * .12, .02, .12); add(Bx(.11, .04, .22), '#ff5c6c', s * .12, .07, .93, [1, 1, 1], [-.45, 0, 0]); add(Bx(.12, .07, .2), '#2f3640', s * .12, .07, 0); } break; }
+    case 'skate': { for (const s of [-1, 1]) { add(Bx(.04, .1, .5), '#d8dde6', s * .12, .05, .04); add(Bx(.14, .12, .3), '#ffffff', s * .12, .14, 0); } break; }
     case 'surf': { add(Sp(.5, 14, 6), '#ffd84d', 0, .05, 0, [.56, .09, 1.9]); add(Bx(.07, .02, 1.5), '#ff6b6b', 0, .1, 0); add(Co(.06, .18, 4), '#2f3640', 0, -.04, -.72, [1, 1, 1], [Math.PI, 0, 0]); break; }
     case 'cart': { add(Bx(1.0, .6, 1.3), '#7a5a3a', 0, .55, 0); add(Bx(1.1, .09, 1.4), '#4a3a2a', 0, .88, 0); add(Bx(.84, .05, 1.14), '#2a1e14', 0, .85, 0); for (const s of [-1, 1]) for (const z of [-.42, .42]) { add(Cy(.2, .2, .1, 10), '#3a3a3a', s * .53, .2, z, [1, 1, 1], [0, 0, Math.PI / 2]); add(Cy(.07, .07, .12, 6), '#ffd84d', s * .54, .2, z, [1, 1, 1], [0, 0, Math.PI / 2]); } add(Bx(1.02, .07, .07), '#ffd84d', 0, .62, .66); break; }
   }
@@ -2701,17 +2725,17 @@ const RIDES = {
   deer: { name: '사슴', ic: '🦌', scale: 1, seat: .95, mods: { sp: 1.4, jump: 1.4 }, tip: '빠르고 높이 뛰어요' },
   camel: { name: '낙타', ic: '🐫', scale: 1.55, seat: 1.25, mods: { sp: 1.35, sand: 1 }, tip: '모래 늪도 건너요' },
   sled: { name: '썰매', ic: '🛷', scale: 1, seat: -.05, pose: 'sit', mods: { sp: 1.7, slide: 1 }, tip: '쌩쌩 미끄러져요' },
-  boat: { name: '보트', ic: '🚤', scale: 1, seat: .02, pose: 'sit', mods: { sp: 1.8, boat: 1 }, tip: '물 위를 빠르게 달려요' },
-  ski: { gear: 1, scale: 1, seat: .06 }, surf: { gear: 1, scale: 1, seat: .1 }, cart: { gear: 1, scale: 1, seat: .35 },
+  boat: { name: '보트', ic: '🚤', scale: 1, seat: .02, pose: 'sit', mods: { sp: 2.35, boat: 1 }, tip: '물 위를 빠르게 달려요' },
+  ski: { gear: 1, scale: 1, seat: .06 }, skate: { gear: 1, scale: 1, seat: .1 }, surf: { gear: 1, scale: 1, seat: .1 }, cart: { gear: 1, scale: 1, seat: .35 },
 };
-const RIDE_KINDS = ['', 'horse', 'kangaroo', 'deer', 'camel', 'sled', 'boat', 'ski', 'surf', 'cart'];
+const RIDE_KINDS = ['', 'horse', 'kangaroo', 'deer', 'camel', 'sled', 'boat', 'ski', 'surf', 'cart', 'skate'];
 const RIDE_SPOTS = [
   ['horse', 6, 16], ['horse', -24, 3], ['horse', 24, -3], ['horse', 3, -26],
   ['kangaroo', 52, -12], ['kangaroo', 78, 14], ['kangaroo', -50, -50],
   ['deer', -6, -56], ['deer', 10, -46], ['deer', -14, -78],
   ['camel', 50, -50], ['camel', 60, -82],
-  ['sled', 58, 58], ['sled', 50, 76], ['sled', 74, 40],
-  ['boat', -67, -15], ['boat', -76, -3], ['boat', -66, 78], ['boat', -78, 66],
+  ['sled', 88, 47], ['sled', 93, 64], ['sled', 50, 90],
+  ['boat', -67, -15], ['boat', -76, -3], ['boat', -70, 66], ['boat', -84, 66],
 ];
 const RIDE_SEC = 15, RIDE_CD = 15;
 const rideSpots = [];
@@ -2729,18 +2753,28 @@ function stepRides(dt, t) {
   for (const s of rideSpots) {
     if (s.cd > 0) s.cd -= dt;
     s.a.visible = play && s.cd <= 0 && !zoneLocked(s.zi) && me.ride?.spot !== s; if (s.a.visible) hopAnimal(s.a, t, false);
-    if (s.a.visible && !me.ride && !me.gear && !me.q && !me.ko && Math.hypot(s.x - b.x, s.z - b.z) < 1.6 && b.y < 1.5) mountRide(s);
+    if (s.a.visible && !me.ride && (!me.gear || me.gear === 'skate') && !me.q && !me.ko && Math.hypot(s.x - b.x, s.z - b.z) < 1.6 && b.y < 1.5) mountRide(s);
   }
   if (me.ride) {
     const R = RIDES[me.ride.k]; if (play && !me.q) me.ride.t -= dt;
     hopAnimal(me.ride.m, t, Math.hypot(b.vx, b.vz) > .5, .6);
     const wet = me.ride.k === 'boat' && b.onBoat && me.ride.t <= 0;
+    if (me.ride.k === 'boat') { const R2 = me.ride; R2.bcd = Math.max(0, (R2.bcd || 0) - dt); if (inp.boost && R2.bcd <= 0 && !(R2.bt > 0)) { R2.bt = 2; R2.bcd = 5; SND.whoosh(); } if (R2.bt > 0) { R2.bt -= dt; if (b.onBoat && (R2.pt = (R2.pt || 0) - dt) <= 0 && (R2.pt = .18)) burst(b.x - Math.sin(b.ry) * 1.2, b.y + .3, b.z - Math.cos(b.ry) * 1.2, '💨'); } b.mods = { ...R.mods, sp: R.mods.sp * (R2.bt > 0 ? 1.6 : 1) }; const bb = $('btnBoost'); bb.hidden = false; bb.classList.toggle('cd', R2.bcd > 0 && !(R2.bt > 0)); bb.querySelector('small').textContent = R2.bt > 0 ? '쌩쌩!' : R2.bcd > 0 ? Math.ceil(R2.bcd) + '초' : '꾹'; }
     $('rideTag').hidden = false; $('rideTag').textContent = wet ? '🚤 물가로 가요!' : `${R.ic} ${R.name} · ${Math.max(0, Math.ceil(me.ride.t))}초`;
     if ((me.ride.t <= 0 && !wet) || !play || me.ko) dismount();
   }
 }
-function mountRide(s) { const R = RIDES[s.k]; const m = makeRide(s.k); me.ch.root.add(m); me.ride = { k: s.k, m, t: RIDE_SEC, spot: s }; me.body.mods = R.mods; me.ch.seat = R.seat; me.ch.pose = R.pose || 'ride'; SND.pad(); toast(`${R.ic} ${R.name}에 탔어요! ${RIDE_SEC}초 동안 ${R.tip}`, 2600); }
-function dismount() { if (!me.ride) return; me.ch.root.remove(me.ride.m); me.ride.spot.cd = RIDE_CD; me.ride = null; me.ch.seat = 0; me.ch.pose = ''; me.body.mods = null; $('rideTag').hidden = true; }
+function mountRide(s) { if (me.gear === 'skate') setGear(''); const R = RIDES[s.k]; const m = makeRide(s.k); me.ch.root.add(m); me.ride = { k: s.k, m, t: RIDE_SEC, spot: s }; me.body.mods = R.mods; me.ch.seat = R.seat; me.ch.pose = R.pose || 'ride'; SND.pad(); toast(`${R.ic} ${R.name}에 탔어요! ${RIDE_SEC}초 동안 ${R.tip}`, 2600); }
+function dismount() { if (!me.ride) return; me.ch.root.remove(me.ride.m); me.ride.spot.cd = RIDE_CD; me.ride = null; me.ch.seat = 0; me.ch.pose = ''; me.body.mods = null; $('rideTag').hidden = true; $('btnBoost').hidden = true; inp.boost = false; }
+/* ⛸ 스케이트장에 올라서면 스케이트를 신어요 */
+function stepSkate(dt) {
+  const b = me.body, on = b.onGround && b.ground?.rink;
+  if (on) me.skT = .4; else if (b.onGround) me.skT = (me.skT || 0) - dt;
+  const want = !me.ride && !me.course && !me.ko && me.skT > 0 && S.state.phase === 'play';
+  if (want && !me.gear) { setGear('skate'); if (!me.skTold) { me.skTold = 1; toast('⛸ 스케이트를 신었어요! 쭉쭉 미끄러져요 · 점프하면 빙글'); } }
+  if (!want && me.gear === 'skate') setGear('');
+  if (me.gear === 'skate') b.mods = { sp: 1.5, slide: 1, skate: 1 }; else if (b.mods?.skate) b.mods = null;
+}
 /* 코스 장비 (스키 · 서핑 보드 · 레일카) */
 function setGear(k) {
   if (me.gearM) { me.ch.root.remove(me.gearM); me.gearM = null; }
@@ -2803,7 +2837,16 @@ function buildStars() {
 }
 function dropStars(x, y, z, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3; DROPS.push({ x, y: y + .8, z, vx: Math.cos(a) * 2.5, vz: Math.sin(a) * 2.5, vy: 5, t: 0, drop: true }); } }
 function resetStars() { for (const s of STARS) s.got = false; DROPS.length = 0; }
-function gotStar(n = 1) { me.stars = (me.stars || 0) + n; SND.star(); useStars(); saveLife(); }
+// ⭐ 별 조각 10개 = 🧱+1 (한 게임에 최대 +5) · 졸고 있을 때 주운 별은 점수로 바뀌지 않아요
+const STAR_PER_PT = 10, STAR_PT_MAX = 5;
+function gotStar(n = 1) {
+  if (S.role !== 's') return; SND.star();
+  if (me.zz) { if (!me.zzStarT || performance.now() - me.zzStarT > 5000) { me.zzStarT = performance.now(); toast('😴 졸고 있을 때 주운 별은 점수가 되지 않아요. 문제를 풀어 깨어나요'); } return; }
+  me.stars = (me.stars || 0) + n; let up = null;
+  while (me.stars >= STAR_PER_PT && (me.s.sp || 0) < STAR_PT_MAX) { me.stars -= STAR_PER_PT; me.s.sp = (me.s.sp || 0) + 1; me.s.blk = (me.s.blk || 0) + 1; up = { sp: me.s.sp, blk: me.s.blk }; }
+  if (up) { S.net.update('stats/' + S.id, up); flyItem('star'); SND.coin(); toast(me.s.sp >= STAR_PT_MAX ? '⭐ 별 10개! 🧱+1 · 별 점수는 다 모았어요! 이제 문제로 점수를 올려요' : '⭐ 별 10개! 🧱+1 (금색 블록)', 3200); }
+  saveLife();
+}
 function stepStars(dt, t) {
   const b = me.body, play = S.state.phase === 'play' && !S.state.paused; let n = 0;
   if (play) {
@@ -2855,7 +2898,7 @@ function stepCrates() { const pn = performance.now(); let ch = false; for (const
 /* =========================================================
    ⏱ 짧은 도전 (시간 안에 깃발까지!)
    ========================================================= */
-const CHAL_DEF = [['forest', 4, -3, 24, 6.5, -21, 30], ['desert', 3, 10, 16, 0, 25, 30], ['snow', 5, 5, 17.5, 4.8, 8, 20], ['volcano', 4, 4, 18, .9, 14, 25], ['beach', -4, -9, -12, 2, -18, 20], ['maze', -2, -8, -18.3, 0, -18.3, 40]];
+const CHAL_DEF = [['forest', 4, -3, 24, 6.5, -21, 30], ['desert', 3, 10, 16, 0, 25, 30], ['snow', -14, 22, .5, 4.8, 28, 20], ['volcano', 4, 4, 18, .9, 14, 25], ['beach', -4, -9, -12, 2, -18, 20], ['maze', -2, -8, -18.3, 0, -18.3, 40]];
 const CHAL = [];
 function buildChallenges() {
   CHAL_DEF.forEach(([zk, su, sv, gu, gy, gv, sec], i) => {
@@ -2897,7 +2940,7 @@ function buildDevices() {
   }
   // 🪵 숲 큰길 굴러오는 통나무 · ⚪ 설산 눈덩이 · 🛒 사막 수레
   ROLLERS.push({ kind: 'log', a: [0, -92], b: [0, -38], sp: 7, r: .5, len: 3.6, loop: 1, ph: 0 }, { kind: 'log', a: [0, -92], b: [0, -38], sp: 7, r: .5, len: 3.6, loop: 1, ph: 32 });
-  ROLLERS.push({ kind: 'snow', a: [94, 64], b: [36, 64], sp: 6, r: 1.1, loop: 1, ph: 0 }, { kind: 'snow', a: [94, 64], b: [36, 64], sp: 6, r: 1.1, loop: 1, ph: 34 });
+  ROLLERS.push({ kind: 'snow', a: [82, 86], b: [36, 86], sp: 6, r: 1.1, loop: 1, ph: 0 }, { kind: 'snow', a: [82, 86], b: [36, 86], sp: 6, r: 1.1, loop: 1, ph: 24 });
   ROLLERS.push({ kind: 'cart', a: [40, -64], b: [88, -64], sp: 5, r: .7, len: 1.8, loop: 0, ph: 0 });
   for (const R of ROLLERS) {
     R.L = Math.hypot(R.b[0] - R.a[0], R.b[1] - R.a[1]); R.dx = (R.b[0] - R.a[0]) / R.L; R.dz = (R.b[1] - R.a[1]) / R.L; R.zi = zoneIdx(R.a[0], R.a[1]);
@@ -3037,7 +3080,7 @@ const tc = { lastH: null, t: 0, view: 0 };
 function lifeKey() { return `fz_life:${S.room}:${me.gid}`; }
 function loadLife() { const v = ls.get(lifeKey(), null); me.hp = v?.hp ?? HP_MAX; me.stars = v?.st ?? 0; }
 function saveLife() { ls.set(lifeKey(), { hp: me.hp, st: me.stars || 0 }); }
-function useStars() { while ((me.hp ?? HP_MAX) < HP_MAX && (me.stars || 0) >= STAR_PER_HEART) { me.stars -= STAR_PER_HEART; me.hp++; SND.heart(); burst(me.body.x, me.body.y + 2.2, me.body.z, '💖'); toast(`⭐ ${STAR_PER_HEART}개로 ❤️ 하트 1개 회복!`); } }
+function useStars() { }
 function heal(n, full) { const old = me.hp; me.hp = full ? HP_MAX : Math.min(HP_MAX, me.hp + n); if (me.hp > old) { SND.heart(); flashHeart(); } saveLife(); }
 function flashHeart() { const el = $('cHeart'); el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
 // 괴물 · 장애물 · 용암 · 깊은 물 : 하트 −1 (맞은 뒤 1.5초는 무적)
@@ -3069,7 +3112,7 @@ function renderTop(dt) {
   if (tc.lastH != null && my > tc.lastH) SND.thud(); tc.lastH = my;
   if ((tc.t += dt) < .25) return; tc.t = 0;
   const hp = me.hp ?? HP_MAX; $('sHeart').innerHTML = '❤️'.repeat(hp) + `<span class="e">${'🤍'.repeat(HP_MAX - hp)}</span>`;
-  const stn = me.stars || 0; $('sStar').textContent = stn >= STAR_PER_HEART ? `⭐${stn} 저금` : `⭐${stn}/${STAR_PER_HEART}`;
+  const stn = me.stars || 0; $('sStar').textContent = (me.s.sp || 0) >= STAR_PT_MAX ? '⭐ 다 모음' : `⭐${stn}/${STAR_PER_PT}`;
   const R = rankList(), tid = myTid(), rk = R.findIndex(x => x.tid === tid), rkT = st.phase !== 'lobby' && rk >= 0 ? ` · ${rk + 1}등` : '';
   $('tcLbl').textContent = team ? `🧱 ${teamName(S.players[S.id]?.team || 0)}` : '🧱 점수';
   $('tcH').textContent = (team ? unitScore(tid) : my) + rkT;
@@ -3108,13 +3151,18 @@ function renderTRank() {
   if (S.role !== 't' || performance.now() - rankT < 1000) return; rankT = performance.now();
   const box = $('tRank'), st = S.state; box.hidden = !st.phase || st.phase === 'lobby' || st.phase === 'end' || st.phase === 'boss'; $('rankBtn').hidden = box.hidden; $('mapBtn').hidden = false; if (box.hidden) return;
   const team = cfg().mode === 'team', exam = !!S.quiz?.exam, n = S.quiz?.def?.length || 0;
-  const rows = rankList().slice(0, team ? 8 : 10);
-  box.innerHTML = `<div class="rh">🏆 실시간 ${team ? '모둠 ' : ''}순위</div>` + rows.map((r, i) => {
+  const rows = rankList(), fold = ls.get('fz_rankfold') === '1'; box.classList.toggle('folded', fold);
+  const head = `<div class="rh" data-fold>🏆 실시간 ${team ? '모둠 ' : ''}순위 <small>${rows.length}${team ? '모둠' : '명'}</small><span class="fold">${fold ? '▸ 펼치기' : '▾ 접기'}</span></div>`;
+  const body = rows.map((r, i) => {
     const mem = towerMembers(r.tid), prog = exam ? '📝' + mem.reduce((s, p) => s + (S.stats[p.id]?.exN || 0), 0) + '/' + n * Math.max(1, mem.length) : '✔' + mem.reduce((s, p) => s + (S.stats[p.id]?.c || 0), 0);
     const ic = team ? (mem.some(p => S.stats[p.id]?.ko) ? ' 😵' : '') + (mem.some(p => S.stats[p.id]?.zz) ? ' 💤' : '') : stIcons(r.tid);
     return `<div class="rr${i < 3 ? ' top' : ''}"><span class="rn">${['🥇', '🥈', '🥉'][i] || (i + 1)}</span><span class="rnm" style="${team ? `color:${towerColor(r.tid)}` : ''}">${esc(r.name)}${ic}</span><span>🧱${r.h}</span><span>${prog}</span></div>`;
   }).join('');
+  const html = head + `<div class="rl">${body}</div>`; if (box._h === html) return; box._h = html;
+  const st0 = box.scrollTop; box.innerHTML = html; box.scrollTop = st0;
 }
+$('tRank').addEventListener('click', e => { if (!e.target.closest('[data-fold]')) return; ls.set('fz_rankfold', ls.get('fz_rankfold') === '1' ? '0' : '1'); rankT = 0; $('tRank')._h = ''; renderTRank(); });
+$('tRank').addEventListener('wheel', e => e.stopPropagation(), { passive: true });
 
 /* =========================================================
    🤳 앞모습 보기
@@ -3379,15 +3427,15 @@ const SLIDES = [
   { k: 'quiz', ic: '❓', t: '보물 상자 문제', art: `<div class="hgrid">${chip('❓ 정답', '🧱+1 ❤️+1')}${chip('⭐ 황금 상자', '🧱+3 ❤️ 가득')}${chip('💡 🆘 쓰고 정답', '🧱+1만')}${chip('🤝 친구 돕기', '🧱+1 ❤️+1')}${chip('❌ 오답', '슬라임 2마리')}${chip('⏱ 시간 도전', '⭐ 황금 문제')}</div>`,
     lines: ['상자에 닿으면 문제가 나와요. 틀리면 상자가 터져 슬라임 2마리가 나오고 2초 어지러워요.', '틀린 문제는 조금 뒤에 한 번 더 나와요.', '🆘 친구 부르기: 근처 친구가 와서 같이 풀어 줄 수 있어요.'] },
   { k: 'heart', ic: '❤️', t: '하트와 😵 기절', art: `${chip('❤️❤️❤️❤️❤️', '하트 5개')}${arr}${chip('👾 🔥 💦', '맞거나 빠지면 −1')}${arr}${chip('😵', '0개면 5초 기절')}`,
-    lines: ['괴물·슬라임·장애물에 맞거나 용암·모래 늪·깊은 물에 빠지면 ❤️가 1개 줄어요. (맞은 뒤 1.5초는 안전)', '하트가 0개가 되면 😵 5초 기절! 동네 입구에서 하트 3개로 일어나요. 점수와 문제 진도는 그대로예요.', '⭐ 별 조각 10개를 모으면 ❤️ 1개! 하트가 꽉 차 있으면 별은 저금해 두었다가 자동으로 써요.', '얼음 틈처럼 코스에서 떨어지면 하트는 그대로, 마지막 🚩 깃발에서 다시 시작해요.'] },
+    lines: ['괴물·슬라임·장애물에 맞거나 용암·모래 늪·깊은 물에 빠지면 ❤️가 1개 줄어요. (맞은 뒤 1.5초는 안전)', '하트가 0개가 되면 😵 5초 기절! 동네 입구에서 하트 3개로 일어나요. 점수와 문제 진도는 그대로예요.', '얼음 틈처럼 코스에서 떨어지면 하트는 그대로, 마지막 🚩 깃발에서 다시 시작해요.'] },
   { k: 'sleep', ic: '😴', t: '문제를 안 풀면 졸음', art: `${chip('⏰ 50초', '경고')}${arr}${chip('😴 1분', '졸음')}${arr}${chip('❤️−1', '10초마다')}`,
     lines: ['50초 동안 문제를 안 풀면 화면이 주황색으로 깜빡여요.', '1분이 되면 😴 졸음! 느려지고 10초마다 ❤️가 1개씩 줄어요.', '문제를 풀면(틀려도) 바로 깨어나요. 선생님 화면에 💤 횟수가 보여요.'] },
-  { k: 'fight', ic: '🔨', t: '괴물 물리치기', art: `${chip('🔨', '공격 버튼 연타')}${arr}${chip('❤️❤️🤍', '괴물 하트가 줄어요')}${arr}${chip('💥⭐', '펑! 별 조각')}`,
-    lines: ['괴물 옆에서 분홍 🔨 버튼을 눌러요. 누를 때마다 휘둘러요.', '동네마다 괴물이 있고, 큰길에는 보라 괴물이 어슬렁거려요.', '📦 나무 상자를 부숴도 ⭐ 별 조각이 나와요.'] },
-  { k: 'ride', ic: '🐎', t: '탈것 (15초)', art: `<div class="hgrid">${chip('🐎 말', '광장 · 빠르게')}${chip('🦘 캥거루', '언덕 · 높이 점프')}${chip('🦌 사슴', '숲 · 빠르고 높이')}${chip('🐫 낙타', '사막 · 모래 늪 OK')}${chip('🛷 썰매', '설산 · 쌩쌩')}${chip('🚤 보트', '호수 · 해변 물 위')}</div>`,
-    lines: ['동물이나 탈것에 닿으면 15초 동안 타요. 내리면 15초 뒤 다시 나타나요.', '타고 있어도 괴물에 맞으면 ❤️가 줄어요.', '⛵ 해변의 통통배는 섬까지 데려다줘요.'] },
-  { k: 'course', ic: '🎢', t: '놀거리 코스', art: `<div class="hgrid">${chip('🎿', '설산 스키 점프')}${chip('💥', '언덕 대포 발사')}${chip('🚃', '화산 광산 레일카')}${chip('🏄', '해변 서핑')}</div>`,
-    lines: ['출발대에서 문제를 맞히면 출발! 틀리면 30초 뒤에 다시 와요.', '🎿 초록 칸에서 점프 → 공중 기술 · 💥 각도와 세기로 포물선 · 🚃 갈림길과 끊긴 레일 점프 · 🏄 파도의 마루에서 점프', '⭐ 별 조각을 받아요. 실패해도 하트는 줄지 않아요.'] },
+  { k: 'fight', ic: '🔨', t: '괴물 물리치기', art: `${chip('🔨', '공격 버튼 연타')}${arr}${chip('❤️❤️🤍', '괴물 하트가 줄어요')}${arr}${chip('💥⭐', '펑! 별 조각')}${arr}${chip('⭐×10', '🧱+1 (최대 5번)')}`,
+    lines: ['괴물 옆에서 분홍 🔨 버튼을 눌러요. 누를 때마다 휘둘러요.', '동네마다 괴물이 있고, 큰길에는 보라 괴물이 어슬렁거려요.', '📦 나무 상자를 부숴도 ⭐ 별 조각이 나와요.', '⭐ 별 10개를 모으면 자동으로 🧱+1! 한 판에 5번(+5)까지. 기둥에 금색 블록으로 쌓여요. 😴 졸 때 주운 별은 세지 않아요.'] },
+  { k: 'ride', ic: '🐎', t: '탈것 (15초)', art: `<div class="hgrid">${chip('🐎 말', '광장 · 빠르게')}${chip('🦘 캥거루', '언덕 · 높이 점프')}${chip('🦌 사슴', '숲 · 빠르고 높이')}${chip('🐫 낙타', '사막 · 모래 늪 OK')}${chip('🛷 썰매', '설산 · 쌩쌩')}${chip('🚤 보트', '호수 · 해변 · 🚀 부스터')}${chip('⛸ 스케이트', '스케이트장에 들어가면')}</div>`,
+    lines: ['동물이나 탈것에 닿으면 15초 동안 타요. 내리면 15초 뒤 다시 나타나요.', '타고 있어도 괴물에 맞으면 ❤️가 줄어요.', '🚤 보트에서 🚀 버튼을 꾹 누르면 2초 동안 더 빨라져요 (3초 쉬었다 다시).', '⛸ 설산 스케이트장에 들어가면 저절로 스케이트를 신어요. 점프하면 빙글!', '⛵ 해변의 통통배는 섬까지 데려다줘요.'] },
+  { k: 'course', ic: '🎢', t: '놀거리 코스', art: `<div class="hgrid">${chip('🎿', '설산 스키장 🟢🔵⚫')}${chip('💥', '언덕 대포 발사')}${chip('🚃', '화산 광산 레일카')}${chip('🏄', '해변 서핑')}${chip('🏆', '코스 기록판 1등 ⭐+3')}${chip('🎟', '도장 4개 ⭐+10')}</div>`,
+    lines: ['출발대에서 문제를 맞히면 출발! 틀리면 30초 뒤에 다시 와요.', '🎿 꼭대기에서 코스 고르기 · ▲ 웅크리면 빨라지고 ▼ 브레이크 · 🚩 깃발 사이 통과 · 초록 칸에서 점프', '💥 각도와 세기로 포물선 · 🚃 갈림길과 끊긴 레일 점프 · 🏄 파도의 마루에서 점프 (◀ ▶ 빠르기)', '출발대 옆 🏆 기록판에 코스마다 1~3등이 올라가요. 새 1등이면 ⭐+3! 4코스를 다 타면 🎟 ⭐+10.', '실패해도 하트는 줄지 않아요.'] },
   { k: 'boss', ic: '👾', t: '문제 보스', art: `${chip('👾', '선생님이 부르면')}${arr}${chip('📝 ×3', '반에서 많이 틀린 문제')}${arr}${chip('🎉 🧱+2', '60% 넘으면 승리')}`,
     lines: ['모든 학생이 같은 문제 3개를 동시에 풀어요. 문제마다 20초!', '맞힌 사람 수만큼 보스 체력이 줄어요. 반 전체 정답이 60%를 넘으면 보스가 쓰러져요.', '이기면 한 문제라도 맞힌 학생은 🧱+2. 져도 벌점은 없어요.'] },
   { k: 'award', ic: '🏆', t: '시상식', art: `${chip('🥇🥈🥉', '점수 1·2·3등')}${chip('⚔️', '용사')}${chip('🤝', '도우미')}`,
@@ -3499,11 +3547,12 @@ function examChestOpen(c) { return !examOn() || !ex.closed || (areaAt(c.x, c.z)?
 /* 학생 화면: 📝 진도 · 동네 도장 */
 const STAMP_AREAS = ['forest', 'desert', 'snow', 'volcano', 'beach', 'maze', 'hill', 'lake'];
 function renderExamTop() {
-  const on = examOn() && ['play', 'boss', 'result'].includes(S.state.phase);
-  $('cExam').hidden = !on; $('stampRow').hidden = !on; if (!on) return;
-  exInit(); const n = examList().length, k = exN();
-  $('exN').textContent = `${k}/${n}`; $('cExam').classList.toggle('done', k >= n);
-  $('stampRow').innerHTML = STAMP_AREAS.map(key => { const a = AREAS.find(x => x.key === key); return `<i class="${ex.stamps.has(key) ? 'on' : ''} ${ex.closed === key ? 'shut' : ''}" title="${a?.name || ''}">${a?.ic || '·'}</i>`; }).join('');
+  const ph = ['play', 'boss', 'result'].includes(S.state.phase), on = examOn() && ph;
+  $('cExam').hidden = !on; $('stampRow').hidden = !ph; if (!ph) return;
+  const cst = courseStampsHTML(); let h = cst;
+  if (on) { exInit(); const n = examList().length, k = exN(); $('exN').textContent = `${k}/${n}`; $('cExam').classList.toggle('done', k >= n);
+    h = STAMP_AREAS.map(key => { const a = AREAS.find(x => x.key === key); return `<i class="${ex.stamps.has(key) ? 'on' : ''} ${ex.closed === key ? 'shut' : ''}" title="${a?.name || ''}">${a?.ic || '·'}</i>`; }).join('') + '<b class="sep">│</b>' + cst; }
+  if ($('stampRow').innerHTML !== h) $('stampRow').innerHTML = h;
 }
 /* 교사 화면: 시험 결과 (다 못 푼 학생 · 많이 틀린 문제) */
 function examReportHTML() {
@@ -3535,7 +3584,7 @@ function startHostBeat() {
    🗺 섬 전체 지도 (학생 미니맵 · 큰 지도 · 교사 지도)
    ========================================================= */
 // 동네 입구 (길이 동네로 들어가는 곳)
-const ENTR = { forest: [0, -38], desert: [64, -38], snow: [64, 38], volcano: [0, 38], beach: [-64, 38], maze: [-64, -38], hill: [38, 0], lake: [-38, 0], plaza: [0, 18] };
+const ENTR = { forest: [0, -38], desert: [64, -38], snow: [82, 37], volcano: [0, 38], beach: [-64, 38], maze: [-64, -38], hill: [38, 0], lake: [-38, 0], plaza: [0, 18] };
 const WARP_CD = 20;
 function drawIsland(cv, o = {}) {
   const W2 = cv.width, c = cv.getContext('2d'), s = W2 / (ISL * 2), m = W2 / 2, stu = S.role === 's';
@@ -3624,89 +3673,135 @@ $('mapBtn').onclick = () => { const on = $('tMap').classList.toggle('show'); if 
    출발대에서 문제를 맞히면 출발 · 별 조각을 받아요 · 실패해도 하트는 그대로
    ========================================================= */
 const COURSES = [
-  { k: 'ski', name: '스키 점프', ic: '🎿', gate: [56, 88], ret: [58, 83], col: '#7cc4ff' },
-  { k: 'cannon', name: '대포 발사', ic: '💥', gate: [36, 19], ret: [36, 15], col: '#ff8a4c' },
-  { k: 'cart', name: '광산 레일카', ic: '🚃', gate: [-19, 41], ret: [-16, 44], col: '#ffb347' },
-  { k: 'surf', name: '서핑', ic: '🏄', gate: [-56, 91], ret: [-56, 86], col: '#43c6db' },
+  { k: 'ski', name: '스키장', ic: '🎿', gate: [70, 34.5], ret: [74, 36], col: '#7cc4ff', rec: '기술 점수' },
+  { k: 'cannon', name: '대포 발사', ic: '💥', gate: [36, 19], ret: [36, 15], col: '#ff8a4c', rec: '과녁에서 가장 가깝게' },
+  { k: 'cart', name: '광산 레일카', ic: '🚃', gate: [-19, 41], ret: [-16, 44], col: '#ffb347', rec: '모은 별' },
+  { k: 'surf', name: '서핑', ic: '🏄', gate: [-58, 90], ret: [-56, 86], col: '#43c6db', rec: '최고 연속' },
 ];
 const cin = {};
 const cStarIM = new THREE.InstancedMesh(starGeo, new THREE.MeshBasicMaterial({ color: '#ffd84d' }), 40); cStarIM.count = 0; cStarIM.frustumCulled = false; world.add(cStarIM);
 const trailIM = new THREE.InstancedMesh(new THREE.SphereGeometry(.16, 6, 4), new THREE.MeshBasicMaterial({ color: '#ffffff' }), 240); trailIM.count = 0; trailIM.frustumCulled = false; world.add(trailIM);
 // 두 점 사이에 상자 하나 (레일 · 받침)
-function boxBetween(bt, c, a, b, w, h) { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz); bt.add(c, new THREE.BoxGeometry(w, h, L), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, Math.atan2(dx, dz), -Math.atan2(dy, Math.hypot(dx, dz))); }
+function boxBetween(bt, c, a, b, w, h, ext = 0) { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz) + ext; bt.add(c, new THREE.BoxGeometry(w, h, L), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, Math.atan2(dx, dz), -Math.atan2(dy, Math.hypot(dx, dz))); }
 
-/* ---------- 🎿 스키 점프 (설산 남쪽 바다 위 큰 슬로프) ---------- */
-const SKI = { x0: 64, z0: 100, P: [], lips: [], fin: 0 };
-(() => { const P = SKI.P; P.push([0, 48], [10, 48]); let s = 10, y = 48;
-  for (let k = 0; k < 3; k++) { s += 32; y -= 7.5; P.push([s, y]); s += 5; y -= .4; P.push([s, y]); const ks = s; s += 6; y += 1.7; P.push([s, y]); SKI.lips.push({ s, y, ks, i: k }); s += .02; y -= 2.6; P.push([s, y]); s += 22; y -= 6.5; P.push([s, y]); }
-  s += 8; y -= .8; P.push([s, y]); s += 26; P.push([s, y]); SKI.fin = s - 22; })();
-function skiH(s) { const P = SKI.P; if (s <= 0) return P[0][1]; for (let i = 1; i < P.length; i++) if (s <= P[i][0]) { const [s0, y0] = P[i - 1], [s1, y1] = P[i]; return y0 + (y1 - y0) * (s - s0) / Math.max(1e-6, s1 - s0); } return P[P.length - 1][1]; }
-function skiG(s) { return (skiH(s + .25) - skiH(s - .25)) / .5; }
-function buildSki(bt) {
-  const { x0, z0, P } = SKI, w = 10;
-  bt.box('#e9f3fa', 12, 50.2, 10, x0, 22.9, z0 + 5);
-  for (let i = 1; i < P.length; i++) {
-    const [s0, y0] = P[i - 1], [s1, y1] = P[i]; if (s1 - s0 < .1) continue;
-    const kick = SKI.lips.some(l => s1 === l.s), mid = (s0 + s1) / 2;
-    boxBetween(bt, kick ? '#7cc4ff' : '#ffffff', [x0, y0 - .3, z0 + s0], [x0, y1 - .3, z0 + s1], kick ? 5 : w, .6);
-    if (kick) { boxBetween(bt, '#ffffff', [x0 - 3.75, y0 - .45, z0 + s0], [x0 - 3.75, y1 - 1.2, z0 + s1], 2.5, .4); boxBetween(bt, '#ffffff', [x0 + 3.75, y0 - .45, z0 + s0], [x0 + 3.75, y1 - 1.2, z0 + s1], 2.5, .4); boxBetween(bt, '#5cc96b', [x0, y1 - 1.2 + .95, z0 + s1 - 4.5], [x0, y1 + .02, z0 + s1], 5.05, .08); }
-    for (const sx of [-1, 1]) boxBetween(bt, i % 2 ? '#ff6b6b' : '#4d96ff', [x0 + sx * 5.1, y0 + .25, z0 + s0], [x0 + sx * 5.1, y1 + .25, z0 + s1], .15, .5);
-    for (let s = s0 + 4; s < s1; s += 9) { const y = skiH(s); for (const sx of [-1, 1]) bt.box('#b9c8d4', .7, y + 2.2, .7, x0 + sx * 4.3, (y - 2.2) / 2 - .3, z0 + s); }
-    if (mid > 0) for (let s = s0 + 6; s < s1; s += 15) for (const sx of [-1, 1]) { const y = skiH(s); bt.box('#6b4f33', .1, 1.6, .1, x0 + sx * 5.6, y + .8, z0 + s); bt.box(sx > 0 ? '#ff6b6b' : '#4d96ff', .05, .5, .7, x0 + sx * 5.6, y + 1.35, z0 + s + .35); }
-  }
-  const fy = skiH(SKI.fin); bt.box('#ffd84d', .4, 4, .4, x0 - 5.2, fy + 2, z0 + SKI.fin); bt.box('#ffd84d', .4, 4, .4, x0 + 5.2, fy + 2, z0 + SKI.fin); bt.box('#ff6b6b', 10.8, .9, .3, x0, fy + 4, z0 + SKI.fin);
-  for (let i = 0; i < 14; i++) bt.box(['#ff6b6b', '#4d96ff', '#ffd84d', '#5cc96b'][i % 4], .5, .9, .5, x0 + (i % 2 ? 6.3 : -6.3), fy + .45, z0 + SKI.fin + 3 + Math.floor(i / 2) * 1.2);
-  const lb = labelSprite('🏁 도착', 'rgba(255,255,255,.95)', '#1e1b18', 1.2); lb.position.set(x0, fy + 5.4, z0 + SKI.fin); world.add(lb);
-  SKI.lips.forEach((l, i) => { const t = labelSprite(`${i + 1}번 점프대`, 'rgba(20,16,28,.8)', '#fff', .9); t.position.set(x0, l.y + 2.6, z0 + l.ks); world.add(t); });
-  const st = labelSprite('🎿 스키 점프 출발', 'rgba(124,196,255,.95)', '#1e1b18', 1.4); st.position.set(x0, 52, z0 + 4); world.add(st);
+/* ---------- 🎿 스키장 (설산 눈산 · 꼭대기에서 코스 3개가 소용돌이처럼 내려와요) ---------- */
+const SKIM = { cx: 58, cz: 58, top: 24.6, bot: 1.2, r0: 6.5, r1: 23, T: 1.3, W: 4.2 };
+const SKIC = [
+  { k: 'g', name: '🟢 초급', col: '#5cc96b', a0: .3, kick: [[.32, 1.1], [.68, 1.1]], gates: [.1, .18, .44, .52, .82, .9], mog: [], fork: null, exp: 1, stars: [] },
+  { k: 'b', name: '🔵 중급', col: '#4d96ff', a0: .3 + 2.0944, kick: [[.24, 1.6], [.5, 1.6], [.77, 1.6]], gates: [.13, .62, .9], mog: [[.33, .42], [.85, .93]], fork: null, exp: 1, stars: [] },
+  { k: 'x', name: '⚫ 상급', col: '#2f3640', a0: .3 + 4.1888, kick: [[.28, 2.2], [.8, 2.2]], gates: [], mog: [[.12, .22]], fork: [.47, .63], exp: .8, stars: [] },
+];
+(() => { for (const C of SKIC) {
+  const N = 260, P = []; let s = 0, px, pz;
+  for (let i = 0; i <= N; i++) { const t = i / N, th = C.a0 + Math.PI * 2 * SKIM.T * t, r = SKIM.r0 + (SKIM.r1 - SKIM.r0) * t, x = SKIM.cx + r * Math.cos(th), z = SKIM.cz + r * Math.sin(th); if (i) s += Math.hypot(x - px, z - pz); P.push({ x, z, s }); px = x; pz = z; }
+  C.P = P; C.L = s; const m = f => f * s;
+  C.kk = C.kick.map(([f, R]) => ({ ks: m(f), KL: 6, R, lip: m(f) + 6 }));
+  C.gg = C.gates.map((f, i) => ({ s: m(f), g: i % 2 ? .8 : -.8 }));
+  C.mm = C.mog.map(([a, b]) => [m(a), m(b)]);
+  if (C.fork) { const [a, b] = C.fork.map(m), mid = (a + b) / 2; C.ff = { a, b, k: { ks: mid - 8, KL: 6, R: 1.8, lip: mid - 2 } }; for (let i = 0; i < 4; i++) C.stars.push({ s: mid + 2 + i * 2.2, u: -1, h: 2.6 - Math.abs(i - 1.5) * .4 }); C.stars.push({ s: mid + 3, u: 1, h: 1 }); }
+} })();
+function skiAt(C, s) { const P = C.P; s = clamp(s, 0, C.L); let lo = 0, hi = P.length - 1; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (P[mid].s < s) lo = mid; else hi = mid; } const a = P[lo], b = P[hi], k = (s - a.s) / ((b.s - a.s) || 1), dx = b.x - a.x, dz = b.z - a.z, h = Math.hypot(dx, dz) || 1; return { x: a.x + dx * k, z: a.z + dz * k, fx: dx / h, fz: dz / h }; }
+function bumpK(K, s) { if (s >= K.ks && s <= K.lip) return K.R * (s - K.ks) / K.KL; if (s > K.lip && s < K.lip + 14) return -(K.R + 1.2) * (1 - (s - K.lip) / 14); return 0; }
+function skiH(C, s, u = 0) {
+  let h = SKIM.top - (SKIM.top - SKIM.bot) * Math.pow(clamp(s / C.L, 0, 1), C.exp);
+  for (const K of C.kk) h += bumpK(K, s);
+  for (const [a, b] of C.mm) if (s > a && s < b) h += .38 * Math.abs(Math.sin(Math.PI * (s - a) / 2.6));
+  if (C.ff && u < 0 && s > C.ff.a && s < C.ff.b) h += bumpK(C.ff.k, s);
+  return h;
 }
-function skiStart(c) { Object.assign(c, { s: 3, u: 0, v: 0, y: skiH(3), vy: 0, vs: 0, air: false, wait: 3, lip: 0, perfect: false, jumpUsed: false, rot: 0, rotV: 0, grabT: 0, hMax: 0, streak: 0, crash: 0, landed: 0, ok: 0 }); }
-function skiStep(c, dt) {
-  const b = me.body, ch = me.ch; if (c.done != null) return skiPose(c);
-  if (c.wait > 0) { c.wait -= dt; msgCourse(c.wait > 0 ? `${Math.ceil(c.wait)}` : '출발!', true); if (c.wait > 0) return skiPose(c); SND.whoosh(); c.v = 6; msgCourse('◀ ▶ 로 가운데 파란 점프대에 맞춰요'); }
-  if (c.crash > 0) { c.crash -= dt; if (c.crash <= 0) { ch.ko = false; } return skiPose(c); }
-  const steer = (cin.r ? 1 : 0) - (cin.l ? 1 : 0); c.u = clamp(c.u + steer * 5 * dt, -4.5, 4.5); c.steer = steer;
-  const lip = SKI.lips[c.lip];
-  if (!c.air) {
-    const g = skiG(c.s); c.v = clamp(c.v + (-9.8 * g / Math.hypot(1, g) - .004 * c.v * c.v - .25) * dt, 5, 15.5);
-    if (lip && cin.aP && !c.jumpUsed) { c.jumpUsed = true; if (c.s >= lip.s - 4.5 && c.s <= lip.s) { c.perfect = true; SND.check(); } else msgCourse('조금 늦게! 초록 칸에서 눌러요'); }
-    const ns = c.s + c.v * dt / Math.hypot(1, g);
-    if (lip && c.s < lip.s && ns >= lip.s) {
-      c.s = lip.s; const kg = 1.7 / 6, n = Math.hypot(1, kg);
-      if (Math.abs(c.u) > 2.6) { c.air = true; c.vs = c.v; c.vy = 0; c.y = lip.y; c.miss = true; msgCourse('옆으로 지나갔어요! 가운데 파란 점프대로'); }
-      else { c.air = true; c.vs = c.v / n; c.vy = c.v * kg / n + (c.perfect ? 4.5 : 0); c.y = lip.y; c.miss = false; if (c.perfect) banner('완벽! 🟩', 900); SND.jump(); }
-      c.rot = 0; c.rotV = 0; c.grabT = 0; c.trick = ''; c.hMax = 0; c.flips = 0;
-    } else { c.s = ns; c.y = skiH(c.s); }
-    if (c.s >= SKI.fin) return finishSki(c);
-  } else {
-    c.vy -= 9.8 * dt; c.s += c.vs * dt; c.y += c.vy * dt; c.hMax = Math.max(c.hMax, c.y - skiH(c.s));
-    if (!c.miss) {
-      const FL = Math.PI * 2 / .8;
-      if (cin.b) { c.rotV = FL; c.trick ||= '앞돌기'; } else if (cin.c) { c.rotV = -FL; c.trick ||= '뒤돌기'; }
-      else if (c.rotV) { const full = Math.round(c.rot / (Math.PI * 2)) * Math.PI * 2 || Math.sign(c.rotV) * Math.PI * 2; c.rotT = full; }
-      if (cin.b || cin.c) c.rotT = null;
-      if (c.rotT != null && c.rotV) { const ns = c.rot + c.rotV * dt; if ((c.rotV > 0 && ns >= c.rotT) || (c.rotV < 0 && ns <= c.rotT)) { c.rot = c.rotT; c.rotV = 0; c.rotT = null; } else c.rot = ns; }
-      else c.rot += c.rotV * dt;
-      if (cin.d) { c.grabT += dt; c.trick ||= '잡기'; }
-    }
-    if (c.y <= skiH(c.s)) {
-      c.y = skiH(c.s); c.air = false; c.v = Math.max(6, c.vs); const turns = Math.round(Math.abs(c.rot) / (Math.PI * 2)), off = Math.abs(c.rot - Math.round(c.rot / (Math.PI * 2)) * Math.PI * 2);
-      const holding = cin.b || cin.c || cin.d, bad = !c.miss && (holding || off > .7);
-      if (bad) { c.crash = 1.1; me.ch.ko = true; c.streak = 0; SND.boom(); banner('꽈당! 💥', 1000); msgCourse(holding ? '착지 전에 버튼에서 손을 떼요!' : '한 바퀴를 다 돌고 착지해요!'); c.s = Math.max(5, lip.ks - 14); c.y = skiH(c.s); c.v = 8; c.rot = 0; c.rotV = 0; c.rotT = null; c.perfect = false; c.jumpUsed = false; return skiPose(c); }
-      if (c.miss) { c.streak = 0; } else {
-        const trick = turns >= 2 ? `${turns}바퀴 ${c.trick}` : turns === 1 ? c.trick : c.grabT > .25 ? '잡기' : '';
-        const n = c.perfect && trick ? 2 : 1; c.streak++; c.ok++; gotStar(n); c.got += n; SND.ok();
-        banner(trick || '곧은 점프', 1100); msgCourse(`${trick || '스트레이트 에어'}${c.perfect ? ' · 완벽!' : ''} · ⭐+${n} · 높이 ${c.hMax.toFixed(1)}m`);
-        if (c.streak === 3) setTimeout(() => { gotStar(2); c.got += 2; banner('3번 연속 성공! ⭐+2', 1500); SND.win(); }, 900);
+function skiG(C, s, u) { return (skiH(C, s + .25, u) - skiH(C, s - .25, u)) / .5; }
+function buildSki(bt) {
+  const { cx, cz, W } = SKIM, hw = W / 2;
+  // 눈산
+  bt.add('#f4f9fc', new THREE.CylinderGeometry(4, 17, 16, 28, 1), cx, 8, cz);
+  bt.add('#e3eef5', new THREE.CylinderGeometry(3.6, 4.2, 8.4, 16), cx, 20.1, cz);
+  bt.add('#7cc4ff', new THREE.CylinderGeometry(4.6, 4.6, .3, 20), cx, 24.45, cz);
+  for (let i = 0; i < 12; i++) { const a = i * 2.39, r = 7 + (i % 4) * 2.4, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, y = 16 * (1 - (r - 4) / 13); bt.add('#2f7a3a', new THREE.ConeGeometry(.9, 2.4, 6), x, y + 1.1, z); bt.add('#ffffff', new THREE.ConeGeometry(.55, .9, 6), x, y + 2.1, z); }
+  for (const C of SKIC) {
+    const side = (C.k === 'x') ? '#2f3640' : C.col;
+    let prev = null;
+    for (let s = 0; s <= C.L + .01; s += 1.4) {
+      const p = skiAt(C, s), lx = p.fz, lz = -p.fx, y = skiH(C, s);
+      if (prev) {
+        const kick = C.kk.some(K => s > K.ks && s <= K.lip + .1), mog = C.mm.some(([a, b]) => s > a && s < b);
+        if (C.ff && s > C.ff.a && s < C.ff.b) { // 갈림길: 왼쪽(점프대) · 오른쪽(평평) · 가운데 줄
+          const yl = skiH(C, s, -1), pyl = skiH(C, prev.s, -1), lk = s > C.ff.k.ks && s <= C.ff.k.lip + .1;
+          boxBetween(bt, lk ? '#7cc4ff' : '#ffffff', [prev.x + prev.lx * -1.05, pyl - .25, prev.z + prev.lz * -1.05], [p.x + lx * -1.05, yl - .25, p.z + lz * -1.05], 2.1, .5, .4);
+          boxBetween(bt, '#ffffff', [prev.x + prev.lx * 1.05, prev.y - .25, prev.z + prev.lz * 1.05], [p.x + lx * 1.05, y - .25, p.z + lz * 1.05], 2.1, .5, .4);
+          boxBetween(bt, '#ff6b6b', [prev.x, prev.y + .45, prev.z], [p.x, y + .45, p.z], .08, .08);
+        } else boxBetween(bt, kick ? '#7cc4ff' : mog ? '#eef6fb' : '#ffffff', [prev.x, prev.y - .25, prev.z], [p.x, y - .25, p.z], W, .5, .5);
+        for (const sd of [-1, 1]) boxBetween(bt, side, [prev.x + prev.lx * sd * (hw + .1), prev.y + .2, prev.z + prev.lz * sd * (hw + .1)], [p.x + lx * sd * (hw + .1), y + .2, p.z + lz * sd * (hw + .1)], .14, .4);
       }
-      c.rot = 0; c.rotV = 0; c.rotT = null; c.lip++; c.perfect = false; c.jumpUsed = false; c.miss = false;
+      if (Math.round(s / 1.4) % 7 === 3 && y > 2.5) bt.box('#b9c8d4', .5, y - .3, .5, p.x, (y - .3) / 2, p.z);
+      prev = { x: p.x, z: p.z, y, lx, lz, s };
+    }
+    for (const K of [...C.kk, ...(C.ff ? [C.ff.k] : [])]) { const p = skiAt(C, K.lip - 2.2), y = skiH(C, K.lip - 2.2, C.ff && K === C.ff.k ? -1 : 0), off = C.ff && K === C.ff.k ? -1.05 : 0; boxBetween(bt, '#5cc96b', [p.x + p.fz * off - p.fx * 2.2, y + .02, p.z - p.fx * off - p.fz * 2.2], [p.x + p.fz * off + p.fx * 2.2, skiH(C, K.lip, off ? -1 : 0) + .02, p.z - p.fx * off + p.fz * 2.2], off ? 2 : W - .1, .06); }
+    for (const G of C.gg) { const p = skiAt(C, G.s), y = skiH(C, G.s); for (const d of [-1.05, 1.05]) { const x = p.x + p.fz * (G.g + d), z = p.z - p.fx * (G.g + d); bt.box('#6b4f33', .1, 1.5, .1, x, y + .75, z); bt.box(G.g < 0 ? '#ff6b6b' : '#4d96ff', .05, .45, .6, x, y + 1.3, z); } }
+    const e = skiAt(C, C.L), ey = skiH(C, C.L); for (const d of [-2.4, 2.4]) bt.box('#ffd84d', .3, 3, .3, e.x + e.fz * d, ey + 1.5, e.z - e.fx * d); boxBetween(bt, C.col, [e.x + e.fz * 2.4, ey + 3, e.z - e.fx * 2.4], [e.x - e.fz * 2.4, ey + 3, e.z + e.fx * 2.4], .5, .6);
+    const st = skiAt(C, 1.5); const lb = labelSprite(C.name, C.k === 'x' ? 'rgba(20,20,28,.92)' : C.col, '#fff', .55); lb.position.set(st.x, SKIM.top + 1.6, st.z); world.add(lb);
+  }
+  const lb = labelSprite('🎿 스키장', 'rgba(124,196,255,.95)', '#1e1b18', 1.4); lb.position.set(SKIM.cx, SKIM.top + 4.5, SKIM.cz); world.add(lb);
+}
+function skiStart(c) { Object.assign(c, { pick: true, wait: 0, s: 0, u: 0, v: 0, y: SKIM.top, air: false, crash: 0, score: 0, ok: 0, lip: 0, gate: 0, gotS: new Set() }); skiPickShow(true); const p = { x: SKIM.cx, z: SKIM.cz }; Object.assign(me.body, { x: p.x, y: SKIM.top - .15, z: p.z }); msgCourse('코스를 골라요', true); }
+function skiPickShow(on) { const el = $('skiPick'); el.hidden = !on; if (on) el.innerHTML = `<b>🎿 어느 코스로 내려갈까요?</b>` + SKIC.map((C, i) => `<button data-i="${i}" style="--c:${C.col}">${C.name}<small>${['완만 · 깃발 많음 · 작은 점프대 2개', '점프대 3개 · 울퉁불퉁 둔덕', '가파름 · 큰 점프대 · 갈림길'][i]}</small></button>`).join(''); }
+function skiChoose(c, i) {
+  const C = SKIC[i]; c.C2 = C; c.pick = false; skiPickShow(false); c.wait = 3; c.s = 1; c.u = 0; c.v = 0; c.y = skiH(C, 1); c.lip = 0; c.gi = 0;
+}
+function skiStep(c, dt) {
+  const ch = me.ch; if (c.pick) { const k = ['Digit1', 'Digit2', 'Digit3'].findIndex(x => inp.keys[x]); if (k >= 0) skiChoose(c, k); return skiPose(c); }
+  const C = c.C2; if (c.done != null) return skiPose(c);
+  if (c.wait > 0) { c.wait -= dt; msgCourse(c.wait > 0 ? `${Math.ceil(c.wait)}` : '출발!', true); if (c.wait > 0) return skiPose(c); SND.whoosh(); c.v = 7; msgCourse('▲ 웅크리면 빨라지고 ▼ 브레이크 · 초록 칸에서 점프!'); }
+  if (c.crash > 0) { c.crash -= dt; if (c.crash <= 0) ch.ko = false; return skiPose(c); }
+  const steer = (cin.r ? 1 : 0) - (cin.l ? 1 : 0), fk = C.ff && c.s > C.ff.a - 1 && c.s < C.ff.b; c.u = clamp(c.u + steer * 4.5 * dt, -1.7, 1.7); c.steer = steer;
+  const K = C.kk[c.lip] || (fk && c.u < 0 && !c.forkDone ? C.ff.k : null);
+  if (!c.air) {
+    const g = skiG(C, c.s, c.u); c.v = clamp(c.v + (-9.8 * g / Math.hypot(1, g) - .003 * c.v * c.v - .2 + (cin.u ? 3 : 0) - (cin.v ? 9 : 0)) * dt, cin.v ? 2 : 4, 22);
+    c.crouch = !!cin.u;
+    if (cin.aP) { if (K && c.s >= K.lip - 4.5 && c.s <= K.lip) { c.perfect = true; c.jumpUsed = true; SND.check(); } else if (!K || c.s < K.ks - 2 || c.s > K.lip) { c.air = true; c.vs = c.v; c.vy = 3.6; c.fromKick = false; c.rot = 0; c.rotV = 0; c.trick = ''; c.hMax = 0; c.grabT = 0; SND.jump(); } }
+    const ns = c.s + c.v * dt / Math.hypot(1, g);
+    if (K && c.s < K.lip && ns >= K.lip) {
+      const kg = K.R / K.KL, n = Math.hypot(1, kg); c.s = K.lip; c.air = true; c.vs = c.v / n; c.vy = c.v * kg / n + (c.perfect ? 4.5 : 0); c.y = skiH(C, c.s, c.u); c.fromKick = true; c.kickK = K;
+      if (c.perfect) banner('완벽! 🟩', 900); SND.jump(); c.rot = 0; c.rotV = 0; c.rotT = null; c.grabT = 0; c.trick = ''; c.hMax = 0;
+    } else { c.s = ns; c.y = skiH(C, c.s, c.u); }
+  } else {
+    c.vy -= 9.8 * dt; c.s += c.vs * dt; c.y += c.vy * dt; c.hMax = Math.max(c.hMax, c.y - skiH(C, c.s, c.u));
+    const FL = Math.PI * 2 / .8;
+    if (cin.b) { c.rotV = FL; c.trick ||= '앞돌기'; } else if (cin.c) { c.rotV = -FL; c.trick ||= '뒤돌기'; }
+    else if (c.rotV) { c.rotT = Math.round(c.rot / (Math.PI * 2)) * Math.PI * 2 || Math.sign(c.rotV) * Math.PI * 2; }
+    if (cin.b || cin.c) c.rotT = null;
+    if (c.rotT != null && c.rotV) { const ns = c.rot + c.rotV * dt; if ((c.rotV > 0 && ns >= c.rotT) || (c.rotV < 0 && ns <= c.rotT)) { c.rot = c.rotT; c.rotV = 0; c.rotT = null; } else c.rot = ns; } else c.rot += c.rotV * dt;
+    if (cin.d) { c.grabT += dt; c.trick ||= '잡기'; }
+    if (c.y <= skiH(C, c.s, c.u)) {
+      c.y = skiH(C, c.s, c.u); c.air = false; c.v = Math.max(5, c.vs);
+      const turns = Math.round(Math.abs(c.rot) / (Math.PI * 2)), off = Math.abs(c.rot - Math.round(c.rot / (Math.PI * 2)) * Math.PI * 2), holding = cin.b || cin.c || cin.d;
+      if (holding || off > .7) { c.crash = 1.1; ch.ko = true; SND.boom(); banner('꽈당! 💥', 1000); msgCourse(holding ? '착지 전에 버튼에서 손을 떼요!' : '한 바퀴를 다 돌고 착지해요!'); c.s = Math.max(2, (c.kickK?.ks || c.s) - 12); c.y = skiH(C, c.s, c.u); c.v = 8; c.rot = 0; c.rotV = 0; c.rotT = null; c.perfect = false; c.fromKick = false; return skiPose(c); }
+      const trick = turns >= 2 ? `${turns}바퀴 ${c.trick}` : turns === 1 ? c.trick : c.grabT > .25 ? '잡기' : '';
+      if (c.fromKick) {
+        const n = c.perfect && trick ? 2 : 1; gotStar(n); c.got += n; c.ok++;
+        const pts = 10 + Math.round(c.hMax * 3) + turns * 20 + (c.grabT > .25 ? 10 : 0) + (c.perfect ? 10 : 0); c.score += pts; SND.ok();
+        banner(trick || '곧은 점프', 1000); msgCourse(`${trick || '스트레이트 에어'}${c.perfect ? ' · 완벽!' : ''} · ⭐+${n} · +${pts}점 · 높이 ${c.hMax.toFixed(1)}m`);
+        if (c.kickK === C.ff?.k) c.forkDone = true; else c.lip++;
+      } else if (trick) { c.score += 5 + turns * 10; msgCourse(`${trick}! +${5 + turns * 10}점`); }
+      c.rot = 0; c.rotV = 0; c.rotT = null; c.perfect = false; c.fromKick = false;
     }
   }
+  // 점프대를 놓쳤으면 다음 점프대로
+  while (C.kk[c.lip] && c.s > C.kk[c.lip].lip + 1 && !c.air) c.lip++;
+  // 🚩 깃발 사이 지나기
+  while (C.gg[c.gi] && c.s >= C.gg[c.gi].s) { const G = C.gg[c.gi++]; if (Math.abs(c.u - G.g) < 1.0) { gotStar(1); c.got++; c.score += 5; SND.check(); msgCourse('🚩 깃발 통과! ⭐+1'); } else msgCourse('깃발을 놓쳤어요 · ◀ ▶ 로 깃발 사이로!'); }
+  // ⭐ 갈림길 별
+  C.stars.forEach((st, i) => { if (c.gotS.has(i)) return; if (Math.abs(st.s - c.s) < 1.2 && Math.sign(c.u) === Math.sign(st.u) && Math.abs(c.y - (skiH(C, st.s, st.u) + st.h)) < 1.6) { c.gotS.add(i); gotStar(1); c.got++; c.score += 3; } });
+  if (fk && c.s < C.ff.a + 2) msgCourse('갈림길! ◀ 왼쪽 점프대 · 별 많음 / ▶ 오른쪽 안전', false, true);
+  if (c.s >= C.L - .5 && !c.air) { c.s = C.L; c.done = 1.8; banner(`🏁 도착! ${c.score}점 · ⭐ ${c.got}개`, 1800); SND.win(); courseFinish(c, c.score, `${c.score}점 (${C.name.split(" ")[1]})`); }
+  $('cStars').textContent = `⭐ ${c.got} · ${c.score}점 · ${Math.round(c.v * 3.6)}km/h`;
   skiPose(c);
 }
-function skiPose(c) { const b = me.body, ch = me.ch; b.x = SKI.x0 + c.u; b.y = c.y; b.z = SKI.z0 + c.s; b.ry = (c.steer || 0) * -.25; ch.root.position.set(b.x, b.y, b.z); ch.root.rotation.y = b.ry; ch.root.rotation.x = c.air ? 0 : -Math.atan(skiG(c.s)) * .7; ch.pitch = c.rot; ch.grab = c.air && !!cin.d; ch.air = c.air; ch.walk = 0; c.air2 = c.air; }
-function finishSki(c) { msgCourse(`🏁 도착! 성공 ${c.ok}번 · ⭐ ${c.got}개`); banner(`🏁 도착! ⭐ ${c.got}개`, 1800); SND.win(); c.done = 1.8; }
-
+function skiPose(c) {
+  const b = me.body, ch = me.ch;
+  if (c.pick || !c.C2) { ch.root.position.set(b.x, b.y, b.z); ch.root.rotation.set(0, 0, 0); ch.walk = 0; return; }
+  const C = c.C2, p = skiAt(C, c.s); b.x = p.x + p.fz * c.u; b.z = p.z - p.fx * c.u; b.y = c.y; b.ry = Math.atan2(p.fx, p.fz) - (c.steer || 0) * .25;
+  ch.root.position.set(b.x, b.y, b.z); ch.root.rotation.y = b.ry; ch.root.rotation.x = c.air ? 0 : -Math.atan(skiG(C, c.s, c.u)) * .7; ch.pitch = c.rot || 0; ch.grab = c.air && !!cin.d; ch.air = c.air; ch.walk = 0; ch.seat = c.crouch && !c.air ? -.18 : RIDES.ski.seat;
+}
 /* ---------- 💥 대포 발사 (언덕 · 포물선 운동) ---------- */
 const CAN = { x: 40, y: 1.5, z: 24, g: null, barrel: null, target: null };
 function buildCannon() {
@@ -3722,11 +3817,11 @@ function buildCannon() {
   t.position.set(CAN.x + 28, 0, CAN.z); t.visible = false;
   const lb = labelSprite('💥 대포 발사', 'rgba(255,138,76,.95)', '#fff', .8); lb.position.set(CAN.x, 4.2, CAN.z); world.add(lb);
 }
-function canStart(c) { Object.assign(c, { shot: 0, ang: 45, pow: 0, charge: false, ph: 0, fly: false, wait: 0, trail: [], rk: 0 }); canNext(c); }
+function canStart(c) { Object.assign(c, { shot: 0, ang: 45, pow: 0, charge: false, ph: 0, fly: false, wait: 0, trail: [], rk: 0, best: 99 }); canNext(c); }
 function canNext(c) { c.dist = [22, 32, 40][c.shot] + Math.round((Math.random() - .5) * 6); CAN.target.position.set(CAN.x + c.dist, 0, CAN.z); CAN.target.visible = true; c.fly = false; c.pow = 0; c.charge = false; msgCourse(`${c.shot + 1}번째 발사 · 과녁까지 ${c.dist} m`); }
 function canStep(c, dt) {
   const b = me.body, ch = me.ch;
-  if (c.wait > 0) { c.wait -= dt; if (c.wait <= 0) { if (c.shot >= 3) { banner(`💥 끝! ⭐ ${c.got}개`, 1800); SND.win(); c.done = 1.8; } else canNext(c); } }
+  if (c.wait > 0) { c.wait -= dt; if (c.wait <= 0) { if (c.shot >= 3) { banner(`💥 끝! ⭐ ${c.got}개`, 1800); SND.win(); c.done = 1.8; courseFinish(c, -c.best, `${c.best.toFixed(1)} m`); } else canNext(c); } }
   if (!c.fly && c.wait <= 0 && !c.done) {
     if (cin.bP) c.ang = Math.min(75, c.ang + 5); if (cin.cP) c.ang = Math.max(15, c.ang - 5);
     if (cin.b || cin.c) { c.rep = (c.rep || 0) + dt; if (c.rep > .35) { c.rep = .27; c.ang = clamp(c.ang + (cin.b ? 5 : -5), 15, 75); } } else c.rep = 0;
@@ -3744,7 +3839,7 @@ function canStep(c, dt) {
     if ((c.dropT -= dt) <= 0) { c.dropT = .07; c.trail.push([c.px, c.py, CAN.z, c.shot]); if (c.trail.length > 230) c.trail.shift(); }
     b.x = c.px; b.y = Math.max(0, c.py - .7); b.z = CAN.z; b.ry = Math.PI / 2;
     if (c.py <= 0) {
-      c.fly = false; c.shot++; b.y = 0; const d = c.px - (CAN.x + c.dist), ad = Math.abs(d); let n = 0, t;
+      c.fly = false; c.shot++; b.y = 0; const d = c.px - (CAN.x + c.dist), ad = Math.abs(d); let n = 0, t; c.best = Math.min(c.best, ad);
       if (ad < 1.5) { n = 3; t = '🎯 명중!'; } else if (ad < 4.5) { n = 1; t = '가장자리!'; } else t = d < 0 ? `${ad.toFixed(1)} m 모자라요` : `${ad.toFixed(1)} m 넘었어요`;
       if (n) { gotStar(n); c.got += n; SND.ok(); } else SND.no();
       banner(n ? `${t} ⭐+${n}` : t, 1300); msgCourse(`날아간 거리 ${(c.px - CAN.x).toFixed(1)} m · 최고 높이 ${c.top.toFixed(1)} m · ${c.ang}° · ${c.lastPow} m/s`); c.wait = 1.8;
@@ -3799,50 +3894,88 @@ function cartStep(c, dt) {
   // 안내
   const nf = CART.forks.find(f => f.s0 - c.s > 0 && f.s0 - c.s < 28), ng = CART.gaps.find(g => g.a - c.s > 0 && g.a - c.s < 14 && (g.side === 0 || (cartFork(g.a) && g.side === c.side)));
   msgCourse(ng ? '⚠ 끊긴 레일! ⤴ 점프!' : nf ? `갈림길! ◀ 왼쪽 ⭐ 많음(점프 필요) · ▶ 오른쪽 안전 · 지금 ${c.pick > 0 ? '◀ 왼쪽' : '▶ 오른쪽'}` : `속력 ${v.toFixed(1)} m/s · 낮은 곳일수록 빨라요`);
-  if (c.s >= CART.total) { c.s = CART.total; gotStar(2); c.got += 2; banner(`🏁 도착! ⭐ ${c.got}개`, 1800); SND.win(); c.done = 1.8; }
+  if (c.s >= CART.total) { c.s = CART.total; gotStar(2); c.got += 2; banner(`🏁 도착! ⭐ ${c.got}개`, 1800); SND.win(); c.done = 1.8; courseFinish(c, c.got * 1000 - Math.round(c.t * 10), `⭐${c.got} · ${c.t.toFixed(1)}초`); }
   cartPose(c, fk ? fk.off * c.side : 0);
 }
 function cartPose(c, off) { const p = cartAt(c.s), b = me.body, ch = me.ch; const lx = p.fz, lz = -p.fx; b.x = p.x + lx * off; b.z = p.z + lz * off; b.y = p.y + c.jy + .05; b.ry = Math.atan2(p.fx, p.fz); ch.root.position.set(b.x, b.y, b.z); c.ryS = c.ryS == null ? b.ry : c.ryS + Math.atan2(Math.sin(b.ry - c.ryS), Math.cos(b.ry - c.ryS)) * .2; ch.root.rotation.y = c.ryS; ch.root.rotation.x = 0; ch.air = false; ch.walk = 0; ch.pitch = 0; }
 
-/* ---------- 🏄 서핑 (해변 남쪽 바다 · 파동의 마루와 골) ---------- */
-const SURF = { x0: -92, x1: -36, z: 113, A: .9, k: 2 * Math.PI / 12, w: 2 * Math.PI / 2.4, mesh: null };
-function waveY(x, z, t) { return -1.5 + SURF.A * Math.sin(SURF.k * z + SURF.w * t); }
+/* ---------- 🏄 서핑 (해변의 큰 만 · 파동의 마루와 골) ---------- */
+const SURF = { x0: -91, x1: -64, z: 91, base: .45, A: .55, k: 2 * Math.PI / 9, w: 2 * Math.PI / 2.2, mesh: null, legs: 4 };
+function waveY(x, z, t) { return SURF.base + SURF.A * Math.sin(SURF.k * z + SURF.w * t); }
 function buildSurf() {
-  const g = new THREE.PlaneGeometry(64, 26, 40, 22); g.rotateX(-Math.PI / 2); g.translate(-64, 0, 114);
+  const g = new THREE.PlaneGeometry(32, 9, 32, 12); g.rotateX(-Math.PI / 2); g.translate(-77.5, 0, 91);
   g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3));
-  SURF.mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .92 })); SURF.mesh.receiveShadow = true; world.add(SURF.mesh);
-  const lb = labelSprite('🏄 서핑 바다', 'rgba(67,198,219,.95)', '#fff', 1.1); lb.position.set(-64, 4, 104); world.add(lb);
+  SURF.mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .95 })); SURF.mesh.receiveShadow = true; world.add(SURF.mesh);
+  const lb = labelSprite('🏄 서핑', 'rgba(67,198,219,.95)', '#fff', .9); lb.position.set(-77, 3.2, 86); world.add(lb);
 }
 function stepWaves(t) {
-  const m = SURF.mesh; if (!m) return; const near = S.role === 't' || (Math.abs(camera.position.x + 64) < 110 && Math.abs(camera.position.z - 114) < 110); m.visible = near; if (!near) return;
+  const m = SURF.mesh; if (!m) return; const near = Math.abs(camera.position.x + 77) < 140 && Math.abs(camera.position.z - 91) < 140; m.visible = near; if (!near) return;
   const P = m.geometry.attributes.position, C = m.geometry.attributes.color, a = new THREE.Color('#2f8fd0'), w = new THREE.Color('#e8fbff'), o = new THREE.Color();
-  for (let i = 0; i < P.count; i++) { const y = waveY(P.getX(i), P.getZ(i), t); P.setY(i, y); const k = clamp((y + 1.5) / SURF.A, -1, 1); o.copy(a).lerp(w, Math.max(0, k - .55) * 2.2); C.setXYZ(i, o.r, o.g, o.b); }
+  for (let i = 0; i < P.count; i++) { const y = waveY(P.getX(i), P.getZ(i), t); P.setY(i, y); const k = clamp((y - SURF.base) / SURF.A, -1, 1); o.copy(a).lerp(w, Math.max(0, k - .55) * 2.2); C.setXYZ(i, o.r, o.g, o.b); }
   P.needsUpdate = true; C.needsUpdate = true; m.geometry.computeVertexNormals();
 }
-function surfStart(c) { Object.assign(c, { x: SURF.x0, dir: 1, wait: 3, air: false, y: 0, vy: 0, streak: 0, lock: false, ok: 0, got: 0 }); }
+function surfStart(c) { Object.assign(c, { x: SURF.x0, dir: 1, leg: 0, sp: 4, wait: 3, air: false, y: 0, vy: 0, streak: 0, best: 0, lock: false, ok: 0, got: 0 }); }
 function surfStep(c, dt, t) {
   const b = me.body, ch = me.ch, gt = gnow() / 1000;
   const phase = Math.sin(SURF.k * SURF.z + SURF.w * gt), wy = waveY(c.x, SURF.z, gt);
-  if (c.wait > 0) { c.wait -= dt; msgCourse(c.wait > 0 ? `${Math.ceil(c.wait)}` : '출발!', true); if (c.wait <= 0) { SND.whoosh(); msgCourse('파도의 마루를 기다려요'); } }
+  if (c.wait > 0) { c.wait -= dt; msgCourse(c.wait > 0 ? `${Math.ceil(c.wait)}` : '출발!', true); if (c.wait <= 0) { SND.whoosh(); msgCourse('파도의 마루를 기다려요 · ◀ 느리게 ▶ 빠르게'); } }
   else if (c.done == null) {
-    c.x += c.dir * 4 * dt; if (c.x >= SURF.x1 && c.dir > 0) { c.dir = -1; msgCourse('↩ 돌아가요!'); } if (c.x <= SURF.x0 && c.dir < 0) { banner(`🏄 끝! ⭐ ${c.got}개`, 1800); SND.win(); c.done = 1.8; c.x = SURF.x0; }
+    const want = cin.r ? 6.5 : cin.l ? 2.4 : 4; c.sp += (want - c.sp) * Math.min(1, dt * 3);
+    c.x += c.dir * c.sp * dt;
+    if ((c.dir > 0 && c.x >= SURF.x1) || (c.dir < 0 && c.x <= SURF.x0)) { c.leg++; if (c.leg >= SURF.legs) { banner(`🏄 끝! 최고 ${c.best}번 연속 · ⭐ ${c.got}개`, 1800); SND.win(); c.done = 1.8; courseFinish(c, c.best, `${c.best}번 연속`); } else { c.dir *= -1; msgCourse('↩ 돌아가요!'); } c.x = clamp(c.x, SURF.x0, SURF.x1); }
     if (phase < -.4) c.lock = false;
     if (cin.aP && !c.air) {
-      if (phase > .7 && !c.lock) { c.air = true; c.vy = 7.5; c.lock = true; c.streak++; c.ok++; gotStar(1); c.got++; SND.ok(); banner(c.streak % 5 === 0 ? `🌊 ${c.streak}번 연속! ⭐+3` : '🌊 마루에서 점프! ⭐+1', 900); if (c.streak % 5 === 0) { gotStar(2); c.got += 2; } }
+      if (phase > .7 && !c.lock) { c.air = true; c.vy = 7.5; c.lock = true; c.streak++; c.best = Math.max(c.best, c.streak); c.ok++; gotStar(1); c.got++; SND.ok(); banner(c.streak % 5 === 0 ? `🌊 ${c.streak}번 연속! ⭐+3` : `🌊 마루에서 점프! ⭐+1 · ${c.streak}번 연속`, 900); if (c.streak % 5 === 0) { gotStar(2); c.got += 2; } }
       else { c.air = true; c.vy = 2.5; c.streak = 0; SND.splash(); msgCourse(phase < 0 ? '지금은 골(낮은 곳)! 마루까지 기다려요' : '조금 더! 가장 높은 마루에서 눌러요'); }
     }
   }
   if (c.air) { c.vy -= 14 * dt; c.y += c.vy * dt; if (c.y <= 0) { c.y = 0; c.air = false; } }
-  if (!c.air && c.wait <= 0 && !c.done) msgCourse(`🌊 ${phase > .7 ? '지금! 마루예요 → 점프!' : phase < -.4 ? '골 (기다려요)' : '파도가 올라와요…'} · 연속 ${c.streak}번`, false, true);
+  if (!c.air && c.wait <= 0 && c.done == null) msgCourse(`🌊 ${phase > .7 ? '지금! 마루예요 → 점프!' : phase < -.4 ? '골 (기다려요)' : '파도가 올라와요…'} · 연속 ${c.streak}번 · ${c.leg + 1}/${SURF.legs}`, false, true);
   b.x = c.x; b.z = SURF.z; b.y = wy + c.y + .05; b.ry = c.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
-  ch.root.position.set(b.x, b.y, b.z); ch.root.rotation.y = b.ry; ch.root.rotation.x = 0; ch.root.rotation.z = 0; ch.air = c.air; ch.walk = 0; ch.pitch = c.air && c.vy > 3 ? 0 : 0; ch.roll = Math.sin(t * 2) * .08;
+  ch.root.position.set(b.x, b.y, b.z); ch.root.rotation.y = b.ry; ch.root.rotation.x = 0; ch.root.rotation.z = 0; ch.air = c.air; ch.walk = 0; ch.pitch = 0; ch.roll = Math.sin(t * 2) * .08;
   const gauge = $('cGauge'); if (gauge) { gauge.style.setProperty('--h', ((phase + 1) / 2 * 100).toFixed(0) + '%'); gauge.classList.toggle('now', phase > .7 && !c.lock); }
+}
+
+/* ---------- 🏆 코스 기록판 · 🎟 코스 도장 ---------- */
+const COURSE_KEYS = ['ski', 'cannon', 'cart', 'surf'];
+function courseStampsHTML() { const got = new Set(String(me.s?.cst || '').split(',').filter(Boolean)); return COURSES.map(C => `<i class="${got.has(C.k) ? 'on' : ''}" title="${C.name}">${C.ic}</i>`).join(''); }
+// 완주하면: 도장 · 기록 확인 (값이 클수록 좋은 기록)
+function courseFinish(c, v, txt) {
+  if (c.fin) return; c.fin = 1; const k = c.k, got = new Set(String(me.s.cst || '').split(',').filter(Boolean)), up = {};
+  if (!got.has(k)) { got.add(k); me.s.cst = [...got].join(','); up.cst = me.s.cst; toast(`🎟 ${c.C.ic} 코스 도장! (${got.size}/4)`, 2600); if (got.size >= 4 && !me.s.cst4) { me.s.cst4 = 1; up.cst4 = 1; setTimeout(() => { banner('🎟 코스 도장 4개 완성! ⭐+10', 2200); SND.win(); gotStar(10); c.got += 10; }, 1200); } }
+  if (Object.keys(up).length) S.net.update('stats/' + S.id, up);
+  const list = (S.rec?.[k] || []).filter(x => x && x.id !== S.id), mine = (S.rec?.[k] || []).find(x => x?.id === S.id);
+  if (mine && mine.v >= v) return;
+  const top = list[0], nl = [...list, { id: S.id, n: S.name, v, t: txt }].sort((a, b) => b.v - a.v).slice(0, 3);
+  if (nl.some(x => x.id === S.id)) { S.net.set('rec/' + k, nl); S.rec[k] = nl; drawRecBoards();
+    if (!top || v > top.v) setTimeout(() => { banner(`🎉 ${c.C.ic} 신기록! ${txt} · ⭐+3`, 2200); SND.win(); gotStar(3); c.got += 3; }, 600);
+    else toast(`🏆 ${c.C.ic} 기록판 ${nl.findIndex(x => x.id === S.id) + 1}등에 올랐어요!`, 2600); }
+}
+function recNews(old) { if (S.role !== 't') return; for (const C of COURSES) { const a = old?.[C.k]?.[0], b = S.rec?.[C.k]?.[0]; if (b && (!a || a.id !== b.id || a.v !== b.v) && (!a || b.v > a.v)) toast(`🎉 ${C.ic} ${C.name} 신기록! ${b.n} · ${b.t}`, 4500); } }
+function buildRecBoards() {
+  for (const C of COURSES) {
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 300; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+    const g = new THREE.Group(); const [x, z] = C.gate; g.position.set(x + 3.6, 0, z); world.add(g);
+    mesh(g, new THREE.BoxGeometry(.15, 2.6, .15), lam('#6b4f33'), -1.35, 1.3, 0); mesh(g, new THREE.BoxGeometry(.15, 2.6, .15), lam('#6b4f33'), 1.35, 1.3, 0);
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(3, 1.76), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide })); pl.position.set(0, 2.5, 0); g.add(pl);
+    C.board = { cv, tex, g };
+  }
+  drawRecBoards();
+}
+function drawRecBoards() {
+  for (const C of COURSES) { const B = C.board; if (!B) continue; const c = B.cv.getContext('2d'), L = S.rec?.[C.k] || [];
+    c.fillStyle = '#1e1b2e'; c.fillRect(0, 0, 512, 300); c.fillStyle = C.col; c.fillRect(0, 0, 512, 64);
+    c.fillStyle = '#1e1b18'; c.font = 'bold 34px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(`${C.ic} ${C.name} 기록`, 256, 33);
+    c.font = 'bold 30px sans-serif'; c.textAlign = 'left';
+    if (!L.length) { c.fillStyle = '#c9c4d8'; c.textAlign = 'center'; c.fillText('첫 기록을 세워 봐요!', 256, 160); c.font = '22px sans-serif'; c.fillText(`(${C.rec})`, 256, 210); }
+    L.forEach((r, i) => { const y = 108 + i * 64; c.fillStyle = ['#ffd84d', '#e6e9ef', '#e0a06a'][i]; c.fillText(['🥇', '🥈', '🥉'][i] + ' ' + String(r.n).slice(0, 8), 24, y); c.textAlign = 'right'; c.fillStyle = '#ffffff'; c.fillText(r.t, 490, y); c.textAlign = 'left'; });
+    B.tex.needsUpdate = true; }
 }
 
 /* ---------- 공통 : 출발대 · 시작 · 끝 · 카메라 · 버튼 ---------- */
 function buildCourses() {
   const bt = new Batch(); buildSki(bt); buildCart(bt); bt.build(world);
-  buildCannon(); buildSurf();
+  buildCannon(); buildSurf(); buildRecBoards();
   for (const C of COURSES) {
     const [x, z] = C.gate; C.cd = 0; C.zi = zoneIdx(x, z);
     C.ring = mesh(world, new THREE.RingGeometry(1.1, 1.6, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: C.col, side: THREE.DoubleSide }), x, .07, z, false);
@@ -3868,7 +4001,7 @@ function startCourse(C) {
   if (C.k === 'cannon') trailIM.count = 0;
 }
 function endCourse(quiet) {
-  const c = me.course; if (!c) return; me.course = null; setGear(''); document.body.classList.remove('incourse');
+  const c = me.course; if (!c) return; me.course = null; setGear(''); document.body.classList.remove('incourse'); skiPickShow(false);
   const ch = me.ch; ch.pitch = 0; ch.roll = 0; ch.grab = false; ch.ko = false; ch.root.rotation.x = 0; ch.root.rotation.z = 0; ch.root.visible = true;
   if (CAN.target) CAN.target.visible = false; trailIM.count = 0; cStarIM.count = 0;
   const [x, z] = c.C.ret, sp = findSpot(x, z, .8, 6) || [x, z]; Object.assign(me.body, { x: sp[0], y: .1, z: sp[1], vx: 0, vy: 0, vz: 0, launched: false, zip: null, ry: Math.atan2(c.C.gate[0] - sp[0], c.C.gate[1] - sp[1]) + Math.PI });
@@ -3882,11 +4015,12 @@ function stepCourse(dt, t) {
   if (c.k === 'ski') skiStep(c, dt); else if (c.k === 'cannon') canStep(c, dt); else if (c.k === 'cart') cartStep(c, dt); else surfStep(c, dt, t);
   for (const k of Object.keys(cin)) if (k.endsWith('P')) cin[k] = false;
   if (c.done != null && c.done !== true) { c.done -= dt; if (c.done <= 0) endCourse(); }
-  $('cStars').textContent = `⭐ ${c.got}`;
+  if (c.k !== 'ski') $('cStars').textContent = `⭐ ${c.got}`;
 }
 function stepCourseFx(dt, t) {
   stepWaves(gnow() / 1000);
   const c = me.course; let n = 0;
+  if (c?.k === 'ski' && c.C2) for (const [i, st] of c.C2.stars.entries()) { if (c.gotS.has(i)) continue; const p = skiAt(c.C2, st.s), y = skiH(c.C2, st.s, st.u) + st.h; tmpO.position.set(p.x + p.fz * st.u, y + Math.sin(t * 3 + i) * .1, p.z - p.fx * st.u); tmpO.rotation.set(0, t * 3, 0); tmpO.scale.setScalar(1.2); tmpO.updateMatrix(); cStarIM.setMatrixAt(n++, tmpO.matrix); }
   if (c?.k === 'cart') for (const [i, st] of CART.stars.entries()) { if (c.gotS.has(i) || n >= 40) continue; const p = cartAt(st.s), fk = cartFork(st.s), off = st.side && fk ? fk.off * st.side : 0; tmpO.position.set(p.x + p.fz * off, p.y + 1.1 + Math.sin(t * 3 + i) * .1, p.z - p.fx * off); tmpO.rotation.set(0, t * 3, 0); tmpO.scale.setScalar(1.2); tmpO.updateMatrix(); cStarIM.setMatrixAt(n++, tmpO.matrix); }
   cStarIM.count = n; cStarIM.instanceMatrix.needsUpdate = true;
   if (c?.k === 'cannon') { const cols = [new THREE.Color('#ffffff'), new THREE.Color('#ffd84d'), new THREE.Color('#7cc4ff')]; c.trail.forEach(([x, y, z, s], i) => { tmpO.position.set(x, y, z); tmpO.rotation.set(0, 0, 0); tmpO.scale.setScalar(1); tmpO.updateMatrix(); trailIM.setMatrixAt(i, tmpO.matrix); trailIM.setColorAt(i, cols[s % 3]); }); trailIM.count = c.trail.length; trailIM.instanceMatrix.needsUpdate = true; if (trailIM.instanceColor) trailIM.instanceColor.needsUpdate = true; }
@@ -3894,7 +4028,7 @@ function stepCourseFx(dt, t) {
 const ccam = { p: new THREE.Vector3(), l: new THREE.Vector3(), init: false };
 function camCourse(dt) {
   const c = me.course, b = me.body, tall = innerWidth < innerHeight; let p, l;
-  if (c.k === 'ski') { p = new THREE.Vector3(b.x * .5 + SKI.x0 * .5, b.y + (tall ? 5 : 3.6), b.z - (tall ? 9.5 : 7.5)); l = new THREE.Vector3(b.x, b.y + 1, b.z + 7); }
+  if (c.k === 'ski') { if (!c.C2) { p = new THREE.Vector3(SKIM.cx + 10, SKIM.top + 9, SKIM.cz + 14); l = new THREE.Vector3(SKIM.cx, SKIM.top - 4, SKIM.cz); } else { const f = skiAt(c.C2, c.s); p = new THREE.Vector3(b.x - f.fx * (tall ? 8.5 : 7), b.y + (tall ? 4.6 : 3.6), b.z - f.fz * (tall ? 8.5 : 7)); l = new THREE.Vector3(b.x + f.fx * 7, b.y + .6, b.z + f.fz * 7); } }
   else if (c.k === 'cannon') { const D = c.dist || 28; if (tall) { const fx = c.fly ? Math.min(b.x, CAN.x + D) : CAN.x; p = new THREE.Vector3(fx - 9, 9, CAN.z + 5); l = new THREE.Vector3(Math.max(fx + 8, CAN.x + D * .65), 2.5, CAN.z); } else { const mx = CAN.x + D * .5 + 1; p = new THREE.Vector3(mx, 11, CAN.z - 38); l = new THREE.Vector3(mx, 5, CAN.z); } }
   else if (c.k === 'cart') { const f = cartAt(c.s); p = new THREE.Vector3(b.x - f.fx * 7, b.y + 3.6, b.z - f.fz * 7); l = new THREE.Vector3(b.x + f.fx * 6, b.y + .8, b.z + f.fz * 6); }
   else { p = new THREE.Vector3(b.x - c.dir * 5, 2.6, b.z + (tall ? 11 : 8)); l = new THREE.Vector3(b.x + c.dir * 3, b.y + .6, b.z - 1); }
@@ -3906,25 +4040,28 @@ function camCourse(dt) {
 let msgT = 0;
 function msgCourse(txt, big, soft) { const el = $('cMsg'); if (soft && performance.now() - msgT < 1600) return; if (!soft) msgT = performance.now(); if (el.textContent !== txt) el.textContent = txt; el.classList.toggle('cbig', !!big); }
 const CTL = {
-  ski: [['l', '◀', 'dir'], ['r', '▶', 'dir'], ['b', '앞돌기<small>꾹</small>', 'y'], ['c', '뒤돌기<small>꾹</small>', 'bl'], ['d', '잡기<small>꾹</small>', 'g'], ['a', '점프!<small>초록 칸에서</small>', 'r big']],
+  ski: [['u', '▲<small>웅크리기</small>', 'dir'], ['v', '▼<small>브레이크</small>', 'dir'], ['l', '◀', 'dir'], ['r', '▶', 'dir'], ['b', '앞돌기<small>꾹</small>', 'y'], ['c', '뒤돌기<small>꾹</small>', 'bl'], ['d', '잡기<small>꾹</small>', 'g'], ['a', '점프!<small>초록 칸에서</small>', 'r big']],
   cannon: [['b', '▲<small>각도</small>', 'dir'], ['c', '▼<small>각도</small>', 'dir'], ['a', '💥 발사<small>꾹 눌러 세기</small>', 'r big']],
   cart: [['l', '◀<small>왼쪽</small>', 'dir'], ['r', '▶<small>오른쪽</small>', 'dir'], ['a', '⤴ 점프', 'r big']],
-  surf: [['a', '🌊 점프<small>마루에서</small>', 'r big']],
+  surf: [['l', '◀<small>느리게</small>', 'dir'], ['r', '▶<small>빠르게</small>', 'dir'], ['a', '🌊 점프<small>마루에서</small>', 'r big']],
 };
 function buildCourseCtl(k) {
   const box = $('courseCtl'); box.className = 'c-' + k;
   box.innerHTML = `<div class="cl">${CTL[k].filter(x => x[2] === 'dir').map(([key, t]) => `<button data-k="${key}" class="dir">${t}</button>`).join('')}</div><div class="cr">${k === 'surf' ? '<div id="cGauge"><i></i><b>마루</b><span>골</span></div>' : ''}${CTL[k].filter(x => x[2] !== 'dir').map(([key, t, cl]) => `<button data-k="${key}" class="${cl}">${t}</button>`).join('')}</div>`;
-  $('cHelp').textContent = { ski: '◀ ▶ 로 가운데 파란 점프대에 맞추고, 초록 칸에서 점프! 공중에서 기술을 꾹 누르고 착지 전에 손을 떼요.', cannon: '▲ ▼ 로 각도를 정하고, 💥를 꾹 눌러 세기를 모았다가 떼면 발사! 과녁 가운데 ⭐3', cart: '갈림길 전에 ◀ ▶ 로 길을 고르고, 끊긴 레일 앞에서 ⤴ 점프!', surf: '파도가 가장 높은 "마루"에 올라왔을 때 🌊 점프! 낮은 "골"에서는 기다려요.' }[k];
+  $('cHelp').textContent = { ski: '▲ 웅크리면 빨라지고 ▼ 브레이크 · ◀ ▶ 로 깃발 사이를 지나요 · 초록 칸에서 점프! 공중에서 기술을 꾹, 착지 전에 손을 떼요.', cannon: '▲ ▼ 로 각도를 정하고, 💥를 꾹 눌러 세기를 모았다가 떼면 발사! 과녁 가운데 ⭐3', cart: '갈림길 전에 ◀ ▶ 로 길을 고르고, 끊긴 레일 앞에서 ⤴ 점프!', surf: '파도가 가장 높은 "마루"에 올라왔을 때 🌊 점프! 낮은 "골"에서는 기다려요. ◀ ▶ 로 빠르기를 조절해요.' }[k];
   box.querySelectorAll('button[data-k]').forEach(btn => {
     const key = btn.dataset.k, on = e => { e.preventDefault(); if (!cin[key]) cin[key + 'P'] = true; cin[key] = 1; btn.classList.add('on'); }, off = () => { cin[key] = 0; btn.classList.remove('on'); };
     btn.addEventListener('pointerdown', on); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) btn.addEventListener(ev, off);
   });
 }
-(() => { const map = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', Space: 'a', KeyW: 'b', ArrowUp: 'b', KeyQ: 'b', KeyS: 'c', ArrowDown: 'c', KeyE: 'c', KeyR: 'd' };
-  addEventListener('keydown', e => { if (!me.course || e.target.tagName === 'INPUT') return; const k = map[e.code]; if (!k) return; e.preventDefault(); if (!cin[k]) cin[k + 'P'] = true; cin[k] = 1; });
-  addEventListener('keyup', e => { const k = map[e.code]; if (k) cin[k] = 0; }); })();
+(() => { const map0 = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', Space: 'a', KeyW: 'b', ArrowUp: 'b', KeyQ: 'b', KeyS: 'c', ArrowDown: 'c', KeyE: 'c', KeyR: 'd' }, mapS = { ...map0, KeyW: 'u', ArrowUp: 'u', KeyS: 'v', ArrowDown: 'v' };
+  const kmap = () => me.course?.k === 'ski' ? mapS : map0;
+  addEventListener('keydown', e => { if (!me.course || e.target.tagName === 'INPUT') return; const k = kmap()[e.code]; if (!k) return; e.preventDefault(); if (!cin[k]) cin[k + 'P'] = true; cin[k] = 1; });
+  addEventListener('keyup', e => { for (const m of [map0, mapS]) { const k = m[e.code]; if (k) cin[k] = 0; } }); })();
 
 $('cQuit').onclick = () => { if (me.course && confirm('이 놀거리를 그만할까요? 모은 별은 그대로예요')) endCourse(); };
+
+$('skiPick').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b && me.course?.k === 'ski' && me.course.pick) skiChoose(me.course, +b.dataset.i); });
 
 /* =========================================================
    👾 문제 보스 : 선생님이 부르면 모든 학생이 같은 문제를 동시에 풀어요
@@ -4061,7 +4198,7 @@ function twStart(lk) {
 }
 function twStop() {
   if (me.ride) dismount();
-  if (me.ch) world.remove(me.ch.root); me.ch = null; tw.on = false; for (const r of rideSpots) r.a.visible = false; $('rideTag').hidden = true;
+  if (me.gear) setGear(''); if (me.ch) world.remove(me.ch.root); me.ch = null; tw.on = false; for (const r of rideSpots) r.a.visible = false; $('rideTag').hidden = true;
   document.body.classList.remove('twalk', 'twmap');
   ['pad', 'btnJump', 'btnRun'].forEach(i => $(i).hidden = true); inp.jx = inp.jy = 0;
   if (tw.cell) S.net.remove(`pos/${tw.cell}/teacher`); tw.cell = '';
@@ -4080,10 +4217,10 @@ function twFrame(dt, t) {
   const b = me.body, i = readInput();
   stepBody(b, dt, i, (k, v) => {
     if (k === 'kill') { const a = areaAt(clamp(b.x, -ISL + 2, ISL - 2), clamp(b.z, -ISL + 2, ISL - 2)), e = a ? ENTR[a.key] : [0, 16]; const sp = findSpot(e[0], e[1], .8, 8) || e; Object.assign(b, { x: sp[0], y: .1, z: sp[1], vx: 0, vy: 0, vz: 0, zip: null, launched: false, climb: false }); SND.splash(); toast('💦 빠졌어요! 동네 입구로 돌아왔어요'); }
-    else if (k === 'jump') SND.jump(); else if (k === 'djump') { SND.djump(); burst(b.x, b.y + .2, b.z, '✨'); } else if (k === 'pad') SND.pad(); else if (k === 'zip') SND.zap(); else if (k === 'tele') SND.pad();
+    else if (k === 'jump') { SND.jump(); if (me.gear === 'skate') me.spinT = .45; } else if (k === 'djump') { SND.djump(); burst(b.x, b.y + .2, b.z, '✨'); } else if (k === 'pad') SND.pad(); else if (k === 'zip') SND.zap(); else if (k === 'tele') SND.pad();
   });
-  stepRides(dt, t);
-  me.ch.root.position.set(b.x, b.y, b.z); me.ch.root.rotation.y = b.ry;
+  stepSkate(dt); stepRides(dt, t);
+  me.ch.root.position.set(b.x, b.y, b.z); me.ch.root.rotation.y = b.ry; if (me.spinT > 0) { me.spinT -= dt; me.ch.body.rotation.y = (1 - Math.max(0, me.spinT) / .45) * Math.PI * 2; } else me.ch.body.rotation.y = 0;
   me.ch.walk = me.ride ? 0 : Math.min(1, Math.hypot(b.vx, b.vz) / RUN); me.ch.air = !b.onGround && !b.climb; me.ch.climb = b.climb; me.ch.dizzy = false;
   animChar(me.ch, dt, t);
   camFollow(dt, b.x, b.y, b.z, b.ry, Math.hypot(b.vx, b.vz) > 1 && !b.zip);
@@ -4131,6 +4268,8 @@ function startStudent() {
   S.net.on('state', v => { const prev = S.state; S.state = v || {}; onSState(prev); });
   S.net.on('players', v => { S.players = v || {}; if (!S.players[S.id]) return kicked(); layoutPillars(true); });
   S.net.on('score', v => { S.score = v || {}; });
+  S.net.on('gold', v => { S.gold = v || {}; });
+  S.net.on('rec', v => { S.rec = v || {}; drawRecBoards(); });
   S.net.on('quiz', v => { S.quiz = v || {}; });
   S.net.on('found', v => { S.found = v || {}; });
   S.net.on('plate', v => { S.plate = v || {}; });
@@ -4296,7 +4435,7 @@ function afterWrong() {
 }
 const flyG = new THREE.Group(); world.add(flyG);
 function flyItem(kind) {
-  const icon = kind === 'door' ? '🔑' : kind === 'gold' ? '⭐' : '🧱';
+  const icon = kind === 'door' ? '🔑' : kind === 'gold' || kind === 'star' ? '⭐' : '🧱';
   const sp = labelSprite(icon, 'rgba(255,255,255,0)', '#000', .9); sp.position.set(me.body.x, me.body.y + 1, me.body.z); sp.userData.t = 0; flyG.add(sp);
 }
 function stepSlimes(dt) {
@@ -4345,7 +4484,7 @@ function studentFrame(dt, t) {
     const i = readInput(); if (me.front && Math.hypot(i.mx, i.mz) > .2) frontOn(false);
     stepBody(b, dt, i, (k, v) => {
       if (k === 'kill') respawn(v?.why || '물');
-      else if (k === 'jump') SND.jump();
+      else if (k === 'jump') { SND.jump(); if (me.gear === 'skate') me.spinT = .45; }
       else if (k === 'djump') { SND.djump(); me.spinT = .35; burst(b.x, b.y + .2, b.z, '✨'); }
       else if (k === 'pad') SND.pad();
       else if (k === 'zip') SND.zap();
@@ -4364,7 +4503,7 @@ function studentFrame(dt, t) {
   if (st.phase !== 'boss' && me.q?.kind === 'bossShow') closeQ();
   // 내 캐릭터
   if (!me.course) { me.ch.root.position.set(b.x, b.y, b.z); me.ch.root.rotation.y = b.ry; if (me.spinT > 0) { me.spinT -= dt; me.ch.body.rotation.y = (1 - Math.max(0, me.spinT) / .35) * Math.PI * 2; } else me.ch.body.rotation.y = 0; }
-  stepRides(dt, t); stepStars(dt, t); stepHearts(); stepCrates(); if (!play) $('chalBox').hidden = true;
+  stepSkate(dt); stepRides(dt, t); stepStars(dt, t); stepHearts(); stepCrates(); if (!play) $('chalBox').hidden = true;
   if (!me.course) { me.ch.walk = play && !me.ride ? Math.min(1, Math.hypot(b.vx, b.vz) / RUN) : 0; me.ch.air = !b.onGround && !b.climb && play; me.ch.climb = b.climb; }
   me.ch.dizzy = b.dizzy > 0 || !!me.ko; me.ch.ko = !!me.ko;
   me.ch.root.visible = !(me.inv > 0 && !me.ko && Math.floor(t * 12) % 2 && S.state.phase === 'play') && S.state.phase !== 'end';
@@ -4425,7 +4564,7 @@ buildCourses(); buildLocks(); buildStars(); buildCrates(); buildChallenges(); bu
 for (const o of [...rideSpots.map(r => r.a), ...CHAL.flatMap(c => [c.ring, c.lb, c.gf])]) o.visible = false;
 drawMiniBg(); buildCamGrid(); layoutPillars(true); applyLite(); resize();
 requestAnimationFrame(loop);
-window.__fz = { calls: () => renderer.info.render.calls, tris: () => renderer.info.render.triangles, closeQ, S, me, W, avatars, inp, camS, lite: v => { S.lite = v; applyLite(); }, doAttack, ex, makeChar, makeRide, scene, camera, renderer, world, openQ, renderQ2, ZM, STARS, CRATES, rideSpots, CHAL, COURSES, tcam, tc, mus, frontOn, hurt, startCourse, endCourse, PIL, cin, SKI, CART, CAN, setGear, dismount, sendChat, tp: (x, y, z) => Object.assign(me.body, { x, y, z, vx: 0, vy: 0, vz: 0, zip: null, launched: false }) };
+window.__fz = { calls: () => renderer.info.render.calls, tris: () => renderer.info.render.triangles, closeQ, S, me, W, avatars, inp, camS, lite: v => { S.lite = v; applyLite(); }, doAttack, ex, makeChar, makeRide, scene, camera, renderer, world, openQ, renderQ2, ZM, STARS, CRATES, rideSpots, CHAL, COURSES, tcam, tc, mus, frontOn, hurt, startCourse, endCourse, PIL, cin, SKIC, SKIM, CART, CAN, setGear, dismount, sendChat, tp: (x, y, z) => Object.assign(me.body, { x, y, z, vx: 0, vy: 0, vz: 0, zip: null, launched: false }) };
 
 </script>
 </body>
