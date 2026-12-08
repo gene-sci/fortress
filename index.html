@@ -1391,7 +1391,7 @@ function areaAt(x, z) { for (const a of AREAS) if (Math.abs(x - a.cx) <= 32 && M
 function zoneIdx(x, z) { return ZONES.findIndex(a => Math.abs(x - a.cx) <= 32 && Math.abs(z - a.cz) <= 32); }
 
 // 🏔 설산 가운데 큰 눈산 (스키장 코스는 n_course.js에서 비탈에 새겨요)
-const SKIM = { cx: 58, cz: 62, top: 18, rt: 4.5, R: 26, W: 4.2, lift: { a: [65, 4, 35.5], b: [58.8, 21, 58.2] } };
+const SKIM = { cx: 58, cz: 62, top: 18, rt: 4.5, R: 26, W: 4.2, lift: { a: [72, 4, 34.5], b: [58.8, 21, 58.2] } };
 function mtnRaw(x, z) { const r = Math.hypot(x - SKIM.cx, z - SKIM.cz); if (r <= SKIM.rt) return SKIM.top; const t = (r - SKIM.rt) / (SKIM.R - SKIM.rt); return t >= 1 ? 0 : SKIM.top * Math.pow(1 - t, 1.2); }
 const W = { solids: [], vols: [], dyn: [], movers: [], crumbles: [], spins: [], fires: [], zips: [], chests: [], checks: [], doors: {}, plates: [], teles: [], trees: {}, roads: [] };
 const GS = 8, grid = new Map(), vgrid = new Map();
@@ -3680,10 +3680,10 @@ $('mapBtn').onclick = () => { const on = $('tMap').classList.toggle('show'); if 
    출발대에서 문제를 맞히면 출발 · 별 조각을 받아요 · 실패해도 하트는 그대로
    ========================================================= */
 const COURSES = [
-  { k: 'ski', name: '스키장', ic: '🎿', gate: [70, 34.5], ret: [74, 36], col: '#7cc4ff', rec: '기술 점수' },
-  { k: 'cannon', name: '대포 발사', ic: '💥', gate: [36, 19], ret: [36, 15], col: '#ff8a4c', rec: '과녁에서 가장 가깝게' },
-  { k: 'cart', name: '광산 레일카', ic: '🚃', gate: [-19, 41], ret: [-16, 44], col: '#ffb347', rec: '모은 별' },
-  { k: 'surf', name: '서핑', ic: '🏄', gate: [-58, 90], ret: [-56, 86], col: '#43c6db', rec: '최고 연속' },
+  { k: 'ski', name: '스키장', ic: '🎿', gate: [76, 34.5], ret: [76, 38], col: '#7cc4ff', rec: '기술 점수' },
+  { k: 'cannon', name: '대포 발사', ic: '💥', gate: [40, 5], ret: [40, 8.5], col: '#ff8a4c', rec: '과녁에서 가장 가깝게' },
+  { k: 'cart', name: '광산 레일카', ic: '🚃', gate: [-5, 40], ret: [-5, 43.5], col: '#ffb347', rec: '모은 별' },
+  { k: 'surf', name: '서핑', ic: '🏄', gate: [-59, 40], ret: [-59, 43.5], col: '#43c6db', rec: '최고 연속' },
 ];
 const cin = {};
 const cStarIM = new THREE.InstancedMesh(starGeo, new THREE.MeshBasicMaterial({ color: '#ffd84d' }), 40); cStarIM.count = 0; cStarIM.frustumCulled = false; world.add(cStarIM);
@@ -4061,7 +4061,7 @@ function buildCourses() {
     C.icon = labelSprite(C.ic, 'rgba(255,255,255,.92)', '#000', 2.4); C.icon.position.set(x, 28, z); C.icon.material.fog = false; world.add(C.icon);
     C.lb = labelSprite(`${C.ic} ${C.name} · 문제 맞히면 출발!`, 'rgba(20,16,28,.85)', '#fff', .55); C.lb.position.set(x, 10.2, z); world.add(C.lb);
     // 동네 입구 이정표: "🎿 스키장 ▸ 이쪽"
-    const ak = areaAt(x, z)?.key, en = ENTR[ak]; if (en) { const dx = x - en[0], dz = z - en[1], L = Math.hypot(dx, dz) || 1, px = en[0] + dx / L * 3 + dz / L * 3, pz = en[1] + dz / L * 3 - dx / L * 3, pb = new Batch(); pb.add('#8a5a3b', new THREE.CylinderGeometry(.08, .09, 2.4, 8), px, 1.2, pz); pb.add(C.col, new THREE.BoxGeometry(1.6, .4, .08).translate(.6, 0, 0), px, 2.1, pz, Math.atan2(-dz, dx)); pb.build(world); const sl = labelSprite(`${C.ic} ${C.name} ▸ 이쪽`, 'rgba(255,253,247,.95)', '#1e1b18', .5); sl.position.set(px, 3, pz); world.add(sl); }
+    const ak = areaAt(x, z)?.key, en = ENTR[ak]; if (en && Math.hypot(en[0] - x, en[1] - z) > 12) { const dx = x - en[0], dz = z - en[1], L = Math.hypot(dx, dz) || 1, px = en[0] + dx / L * 3 + dz / L * 3, pz = en[1] + dz / L * 3 - dx / L * 3, pb = new Batch(); pb.add('#8a5a3b', new THREE.CylinderGeometry(.08, .09, 2.4, 8), px, 1.2, pz); pb.add(C.col, new THREE.BoxGeometry(1.6, .4, .08).translate(.6, 0, 0), px, 2.1, pz, Math.atan2(-dz, dx)); pb.build(world); const sl = labelSprite(`${C.ic} ${C.name} ▸ 이쪽`, 'rgba(255,253,247,.95)', '#1e1b18', .5); sl.position.set(px, 3, pz); world.add(sl); }
   }
 }
 function stepCourseGates(dt) {
@@ -4910,7 +4910,7 @@ buildCourses(); buildNature(); buildLocks(); buildStars(); buildCrates(); buildC
 for (const o of [...rideSpots.map(r => r.a), ...CHAL.flatMap(c => [c.ring, c.lb, c.gf])]) o.visible = false;
 drawMiniBg(); buildCamGrid(); layoutPillars(true); applyLite(); resize();
 requestAnimationFrame(loop);
-window.__fz = { calls: () => renderer.info.render.calls, tris: () => renderer.info.render.triangles, closeQ, S, me, W, avatars, inp, camS, lite: v => { S.lite = v; applyLite(); }, doAttack, ex, makeChar, makeRide, scene, camera, renderer, world, openQ, renderQ2, ZM, STARS, CRATES, rideSpots, CHAL, COURSES, tcam, tc, mus, frontOn, hurt, startCourse, endCourse, PIL, cin, SKIC, SKIM, CART, CAN, setGear, dismount, sendChat, tp: (x, y, z) => Object.assign(me.body, { x, y, z, vx: 0, vy: 0, vz: 0, zip: null, launched: false }) };
+window.__fz = { calls: () => renderer.info.render.calls, tris: () => renderer.info.render.triangles, closeQ, S, me, W, avatars, inp, camS, lite: v => { S.lite = v; applyLite(); }, doAttack, ex, makeChar, makeRide, scene, camera, renderer, world, openQ, renderQ2, ZM, STARS, CRATES, rideSpots, CHAL, COURSES, tcam, tc, mus, frontOn, hurt, startCourse, endCourse, PIL, cin, SKIC, SKIM, gq: (x0, x1, z0, z1, v) => [...gridQuery(v ? vgrid : grid, x0, x1, z0, z1, new Set())], areaAt, CART, CAN, setGear, dismount, sendChat, tp: (x, y, z) => Object.assign(me.body, { x, y, z, vx: 0, vy: 0, vz: 0, zip: null, launched: false }) };
 
 </script>
 </body>
