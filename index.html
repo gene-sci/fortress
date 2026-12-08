@@ -518,7 +518,12 @@ body.incourse #side,body.incourse #mini,body.incourse #bars,body.incourse #stamp
 #bossQ .bqd{font-size:34px;font-weight:900;text-align:center;padding:10px}#bossQ .bqd small{display:block;font-size:17px;opacity:.85;margin-top:6px}
 body.teacher #bossBar{top:auto;bottom:92px}
 @media (max-width:420px){#bars .c{padding:0 5px}#bars .c b{font-size:14px}#cHeart b{font-size:10px}#bars{max-width:calc(100vw - 128px);overflow:hidden}}
-body.teacher:not(.twalk) .rbl{display:none}
+body.teacher:not(.twalk) #tside .rb.rbl,#tside .rb.rbx{display:none}
+#board .bclose{position:sticky;top:0;float:right;margin:-8px -10px 0 0;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:20px;font-weight:900;z-index:2}
+#board .bclose:hover{background:rgba(255,255,255,.3)}
+#tChat div.fade{animation:tcf 1.5s forwards}@keyframes tcf{to{opacity:0}}
+@media (max-height:860px){#tside{gap:8px}#tside button{width:48px;height:48px;font-size:21px}#tside span{font-size:10.5px}}
+@media (max-height:640px){#tside{gap:5px}#tside button{width:40px;height:40px;font-size:18px}#tside span{display:none}}
 body.twalk #tside .rb:not(.rbw){display:none}
 body.twalk #rbWalk{background:#f2b705}
 body.teacher.twalk #pad{bottom:104px}body.teacher.twalk #btnJump{bottom:104px}body.teacher.twalk #btnRun{bottom:204px}
@@ -665,6 +670,7 @@ body.twalk #tRank{display:none}
   <button id="mSnd">🔊 소리: 켜짐</button>
 </div>
 <div id="tside" hidden>
+  <div class="rb" hidden><button id="rbPod">🏆</button><span>시상대</span></div>
   <div class="rb"><button id="rbHome">⌂</button><span>전체 보기</span></div>
   <div class="rb"><button id="rbRotL">↺</button><span>왼쪽 돌기</span></div>
   <div class="rb"><button id="rbRotR">↻</button><span>오른쪽 돌기</span></div>
@@ -673,9 +679,9 @@ body.twalk #tRank{display:none}
   <div class="rb rbw" hidden><button id="rbMapW">🗺</button><span>지도</span></div>
   <div class="rb rbw rbl"><button id="rbLook">🎨</button><span>꾸미기</span></div>
   <div class="rb"><button id="rbSpec">📹</button><span>시점</span></div>
-  <div class="rb"><button id="rbLite">🪶</button><span>가볍게</span></div>
-  <div class="rb"><button id="rbSnd">🔊</button><span>소리</span></div>
-  <div class="rb"><button id="rbChat" class="on">💬</button><span>채팅</span></div>
+  <div class="rb rbx"><button id="rbLite">🪶</button><span>가볍게</span></div>
+  <div class="rb rbx"><button id="rbSnd">🔊</button><span>소리</span></div>
+  <div class="rb"><button id="rbChat">💬</button><span>채팅</span></div>
 </div>
 <div id="tChat" hidden></div>
 <div id="tmenu" hidden>
@@ -762,6 +768,8 @@ body.twalk #tRank{display:none}
     <h3>🙋 선생님께 온 질문 <span id="askCnt"></span></h3>
     <div id="askList"><p class="h">아직 질문이 없어요.</p></div>
     <h3>💬 전체 채팅</h3>
+    <div class="btns"><button class="sb" id="tcShow">📺 화면에 채팅 띄우기: 켜짐</button></div>
+    <p class="h">켜 두면 새 채팅이 섬 화면 아래쪽에 10초 동안 보였다가 사라져요.</p>
     <div id="tChatLog" class="tlog"></div>
     <div class="btns"><input class="dkin" id="tcIn" maxlength="60" placeholder="선생님 이름으로 보내기" style="flex:1"><button class="sb y" id="tcSend">보내기</button><button class="sb r" id="tcClear">채팅 모두 지우기</button></div>
    </section>
@@ -2150,8 +2158,9 @@ function onTState(prev) {
     if (st.phase === 'play' && prev.phase !== 'boss') { banner(`${st.round}라운드 시작!`); SND.start(); }
     if (st.phase === 'boss') { banner('👾 문제 보스가 나타났다!'); SND.boom(); bossCamTeacher(); }
     if (st.phase === 'result') showRoundBoard();
-    if (st.phase === 'end') { showEndBoard(); SND.win(); }
+    if (st.phase === 'end') { showEndBoard(); SND.win(); tcam.free = false; }
   }
+  $('rbPod').parentElement.hidden = st.phase !== 'end';
   $('tCam').hidden = !specOn || !specPid;
 }
 function renderTStatus() {
@@ -2234,10 +2243,12 @@ function teacherTick() {
   // 중계 카메라
   if (specOn) { const on = playerList().filter(p => p.on !== false && avatars[p.id]?.cur); if (!specPid || performance.now() - specT > 10000 || !avatars[specPid]) { const i = (on.findIndex(p => p.id === specPid) + 1) % Math.max(1, on.length); specPid = on[i]?.id || ''; specT = performance.now(); if (specPid) { $('tCam').textContent = `📹 ${S.players[specPid]?.name} · ${areaAt(avatars[specPid].cur.x, avatars[specPid].cur.z)?.name || ''}`; $('tCam').hidden = false; } } }
 }
+const BCLOSE = '<button class="bclose" onclick="this.parentElement.hidden=true" title="닫기">✕</button>';
+function showBoardAgain() { const p = S.state.phase; if (p === 'result') { showRoundBoard(); return true; } if (p === 'end') { showEndBoard(); return true; } return false; }
 function podHTML(list) { return `<div class="pod">${(list || []).map((x, i) => `<div class="${i === 0 ? 'p1' : ''}">${['🥇', '🥈', '🥉'][i]}<b>${esc(x.name)}</b>🧱 ${x.h}</div>`).join('')}</div>`; }
 function showRoundBoard() {
   const L = S.state.last; if (!L) return; const b = $('board'); b.hidden = false;
-  b.innerHTML = `<h2>${L.round}라운드 결과</h2>
+  b.innerHTML = `${BCLOSE}<h2>${L.round}라운드 결과</h2>
   <div class="nums"><div>📝 반 전체 정답<b>${L.correct}</b><small>이번 라운드 +${L.correctR ?? L.correct}</small></div><div>⚔️ 물리친 괴물<b>${L.kills}</b></div><div>👾 문제 보스<b>${L.boss === 'win' ? '승리!' : L.boss === 'lose' ? '떠났어요' : '-'}</b></div></div>
   <h3 style="margin-top:10px">🧱 점수 기둥 ${cfg().mode === 'team' ? '모둠' : ''} 1·2·3등</h3>${podHTML(L.top)}${examReportHTML()}`;
 }
@@ -2245,7 +2256,7 @@ function qByKey(k) { return qFromKey(String(k)); }
 function showEndBoard() {
   const st = S.state, E = st.end || {}, b = $('board'); b.hidden = false; b.classList.add('endmode');
   const zrows = ZONES.map((z, i) => { const v = E.zc?.[i] || [0, 0], n = v[0] + v[1]; return n ? `<tr><td>${z.ic} ${z.name}</td><td>${Math.round(v[0] / n * 100)}%</td><td>${v[0]} / ${n}</td></tr>` : ''; }).join('');
-  b.innerHTML = `<h2>🏝 탐험 끝! 수고했어요</h2><div class="mini">📝 반 전체 정답 ${E.correct || 0}개</div>
+  b.innerHTML = `${BCLOSE}<h2>🏝 탐험 끝! 수고했어요</h2><div class="mini">📝 반 전체 정답 ${E.correct || 0}개</div>
   ${podHTML(E.ranks)}
   ${E.ace ? `<p>⚔️ 용사: <b>${esc(E.ace.name)}</b> (괴물 ${E.ace.n}마리)</p>` : ''}${E.helper ? `<p>🤝 도우미: <b>${esc(E.helper.name)}</b> (친구 ${E.helper.n}번 도움)</p>` : ''}
   ${zrows ? `<h3 style="margin-top:10px">🗺 구역별 정답률</h3><table class="ztab" style="max-width:420px;margin:0 auto"><tr><th>구역</th><th>정답률</th><th>맞힘 / 푼 수</th></tr>${zrows}</table>` : ''}
@@ -2259,7 +2270,7 @@ function selTab(t) { if (t === 'rules') return openRules(); document.querySelect
 function renderTMenu() {
   document.querySelectorAll('#tmenu nav button[data-t]').forEach(b => b.onclick = () => selTab(b.dataset.t));
   $('tmenu').onclick = e => { if (e.target.id === 'tmenu') closeMenu(); };
-  $('tQ').onclick = () => openMenu('q'); $('tRes').onclick = () => { openMenu('game'); setTimeout(() => $('resBox').scrollIntoView({ block: 'start' }), 30); };
+  $('tQ').onclick = () => openMenu('q'); $('tRes').onclick = () => { if ($('board').hidden && showBoardAgain()) return; openMenu('game'); setTimeout(() => $('resBox').scrollIntoView({ block: 'start' }), 30); };
   $('rbSpec').onclick = () => setSpec(!specOn);
   $('rbLite').onclick = () => { S.lite = !S.lite; ls.set('fz_lite', S.lite); applyLite(); renderTSide(); };
   $('rbSnd').onclick = () => { SND.on = !SND.on; ls.set('fz_snd', SND.on); renderTSide(); };
@@ -2267,7 +2278,8 @@ function renderTMenu() {
   $('tmClose').onclick = closeMenu; $('tMenuBtn').onclick = () => $('tmenu').hidden ? openMenu() : closeMenu();
   $('tBoss').onclick = () => { if (S.state.phase !== 'play' || S.state.paused) return toast('👾 문제 보스는 탐험 중에만 부를 수 있어요'); if (confirm('👾 문제 보스를 부를까요?\n모든 학생이 반에서 가장 많이 틀린 문제 3개를 함께 풀어요 (문제마다 20초)')) startBoss(); };
   $('rbPil').onclick = () => { tcamStop(); Object.assign(tcam, { x: 0, z: -8, d: 46, yaw: 0, pitch: .42 }); };
-  $('rbHome').onclick = () => tcamHome();
+  $('rbHome').onclick = () => { tcamHome(); tcam.free = true; };
+  $('rbPod').onclick = () => { tcam.free = false; tcamStop(); };
   $('tPlus').onclick = () => { const st = S.state; if (st.phase !== 'play' || !st.endsAt) return; S.net.update('state', { endsAt: st.endsAt + 120000 }); toast('⏱ 2분 늘렸어요'); };
   $('mQ').onclick = () => { $('moreMenu').hidden = true; openMenu('q'); }; $('mRes').onclick = () => { $('moreMenu').hidden = true; $('tRes').onclick(); };
   $('rankBtn').onclick = () => { if (!$('tRank').classList.toggle('drawer-off')) $('tMap').classList.remove('show'); rankT = 0; }; $('tMore').onclick = () => $('moreMenu').hidden = !$('moreMenu').hidden;
@@ -2446,13 +2458,13 @@ function announceOpen() {
 const BAD = ['씨발', '시발', 'ㅅㅂ', 'ㅆㅂ', '병신', 'ㅂㅅ', '개새', '좆', '존나', 'ㅈㄴ', '지랄', '꺼져', '닥쳐', '미친놈', '미친년', '죽어'];
 function chatClean(m) { let s = String(m || '').replace(/\s+/g, ' ').trim().slice(0, 60); for (const w of BAD) s = s.split(w).join('♡♡'); return s; }
 const QUICK = ['도와줘! 🆘', '협동 문 같이 가자! 🚪', '여기 상자 많아! ❓', '같이 스키 타자! 🎿', '고마워! 😊', '👍', '😆', '화이팅! 💪'];
-const chat = { list: [], seen: new Set(), ready: false, tab: 'all', unread: 0, ask: [], askSeen: new Set(), askReady: false, last: 0, noticeT: 0 };
+const chat = { list: [], seen: new Set(), arr: {}, ready: false, tab: 'all', unread: 0, ask: [], askSeen: new Set(), askReady: false, last: 0, noticeT: 0 };
 const ck = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 function myTeam() { return cfg().mode === 'team' ? (S.players[S.id]?.team || 0) : 0; }
 function chatVisible(m) { if (S.role === 't') return true; return !m.tm || m.tm === myTeam(); }
 function onChat(v) {
   const arr = Object.entries(v || {}).map(([k, m]) => ({ k, ...m })).filter(m => m && m.m).sort((a, b) => (a.t || 0) - (b.t || 0));
-  for (const m of arr) if (!chat.seen.has(m.k)) { chat.seen.add(m.k); if (chat.ready && chatVisible(m)) { showBubble(m); pushTicker(m); if (S.role === 's' && $('chatPanel').hidden && m.id !== S.id) { chat.unread++; renderSide(); } } }
+  for (const m of arr) if (!chat.seen.has(m.k)) { chat.seen.add(m.k); if (chat.ready) chat.arr[m.k] = performance.now(); if (chat.ready && chatVisible(m)) { showBubble(m); pushTicker(m); if (S.role === 's' && $('chatPanel').hidden && m.id !== S.id) { chat.unread++; renderSide(); } } }
   chat.ready = true; chat.list = arr; renderChatList();
   if (S.role === 't') { renderTChat(); renderTChatLog(); if (arr.length > 60) arr.slice(0, arr.length - 50).forEach(m => S.net.remove('chat/' + m.k)); }
 }
@@ -2526,8 +2538,17 @@ function onNotice() {
   $('chatIn').addEventListener('keydown', e => { if (e.key === 'Enter') sendChat($('chatIn').value); });
 })();
 /* 교사 채팅 */
-let tChatOn = true, tAsk = {};
-function renderTChat() { const box = $('tChat'); box.hidden = !tChatOn || S.role !== 't'; if (box.hidden) return; box.innerHTML = chat.list.slice(-7).map(m => `<div class="${m.T ? 'T' : ''}">${m.tm ? `<small style="opacity:.7">[${teamName(m.tm)}]</small> ` : ''}<b>${m.T ? '🧑‍🏫 선생님' : esc(m.n)}</b> ${esc(m.m)}</div>`).join(''); }
+let tChatOn = ls.get('fz_tchat', true), tAsk = {};
+// 교사 TV 채팅 칸: 새 채팅만 10초 동안 (최대 4줄) 보였다가 흐려지며 사라져요
+const CHAT_SHOW = 10000;
+function renderTChat() {
+  const box = $('tChat'); if (S.role !== 't') { box.hidden = true; return; }
+  const n = performance.now(), arr = tChatOn ? chat.list.filter(m => chat.arr[m.k] && n - chat.arr[m.k] < CHAT_SHOW).slice(-4) : [];
+  box.hidden = !arr.length; if (box.hidden) { box.innerHTML = ''; return; }
+  const h = arr.map(m => `<div class="${m.T ? 'T' : ''}${n - chat.arr[m.k] > CHAT_SHOW - 1500 ? ' fade' : ''}">${m.tm ? `<small style="opacity:.7">[${teamName(m.tm)}]</small> ` : ''}<b>${m.T ? '🧑‍🏫 선생님' : esc(m.n)}</b> ${esc(m.m)}</div>`).join('');
+  if (box.innerHTML !== h) box.innerHTML = h;
+}
+setInterval(() => { if (S.role === 't') renderTChat(); }, 500);
 function renderTChatLog() { if (S.role !== 't' || !$('tChatLog')) return; const el = $('tChatLog'); el.innerHTML = chat.list.slice(-50).map(m => `<div>${m.tm ? `[${teamName(m.tm)}] ` : ''}<b>${m.T ? '🧑‍🏫 선생님' : esc(m.n)}</b> ${esc(m.m)}</div>`).join('') || '<span style="opacity:.6">아직 채팅이 없어요.</span>'; el.scrollTop = el.scrollHeight; }
 function onTAsk(v) {
   tAsk = v || {}; let total = 0;
@@ -2546,7 +2567,9 @@ function renderAsk() {
   const tsend = () => { const m = chatClean($('tcIn').value); if (!m) return; S.net.set('chat/' + ck(), { id: 'T', n: '선생님', m, t: now(), T: 1 }); $('tcIn').value = ''; };
   $('tcSend').onclick = tsend; $('tcIn').addEventListener('keydown', e => { if (e.key === 'Enter') tsend(); });
   $('tcClear').onclick = () => { if (confirm('채팅을 모두 지울까요?')) S.net.remove('chat'); };
-  $('rbChat').onclick = () => { tChatOn = !tChatOn; $('rbChat').classList.toggle('on', tChatOn); renderTChat(); };
+  $('rbChat').onclick = () => openMenu('chat');
+  const tcs = () => { $('tcShow').textContent = '📺 화면에 채팅 띄우기: ' + (tChatOn ? '켜짐' : '꺼짐'); $('tcShow').classList.toggle('y', tChatOn); };
+  $('tcShow').onclick = () => { tChatOn = !tChatOn; ls.set('fz_tchat', tChatOn); tcs(); renderTChat(); }; tcs();
 })();
 
 /* =========================================================
@@ -3103,13 +3126,19 @@ function camFront(dt) { const b = me.body, R = me.ch.seat || 0, D = me.ride ? 5 
    🎥 교사 자유 카메라 (끌기 · 확대 · 돌리기 · 두 번 탭)
    ========================================================= */
 const TCAM0 = { x: 0, z: 14, d: innerWidth < innerHeight ? 440 : 265, yaw: 0, pitch: Math.atan2(1.25, 1) };
-const tcam = { ...TCAM0, lx: 0, lz: 14, follow: '' };
+const tcam = { ...TCAM0, lx: 0, lz: 14, follow: '', free: false };
+const TCAM_MAX = Math.max(330, TCAM0.d);
+// 확대하면 옆에서, 축소하면 다시 위에서 (끝까지 축소하면 처음 전체 화면 각도)
+function tiltLim(d) { return .25 + clamp((d - 8) / 110, 0, 1) * .66; }
+function zoomTo(d) { const prev = tcam.d; tcam.d = clamp(d, 6, TCAM_MAX); tcam.free = true; if (tcam.d > prev) tcam.pitch = Math.max(tcam.pitch, Math.min(tiltLim(tcam.d), TCAM0.pitch)); else autoTilt(); }
 function camOverviewFree(dt) {
   // ⌨️ 방향키 · WASD 이동, Q · E 돌리기 (TV · 컴퓨터)
   const K = inp.keys, mx = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0), mz = (K.KeyS || K.ArrowDown ? 1 : 0) - (K.KeyW || K.ArrowUp ? 1 : 0);
+  if (mx || mz) tcam.free = true;
   if (mx || mz) { const sp = clamp(tcam.d * .4, 10, 90) * dt, c = Math.cos(tcam.yaw), s = Math.sin(tcam.yaw); tcam.x = clamp(tcam.x + (c * mx + s * mz) * sp, -120, 120); tcam.z = clamp(tcam.z + (-s * mx + c * mz) * sp, -120, 130); tcamStop(); }
   if (K.KeyQ) tcam.yaw += dt * 1.4; if (K.KeyE) tcam.yaw -= dt * 1.4;
-  if (K.Equal || K.NumpadAdd) { tcam.d = clamp(tcam.d * (1 - dt * 1.2), 6, 330); autoTilt(); } if (K.Minus || K.NumpadSubtract) tcam.d = clamp(tcam.d * (1 + dt * 1.2), 6, 330);
+  if (K.Equal || K.NumpadAdd) zoomTo(tcam.d * (1 - dt * 1.2)); if (K.Minus || K.NumpadSubtract) zoomTo(tcam.d * (1 + dt * 1.2));
+  if (K.KeyQ || K.KeyE) tcam.free = true;
   if (tcam.follow) { const a = avatars[tcam.follow]; if (a?.cur) { tcam.x += (a.cur.x - tcam.x) * Math.min(1, dt * 4); tcam.z += (a.cur.z - tcam.z) * Math.min(1, dt * 4); } else tcam.follow = ''; }
   tcam.lx += (tcam.x - tcam.lx) * Math.min(1, dt * 8); tcam.lz += (tcam.z - tcam.lz) * Math.min(1, dt * 8);
   // 가까이 갈수록 학생 눈높이처럼: 바라보는 점이 위로, 화각은 넓게
@@ -3123,28 +3152,28 @@ function camOverviewFree(dt) {
 // 확대하면 점점 옆에서 보는 각도로 (학생 시점처럼)
 function autoTilt() { const lim = .25 + clamp((tcam.d - 8) / 110, 0, 1) * .66; if (tcam.pitch > lim) tcam.pitch = lim; }
 function tcamStop() { tcam.follow = ''; if (specOn) { specOn = false; specPid = ''; $('tCam').hidden = true; renderTSide(); renderGameTab(); } }
-function tcamHome() { Object.assign(tcam, TCAM0); tcam.follow = ''; if (specOn) tcamStop(); }
+function tcamHome() { Object.assign(tcam, TCAM0); tcam.follow = ''; tcam.free = true; if (specOn) tcamStop(); }
 (() => {
   const cv = renderer.domElement, P = new Map(); let g0 = null, lastTap = 0, lastXY = [0, 0];
   const two = () => { const [a, b] = [...P.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), ang: Math.atan2(b.y - a.y, b.x - a.x), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; };
   const pan = (dx, dy) => { const k = tcam.d * .0006 / Math.max(.45, Math.sin(tcam.pitch)), c = Math.cos(tcam.yaw), s = Math.sin(tcam.yaw); tcam.x = clamp(tcam.x - (c * dx + s * dy) * k, -120, 120); tcam.z = clamp(tcam.z + (s * dx - c * dy) * k, -120, 130); };
   cv.addEventListener('pointerdown', e => {
-    if (S.role !== 't' || tw.on) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button });
+    if (S.role !== 't' || tw.on) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button }); if (!$('board').hidden) $('board').hidden = true;
     if (P.size === 2) { const t = two(); g0 = { ...t, d0: tcam.d, yaw0: tcam.yaw }; }
     if (P.size === 1) { const now = performance.now(); if (now - lastTap < 320 && Math.hypot(e.clientX - lastXY[0], e.clientY - lastXY[1]) < 30) doubleTap(e.clientX, e.clientY); lastTap = now; lastXY = [e.clientX, e.clientY]; }
   });
   cv.addEventListener('pointermove', e => {
     if (S.role !== 't' || tw.on) return; const p = P.get(e.pointerId); if (!p) return;
     const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
-    if (P.size >= 2 && g0) { const t = two(); tcam.d = clamp(g0.d0 * g0.d / t.d, 6, 330); autoTilt(); tcam.yaw = g0.yaw0 - (t.ang - g0.ang); if (Math.hypot(t.mx - g0.mx, t.my - g0.my) > 2) { pan(t.mx - g0.mx, t.my - g0.my); tcamStop(); } g0.mx = t.mx; g0.my = t.my; return; }
-    if (Math.abs(dx) + Math.abs(dy) < 1) return;
+    if (P.size >= 2 && g0) { const t = two(); zoomTo(g0.d0 * g0.d / t.d); tcam.yaw = g0.yaw0 - (t.ang - g0.ang); if (Math.hypot(t.mx - g0.mx, t.my - g0.my) > 2) { pan(t.mx - g0.mx, t.my - g0.my); tcamStop(); } g0.mx = t.mx; g0.my = t.my; return; }
+    if (Math.abs(dx) + Math.abs(dy) < 1) return; tcam.free = true;
     // 가까이(확대) 있을 때는 끌면 둘레를 돌며 보고, 멀리 있을 때는 끌면 이동해요. 오른쪽 버튼·Shift로 반대 동작
     const orbit = (tcam.d < 70) !== (p.b === 2 || e.shiftKey || e.ctrlKey);
     if (orbit) { tcam.yaw -= dx * .006; tcam.pitch = clamp(tcam.pitch + dy * .004, .06, 1.45); if (specOn) { const f = tcam.follow; tcamStop(); tcam.follow = f; } }
     else { pan(dx, dy); tcamStop(); }
   });
   const up = e => { P.delete(e.pointerId); if (P.size < 2) g0 = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  cv.addEventListener('wheel', e => { if (S.role !== 't' || tw.on) return; e.preventDefault(); tcam.d = clamp(tcam.d * (e.deltaY > 0 ? 1.12 : .89), 6, 330); autoTilt(); }, { passive: false });
+  cv.addEventListener('wheel', e => { if (S.role !== 't' || tw.on) return; e.preventDefault(); zoomTo(tcam.d * (e.deltaY > 0 ? 1.12 : .89)); }, { passive: false });
   cv.addEventListener('contextmenu', e => { if (S.role === 't') e.preventDefault(); });
   function doubleTap(sx, sy) {
     const r = cv.getBoundingClientRect(), v = new THREE.Vector3(); let best = '', bd = 45;
@@ -3582,6 +3611,7 @@ function renderTMap() {
 $('tMap').addEventListener('click', e => {
   const cv = $('tMap'), [x, z] = mapToWorld(cv, e), s = cv.clientWidth / (ISL * 2);
   if (tw.on) return twWarp(x, z);
+  tcam.free = true;
   let best = '', bd = 12; for (const [pid, a] of Object.entries(avatars)) { if (!a.cur) continue; const d = Math.hypot(a.cur.x - x, a.cur.z - z) * s; if (d < bd) { bd = d; best = pid; } }
   tcamStop();
   if (best) { tcam.follow = best; tcam.d = 14; autoTilt(); toast(`📹 ${S.players[best]?.name || '학생'} 따라가기`); }
@@ -4370,7 +4400,7 @@ function loop(ts) {
   if (S.role === 's') studentFrame(dt, t);
   else if (S.role === 't') {
     if (tw.on) twFrame(dt, t);
-    else if (S.state.phase === 'end' && !specOn) camPodium(dt);
+    else if (S.state.phase === 'end' && !specOn && !tcam.free) camPodium(dt);
     else if (specOn && specPid && avatars[specPid]?.cur) { const c = avatars[specPid].cur; camFollow(dt, c.x, c.y, c.z, c.ry, true); sun.position.set(c.x + 30, 50, c.z + 20); sun.target.position.set(c.x, 0, c.z); }
     else { camOverview(dt); sun.position.set(tcam.lx + 30, 80, tcam.lz + 40); sun.target.position.set(tcam.lx, 0, tcam.lz); }
   } else { const a = t * .05; camera.position.set(Math.sin(a) * 150, 120, Math.cos(a) * 150); camera.lookAt(0, 0, 0); if (camera.fov !== 40) { camera.fov = 40; camera.far = 900; camera.updateProjectionMatrix(); scene.fog.near = 400; scene.fog.far = 900; } }
@@ -4395,7 +4425,7 @@ buildCourses(); buildLocks(); buildStars(); buildCrates(); buildChallenges(); bu
 for (const o of [...rideSpots.map(r => r.a), ...CHAL.flatMap(c => [c.ring, c.lb, c.gf])]) o.visible = false;
 drawMiniBg(); buildCamGrid(); layoutPillars(true); applyLite(); resize();
 requestAnimationFrame(loop);
-window.__fz = { calls: () => renderer.info.render.calls, tris: () => renderer.info.render.triangles, closeQ, S, me, W, avatars, inp, camS, lite: v => { S.lite = v; applyLite(); }, doAttack, ex, makeChar, makeRide, scene, camera, renderer, world, openQ, renderQ2, ZM, STARS, CRATES, rideSpots, CHAL, COURSES, tcam, tc, mus, frontOn, hurt, startCourse, endCourse, PIL, cin, SKI, CART, CAN, setGear, dismount, tp: (x, y, z) => Object.assign(me.body, { x, y, z, vx: 0, vy: 0, vz: 0, zip: null, launched: false }) };
+window.__fz = { calls: () => renderer.info.render.calls, tris: () => renderer.info.render.triangles, closeQ, S, me, W, avatars, inp, camS, lite: v => { S.lite = v; applyLite(); }, doAttack, ex, makeChar, makeRide, scene, camera, renderer, world, openQ, renderQ2, ZM, STARS, CRATES, rideSpots, CHAL, COURSES, tcam, tc, mus, frontOn, hurt, startCourse, endCourse, PIL, cin, SKI, CART, CAN, setGear, dismount, sendChat, tp: (x, y, z) => Object.assign(me.body, { x, y, z, vx: 0, vy: 0, vz: 0, zip: null, launched: false }) };
 
 </script>
 </body>
