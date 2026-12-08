@@ -471,6 +471,8 @@ textarea.dkin{min-height:110px;resize:vertical;line-height:1.5}
 @media (max-width:700px){#chatTicker{top:124px;max-width:60vw}#chatTicker div{font-size:12.5px}#notice{font-size:16px;top:auto;bottom:190px}}
 
 /* ---------- 퀴즈 탐험섬 ---------- */
+html,body{overscroll-behavior:none;touch-action:manipulation}
+#bars,#mini,#side,#zoneTag,#stampRow,#tbar,#tside,#tRank,#classBox,#hostTag,#courseHud,#bossBar,#warnGlow,#hurtGlow,#banner,#toast{touch-action:none}
 #classBox{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:8px 16px!important;min-width:300px}
 #classBox .l1{font-size:19px;font-weight:900}#classBox .l1 b{color:#ffd84d;font-size:22px}
 #classBox .l2{font-size:14px;font-weight:800;opacity:.92}
@@ -516,6 +518,17 @@ body.incourse #side,body.incourse #mini,body.incourse #bars,body.incourse #stamp
 #bossQ .bqd{font-size:34px;font-weight:900;text-align:center;padding:10px}#bossQ .bqd small{display:block;font-size:17px;opacity:.85;margin-top:6px}
 body.teacher #bossBar{top:auto;bottom:92px}
 @media (max-width:420px){#bars .c{padding:0 5px}#bars .c b{font-size:14px}#cHeart b{font-size:10px}#bars{max-width:calc(100vw - 128px);overflow:hidden}}
+body.teacher:not(.twalk) .rbl{display:none}
+body.twalk #tside .rb:not(.rbw){display:none}
+body.twalk #rbWalk{background:#f2b705}
+body.teacher.twalk #pad{bottom:104px}body.teacher.twalk #btnJump{bottom:104px}body.teacher.twalk #btnRun{bottom:204px}
+body.twalk.coarse:not(.twmap) #tMap{display:none!important}
+body.twalk.twmap #pad{display:none}
+body.twalk.twmap #tMap{display:block!important;width:min(70vw,60vh)!important;height:auto!important;left:50%!important;top:50%!important;bottom:auto!important;transform:translate(-50%,-50%);z-index:40}
+body.twalk #tRank{display:none}
+#join.tcust{background:rgba(20,16,28,.45)}#join.tcust .tabs,#join.tcust .sub,#join.tcust #jMode{display:none}
+.kickbox{margin-top:18px;padding-top:12px;border-top:1px dashed rgba(0,0,0,.18)}
+.sb.danger{background:#e5484d!important;color:#fff!important}
 #tRank .zn{font-size:11px;opacity:.75;margin-left:3px}
 @media (max-width:767px){
   body.teacher #classBox{min-width:0}body.teacher #classBox .l1{font-size:14px}body.teacher #classBox .l1 b{font-size:16px}body.teacher #classBox .l2{font-size:11.5px}
@@ -656,6 +669,9 @@ body.teacher #bossBar{top:auto;bottom:92px}
   <div class="rb"><button id="rbRotL">↺</button><span>왼쪽 돌기</span></div>
   <div class="rb"><button id="rbRotR">↻</button><span>오른쪽 돌기</span></div>
   <div class="rb"><button id="rbPil">📊</button><span>기둥 보기</span></div>
+  <div class="rb rbw"><button id="rbWalk">👣</button><span id="rbWalkTx">걸어 다니기</span></div>
+  <div class="rb rbw" hidden><button id="rbMapW">🗺</button><span>지도</span></div>
+  <div class="rb rbw rbl"><button id="rbLook">🎨</button><span>꾸미기</span></div>
   <div class="rb"><button id="rbSpec">📹</button><span>시점</span></div>
   <div class="rb"><button id="rbLite">🪶</button><span>가볍게</span></div>
   <div class="rb"><button id="rbSnd">🔊</button><span>소리</span></div>
@@ -736,6 +752,7 @@ body.teacher #bossBar{top:auto;bottom:92px}
     <div class="btns"><button class="sb" id="addBots">🤖 연습용 학생 5명</button><button class="sb" id="delBots">🤖 연습용 학생 빼기</button></div>
     <p class="h">연습용 학생은 선생님 화면에서 저절로 돌아다니고 문제를 풀어요. 학생 없이 흐름을 미리 볼 때 써요.</p>
     <div id="stuList"></div>
+    <div class="kickbox"><button class="sb danger" id="kickAll">🚪 학생 전체 내보내기</button><p class="h">다음 반 수업 전에 눌러요. 학생 목록·점수·진도가 모두 지워지고 대기실로 돌아가요.</p></div>
    </section>
    <section data-p="chat" hidden>
     <h2 class="sh">💬 채팅</h2>
@@ -1053,7 +1070,7 @@ const SND = {
   ctx: null, on: ls.get('fz_snd', true),
   init() { if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); this.m = this.ctx.createGain(); this.m.gain.value = .45; this.m.connect(this.ctx.destination); } catch { } } if (this.ctx?.state === 'suspended') this.ctx.resume(); },
   tone(f, d = .12, type = 'sine', v = .25, when = 0, slide = 0) {
-    if (!this.on || !this.ctx) return; const c = this.ctx, t = c.currentTime + when;
+    if (!this.on || !this.ctx) return; const c = this.ctx, t = c.currentTime + when; if (this.vary) f *= this.vary;
     const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
     if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), t + d);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + d);
@@ -1065,17 +1082,19 @@ const SND = {
     const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; g.gain.value = v;
     s.connect(f); f.connect(g); g.connect(this.m); s.start();
   },
-  ok() { this.tone(660, .1, 'triangle', .25); this.tone(990, .16, 'triangle', .25, .08); },
+  ok() { this.tone(784, .1, 'triangle', .22); this.tone(1046, .12, 'triangle', .22, .07); this.tone(1568, .3, 'sine', .14, .14); this.tone(2093, .25, 'sine', .05, .16); },
+  tick() { this.tone(1500, .04, 'square', .08); },
+  ko() { [523, 440, 349, 262].forEach((f, i) => this.tone(f, .16, 'triangle', .18, i * .11)); this.tone(196, .5, 'sine', .2, .44, -60); },
   no() { this.tone(220, .22, 'square', .12, 0, -60); },
   coin() { this.tone(1320, .08, 'square', .1); this.tone(1760, .12, 'square', .1, .06); },
   shot() { this.noise(.07, .35, 2400); this.tone(300, .08, 'square', .08, 0, -150); },
   pop() { this.tone(520, .07, 'sine', .15, 0, 300); },
   hit() { this.noise(.18, .3, 400); },
   start() { [523, 659, 784].forEach((f, i) => this.tone(f, .14, 'triangle', .22, i * .1)); },
-  swing() { this.noise(.09, .18, 900); },
-  bonk() { this.tone(380, .1, 'square', .12, 0, -200); this.tone(760, .06, 'triangle', .1, .03); },
+  swing() { this.noise(.08, .16, 700 + Math.random() * 600); },
+  bonk() { this.vary = .9 + Math.random() * .2; this.tone(380, .1, 'square', .12, 0, -200); this.tone(760, .06, 'triangle', .1, .03); this.vary = 0; },
   bark() { this.tone(520, .08, 'square', .1, 0, -180); this.tone(560, .1, 'square', .1, .14, -220); },
-  star() { this.tone(1568, .07, 'triangle', .09); this.tone(2093, .09, 'triangle', .07, .04); },
+  star() { const k = this.vary = .97 + Math.random() * .06; this.tone(1568, .07, 'sine', .1); this.tone(2349, .14, 'sine', .07, .04); this.tone(3136, .2, 'sine', .03, .06); this.vary = 0; },
   crate() { this.noise(.2, .35, 300); this.tone(180, .12, 'square', .08, 0, -80); },
   thud() { this.tone(110, .16, 'sine', .3, 0, -40); },
   djump() { this.tone(700, .1, 'triangle', .14, 0, 500); },
@@ -1093,7 +1112,7 @@ Object.assign(SND, {
   pad() { this.tone(300, .18, 'sine', .2, 0, 700); },
   check() { this.tone(784, .1, 'triangle', .18); this.tone(1046, .16, 'triangle', .18, .09); },
   hurt() { this.tone(300, .12, 'square', .14, 0, -160); this.noise(.12, .18, 500); },
-  heart() { this.tone(660, .08, 'triangle', .14); this.tone(880, .12, 'triangle', .14, .07); },
+  heart() { this.tone(660, .08, 'triangle', .14); this.tone(880, .1, 'triangle', .14, .07); this.tone(1320, .3, 'sine', .08, .14); },
   whoosh() { this.noise(.45, .2, 1400); },
   cannon() { this.noise(.35, .5, 220); this.tone(90, .35, 'sawtooth', .16, 0, -40); },
 });
@@ -1827,14 +1846,14 @@ const boss = new THREE.Group(); boss.visible = false; world.add(boss);
 const avatars = {};
 const ANIM = ['', 'walk', 'run', 'air', 'climb', 'zip', 'ask', 'dizzy', 'atk', 'ko'];
 function ensureAvatar(pid) {
-  const p = S.players[pid]; if (!p) return null;
+  const T = pid === 'teacher', p = T ? { name: '⭐ 선생님', look: S.state.tlook || TLOOK0 } : S.players[pid]; if (!p) return null;
   let a = avatars[pid];
   const lk = JSON.stringify(p.look || {});
   if (a && a.lk === lk) return a;
   if (a) { world.remove(a.ch.root); dropAvatarExtras(a); }
-  const ch = makeChar(p.look); ch.root.scale.setScalar(.85); world.add(ch.root);
+  const ch = makeChar(p.look); ch.root.scale.setScalar(T ? 1 : .85); world.add(ch.root);
   const big = S.role === 't';
-  const lb = labelSprite((p.bot ? '🤖' : '') + p.name, 'rgba(20,16,28,.8)', '#fff', big ? .022 : .3);
+  const lb = labelSprite((p.bot ? '🤖' : '') + p.name, T ? 'rgba(242,183,5,.95)' : 'rgba(20,16,28,.8)', T ? '#1e1b18' : '#fff', big ? .022 : T ? .4 : .3);
   if (big) lb.material.sizeAttenuation = false;
   lb.position.y = 2.4; ch.root.add(lb);
   const tag = labelSprite('❓', 'rgba(242,183,5,.95)', '#1e1b18', big ? .03 : .32); if (big) tag.material.sizeAttenuation = false; tag.position.y = 3.1; tag.visible = false; ch.root.add(tag);
@@ -1843,7 +1862,7 @@ function ensureAvatar(pid) {
   return a;
 }
 function setAvatarTarget(pid, arr) {
-  if (S.role === 's' && pid === S.id) return;
+  if (S.role === 's' && pid === S.id) return; if (pid === 'teacher' && (tw.on || !S.state.twalk)) return;
   const a = ensureAvatar(pid); if (!a || !arr) return;
   a.tgt = { x: arr[0], y: arr[1], z: arr[2], ry: arr[3], a: arr[4] || 0, r: arr[5] || 0, zz: arr[6] || 0 }; a.last = performance.now();
   if (!a.cur) a.cur = { ...a.tgt };
@@ -1851,7 +1870,8 @@ function setAvatarTarget(pid, arr) {
 function stepAvatars(dt, t) {
   const pnow = performance.now();
   for (const [pid, a] of Object.entries(avatars)) {
-    if (!S.players[pid] || (S.role === 's' && pid === S.id)) { world.remove(a.ch.root); dropAvatarExtras(a); delete avatars[pid]; continue; }
+    const gone = pid === 'teacher' ? (tw.on || !S.state.twalk) : !S.players[pid];
+    if (gone || (S.role === 's' && pid === S.id)) { world.remove(a.ch.root); dropAvatarExtras(a); delete avatars[pid]; continue; }
     if (!a.tgt) { a.ch.root.visible = false; continue; }
     const stale = pnow - a.last > 15000 && S.state.phase !== 'lobby';
     a.ch.root.visible = (!stale || S.role === 't') && S.state.phase !== 'end';
@@ -1946,16 +1966,25 @@ const inp = { jx: 0, jy: 0, run: false, jump: false, jumpHeld: false, keys: {} }
   let movedUpT = 0;
   addEventListener('click', e => { if (S.role === 's' && performance.now() - movedUpT < 350 && !e.target.closest?.(CTRL)) { e.stopPropagation(); e.preventDefault(); } }, true);
   const twoD = () => { const [a, b] = [...ptrs.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
-  addEventListener('pointerdown', e => { if (S.role !== 's' || !ok(e)) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }); if (ptrs.size === 2) pinchD = twoD(); }, true);
+  const camRole = () => S.role === 's' || (S.role === 't' && tw.on);
+  addEventListener('pointerdown', e => { if (!camRole() || !ok(e)) return; if (ptrs.size >= 2) ptrs.clear(); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }); if (ptrs.size === 2) pinchD = twoD(); }, true);
   addEventListener('pointermove', e => {
-    const p = ptrs.get(e.pointerId); if (!p || S.role !== 's') return;
-    if (me.front) frontOn(false);
+    const p = ptrs.get(e.pointerId); if (!p || !camRole()) return;
+    if (S.role === 's' && me.front) frontOn(false);
     if (ptrs.size >= 2) { p.x = e.clientX; p.y = e.clientY; const d = twoD(); if (pinchD > 10 && d > 10) camS.zoom = clamp(camS.zoom * pinchD / d, .45, 2.2); pinchD = d; camS.lastDrag = performance.now() / 1000; return; }
     camS.yaw -= (e.clientX - p.x) * .008; camS.pitch = clamp(camS.pitch + (e.clientY - p.y) * .005, .12, 1.2); camS.lastDrag = performance.now() / 1000; p.x = e.clientX; p.y = e.clientY;
   }, true);
   const up = e => { const q0 = ptrs.get(e.pointerId); if (q0 && (Math.hypot(q0.x - q0.x0, q0.y - q0.y0) > 12 || ptrs.size > 1)) movedUpT = performance.now(); if (!ptrs.delete(e.pointerId)) return; pinchD = ptrs.size === 2 ? twoD() : 0; for (const q of ptrs.values()) { q.x = q.x; } };
   addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
-  cv.addEventListener('wheel', e => { if (S.role === 't') return; e.preventDefault(); camS.zoom = clamp(camS.zoom * (e.deltaY > 0 ? 1.1 : .9), .45, 2.2); }, { passive: false });
+  // 손가락 기록이 꼬이지 않게: 화면을 돌리거나 다시 열면 모두 지워요
+  const reset = () => { ptrs.clear(); pinchD = 0; inp.jx = inp.jy = 0; };
+  addEventListener('resize', reset); addEventListener('orientationchange', reset); addEventListener('blur', reset); document.addEventListener('visibilitychange', reset);
+  addEventListener('touchend', e => { if (!e.touches.length) ptrs.clear(); }, true);
+  // 패드(아이패드 사파리)는 확대 금지 설정을 무시해요 → 브라우저 화면 확대를 직접 막고, 두 손가락은 게임 확대로만 써요
+  for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1 || e.scale && e.scale !== 1) e.preventDefault(); }, { passive: false });
+  if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (visualViewport.scale > 1.01) reset(); });
+  cv.addEventListener('wheel', e => { if (S.role === 't' && !tw.on) return; e.preventDefault(); camS.zoom = clamp(camS.zoom * (e.deltaY > 0 ? 1.1 : .9), .45, 2.2); }, { passive: false });
 })();
 function readInput() {
   let jx = inp.jx, jy = inp.jy; const k = inp.keys;
@@ -2056,8 +2085,9 @@ function showTeamPick() {
 }
 $('jBack2').onclick = () => { $('sj2').hidden = true; $('sj1').hidden = false; };
 function showCustom() { $('sj1').hidden = $('sj2').hidden = true; $('sj3').hidden = false; buildPicker(); pvSet(); }
-$('jBack3').onclick = () => { $('sj3').hidden = true; $('sj1').hidden = false; };
+$('jBack3').onclick = () => { if (tw.custom) return twCustomClose(); $('sj3').hidden = true; $('sj1').hidden = false; };
 $('jEnter').onclick = async () => {
+  if (tw.custom) { const lk = { ...S.look }; ls.set('fz_tlook', lk); twCustomClose(); twStart(lk); return; }
   ls.set('fz_look', S.look);
   const old = await S.net.get('players/' + S.id);
   await S.net.update('players/' + S.id, { name: S.name, look: S.look, team: S.pickTeam || old?.team || 0, at: old?.at || now(), on: true });
@@ -2246,7 +2276,7 @@ function renderTMenu() {
   $('mSnd').textContent = '🔊 소리: ' + (SND.on ? '켜짐' : '꺼짐');
   $('mFull').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); $('moreMenu').hidden = true; };
   $('copyLink').onclick = async () => { try { await navigator.clipboard.writeText(studentLink()); toast('🔗 링크를 복사했어요'); } catch { toast(studentLink(), 5000); } };
-  $('addBots').onclick = addBots; $('delBots').onclick = delBots;
+  $('addBots').onclick = addBots; $('delBots').onclick = delBots; $('kickAll').onclick = kickAll;
   $('gStart').onclick = () => { if (S.state.phase === 'lobby') startGame(); else toast('이미 게임 중이에요'); };
   $('gPause').onclick = togglePause;
   $('gEnd').onclick = () => { if (S.state.phase === 'lobby') return toast('아직 게임을 시작하지 않았어요'); if (confirm('지금 상태로 게임을 끝내고 최종 결과를 볼까요?')) endGame(); };
@@ -2335,6 +2365,16 @@ async function addBots() {
 }
 async function delBots() { for (const p of playerList().filter(p => p.bot)) { await S.net.remove('players/' + p.id); await S.net.remove('stats/' + p.id); } toast('연습용 학생을 뺐어요'); }
 function botsReset() { for (const k in bots) delete bots[k]; }
+// 🚪 학생 전체 내보내기: 학생 목록·점수·위치를 지우고 대기실로
+async function kickAll() {
+  const n = playerList().length; if (!n) return toast('내보낼 학생이 없어요');
+  if (!confirm(`👥 학생 ${n}명을 모두 내보낼까요?\n점수와 진도도 지워지고, 게임은 대기실로 돌아가요.\n학생은 새로 고침하면 다시 들어올 수 있어요.`)) return;
+  await toLobby();
+  for (const k of ['players', 'stats', 'score', 'pos', 'sos', 'ask', 'bossans', 'plate', 'doorok']) await S.net.remove(k);
+  for (const k of Object.keys(bots)) delete bots[k];
+  S.players = {}; S.stats = {}; S.score = {}; S.log = []; ls.set('fz_log:' + S.room, S.log);
+  layoutPillars(true); renderStu(); renderRes(); toast(`🚪 학생 ${n}명을 모두 내보냈어요`);
+}
 function botsTick() {
   const st = S.state; const t = gnow(), pn = performance.now();
   for (const p of playerList().filter(p => p.bot)) {
@@ -2990,7 +3030,7 @@ function hurt(msg) {
 const KO_SEC = 5;
 function faint() {
   me.ko = KO_SEC; me.body.vx = me.body.vz = 0; if (me.ride) dismount(); closeQ();
-  S.net.update('stats/' + S.id, { ko: 1 }); SND.no(); $('koOv').hidden = false; renderControls();
+  S.net.update('stats/' + S.id, { ko: 1 }); SND.ko(); $('koOv').hidden = false; renderControls();
 }
 function stepKO(dt) {
   if (!me.ko) return; me.ko -= dt; $('koN').textContent = Math.max(1, Math.ceil(me.ko));
@@ -3065,6 +3105,11 @@ function camFront(dt) { const b = me.body, R = me.ch.seat || 0, D = me.ride ? 5 
 const TCAM0 = { x: 0, z: 14, d: innerWidth < innerHeight ? 440 : 265, yaw: 0, pitch: Math.atan2(1.25, 1) };
 const tcam = { ...TCAM0, lx: 0, lz: 14, follow: '' };
 function camOverviewFree(dt) {
+  // ⌨️ 방향키 · WASD 이동, Q · E 돌리기 (TV · 컴퓨터)
+  const K = inp.keys, mx = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0), mz = (K.KeyS || K.ArrowDown ? 1 : 0) - (K.KeyW || K.ArrowUp ? 1 : 0);
+  if (mx || mz) { const sp = clamp(tcam.d * .4, 10, 90) * dt, c = Math.cos(tcam.yaw), s = Math.sin(tcam.yaw); tcam.x = clamp(tcam.x + (c * mx + s * mz) * sp, -120, 120); tcam.z = clamp(tcam.z + (-s * mx + c * mz) * sp, -120, 130); tcamStop(); }
+  if (K.KeyQ) tcam.yaw += dt * 1.4; if (K.KeyE) tcam.yaw -= dt * 1.4;
+  if (K.Equal || K.NumpadAdd) { tcam.d = clamp(tcam.d * (1 - dt * 1.2), 6, 330); autoTilt(); } if (K.Minus || K.NumpadSubtract) tcam.d = clamp(tcam.d * (1 + dt * 1.2), 6, 330);
   if (tcam.follow) { const a = avatars[tcam.follow]; if (a?.cur) { tcam.x += (a.cur.x - tcam.x) * Math.min(1, dt * 4); tcam.z += (a.cur.z - tcam.z) * Math.min(1, dt * 4); } else tcam.follow = ''; }
   tcam.lx += (tcam.x - tcam.lx) * Math.min(1, dt * 8); tcam.lz += (tcam.z - tcam.lz) * Math.min(1, dt * 8);
   // 가까이 갈수록 학생 눈높이처럼: 바라보는 점이 위로, 화각은 넓게
@@ -3084,12 +3129,12 @@ function tcamHome() { Object.assign(tcam, TCAM0); tcam.follow = ''; if (specOn) 
   const two = () => { const [a, b] = [...P.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), ang: Math.atan2(b.y - a.y, b.x - a.x), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; };
   const pan = (dx, dy) => { const k = tcam.d * .0006 / Math.max(.45, Math.sin(tcam.pitch)), c = Math.cos(tcam.yaw), s = Math.sin(tcam.yaw); tcam.x = clamp(tcam.x - (c * dx + s * dy) * k, -120, 120); tcam.z = clamp(tcam.z + (s * dx - c * dy) * k, -120, 130); };
   cv.addEventListener('pointerdown', e => {
-    if (S.role !== 't') return; P.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button });
+    if (S.role !== 't' || tw.on) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button });
     if (P.size === 2) { const t = two(); g0 = { ...t, d0: tcam.d, yaw0: tcam.yaw }; }
     if (P.size === 1) { const now = performance.now(); if (now - lastTap < 320 && Math.hypot(e.clientX - lastXY[0], e.clientY - lastXY[1]) < 30) doubleTap(e.clientX, e.clientY); lastTap = now; lastXY = [e.clientX, e.clientY]; }
   });
   cv.addEventListener('pointermove', e => {
-    if (S.role !== 't') return; const p = P.get(e.pointerId); if (!p) return;
+    if (S.role !== 't' || tw.on) return; const p = P.get(e.pointerId); if (!p) return;
     const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
     if (P.size >= 2 && g0) { const t = two(); tcam.d = clamp(g0.d0 * g0.d / t.d, 6, 330); autoTilt(); tcam.yaw = g0.yaw0 - (t.ang - g0.ang); if (Math.hypot(t.mx - g0.mx, t.my - g0.my) > 2) { pan(t.mx - g0.mx, t.my - g0.my); tcamStop(); } g0.mx = t.mx; g0.my = t.my; return; }
     if (Math.abs(dx) + Math.abs(dy) < 1) return;
@@ -3099,7 +3144,7 @@ function tcamHome() { Object.assign(tcam, TCAM0); tcam.follow = ''; if (specOn) 
     else { pan(dx, dy); tcamStop(); }
   });
   const up = e => { P.delete(e.pointerId); if (P.size < 2) g0 = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  cv.addEventListener('wheel', e => { if (S.role !== 't') return; e.preventDefault(); tcam.d = clamp(tcam.d * (e.deltaY > 0 ? 1.12 : .89), 6, 330); autoTilt(); }, { passive: false });
+  cv.addEventListener('wheel', e => { if (S.role !== 't' || tw.on) return; e.preventDefault(); tcam.d = clamp(tcam.d * (e.deltaY > 0 ? 1.12 : .89), 6, 330); autoTilt(); }, { passive: false });
   cv.addEventListener('contextmenu', e => { if (S.role === 't') e.preventDefault(); });
   function doubleTap(sx, sy) {
     const r = cv.getBoundingClientRect(), v = new THREE.Vector3(); let best = '', bd = 45;
@@ -3111,58 +3156,154 @@ function tcamHome() { Object.assign(tcam, TCAM0); tcam.follow = ''; if (specOn) 
 })();
 
 /* =========================================================
-   🎵 배경 음악 (Web Audio로 만든 동네마다 다른 곡)
+   🎵 배경 음악 (Web Audio · 파일 없이 악기를 만들어 연주)
+   멜로디 · 화음 · 베이스 · 반주 · 드럼 + 잔향, A-A-B-A 구성, 곡이 바뀌면 부드럽게 넘어가요
    ========================================================= */
-const MUS = {
-  lobby: { bpm: 92, root: 60, sc: [0, 2, 4, 7, 9], prog: [0, 5, 3, 4], lead: 'triangle', drum: 'soft', seed: 3 },
-  plaza: { bpm: 116, root: 62, sc: [0, 2, 4, 5, 7, 9, 11], prog: [0, 4, 5, 3], lead: 'square', drum: 'pop', seed: 11 },
-  forest: { bpm: 112, root: 64, sc: [0, 2, 4, 7, 9], prog: [0, 3, 4, 0], lead: 'triangle', drum: 'pop', seed: 21 },
-  desert: { bpm: 100, root: 62, sc: [0, 1, 4, 5, 7, 8, 10], prog: [0, 0, 5, 4], lead: 'square', drum: 'tom', seed: 31 },
-  snow: { bpm: 96, root: 67, sc: [0, 2, 4, 7, 9], prog: [0, 5, 3, 4], lead: 'sine', drum: 'soft', seed: 41, bell: 1 },
-  volcano: { bpm: 124, root: 57, sc: [0, 2, 3, 5, 7, 8, 10], prog: [0, 5, 3, 6], lead: 'sawtooth', drum: 'rock', seed: 51 },
-  beach: { bpm: 108, root: 65, sc: [0, 2, 4, 5, 7, 9, 11], prog: [0, 3, 4, 3], lead: 'triangle', drum: 'shuffle', seed: 61 },
-  maze: { bpm: 104, root: 62, sc: [0, 2, 3, 5, 7, 9, 10], prog: [0, 3, 0, 4], lead: 'square', drum: 'pop', seed: 71 },
-  boss: { bpm: 150, root: 57, sc: [0, 2, 3, 5, 7, 8, 11], prog: [0, 5, 6, 4], lead: 'sawtooth', drum: 'rock', seed: 81 },
-  result: { bpm: 96, root: 60, sc: [0, 2, 4, 5, 7, 9, 11], prog: [0, 5, 3, 4], lead: 'triangle', drum: 'soft', seed: 91 },
-  end: { bpm: 128, root: 60, sc: [0, 2, 4, 5, 7, 9, 11], prog: [0, 3, 4, 0], lead: 'square', drum: 'pop', seed: 7, fan: 1 },
+const MSC = { maj: [0, 2, 4, 5, 7, 9, 11], min: [0, 2, 3, 5, 7, 8, 10], harm: [0, 2, 3, 5, 7, 8, 11], dor: [0, 2, 3, 5, 7, 9, 10], phd: [0, 1, 4, 5, 7, 8, 10] };
+const DR = {
+  none: {}, calm: { k: 'x...............', h: '........x.......' }, soft: { k: 'x.......x.......', r: '....x.......x...', h: '..x...x...x...x.' },
+  march: { k: 'x.......x.......', s: '....x.xx....x.x.', h: 'x.x.x.x.x.x.x.x.' }, folk: { k: 'x.....x...x.....', r: '....x.......x...', o: 'x.xxx.xxx.xxx.xx' },
+  tabla: { k: 'x..x..x...x..x..', t: '..x..x.x..x.x.xx', o: 'x.x.x.x.x.x.x.x.' }, waltz: { k: 'x...........', h: '....x...x...', o: '..x...x...x.' },
+  rock: { k: 'x.x...x.x.x...x.', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' }, reggae: { k: '........x.......', r: '........x.......', h: '..x...x...x...x.', o: 'x..xx..xx..xx..x' },
+  tick: { h: 'x...x...x...x...', r: '........x.......' }, boss: { k: 'x.x.x.x.x.x.x.x.', s: '....x..x....x..x', h: 'xxxxxxxxxxxxxxxx', t: '..............xx' },
+  edm: { k: 'x...x...x...x...', s: '....x.......x...', h: '..x...x...x...x.', o: 'xxxxxxxxxxxxxxxx' }, train: { k: 'x.......x.......', s: '..x.x.x...x.x.x.', h: 'x.x.x.x.x.x.x.x.' },
+  surf: { k: 'x..x..x.x..x..x.', s: '....x.......x...', h: 'xxxxxxxxxxxxxxxx' }, roll: { k: 'x.......x.......', s: 'xxxxxxxxxxxxx.x.', h: 'x...x...x...x...' },
 };
-const DRUM = { soft: ['x.......x.......', '....x.......x...', '..x...x...x...x.'], pop: ['x...x...x...x...', '....x.......x...', 'x.x.x.x.x.x.x.x.'], tom: ['x..x..x.x..x..x.', '........x.......', '..x...x...x...x.'], rock: ['x.x...x.x.x...x.', '....x.......x...', 'xxxxxxxxxxxxxxxx'], shuffle: ['x.....x.x.....x.', '....x.......x...', 'x.xx.xx.xx.xx.x.'] };
-const mus = { theme: '', want: '', step: 0, next: 0, nb: null, motif: {}, gain: null, hurry: false };
+const SONGS = {
+  lobby: { bpm: 90, root: 60, sc: 'maj', A: [0, 5, 3, 4], B: [3, 4, 2, 5], lead: 'bell', comp: 'pad', bass: 'soft', drum: ['calm', 'soft'], seed: 3 },
+  plaza: { bpm: 118, root: 62, sc: 'maj', A: [0, 4, 5, 3], B: [3, 4, 0, 4], lead: 'brass', comp: 'march', bass: 'octave', drum: ['march', 'march'], seed: 11 },
+  forest: { bpm: 108, root: 64, sc: 'maj', pent: 1, A: [0, 3, 0, 4], B: [5, 3, 0, 4], lead: 'pluck', comp: 'strum', bass: 'root', drum: ['folk', 'folk'], seed: 21 },
+  desert: { bpm: 98, root: 62, sc: 'phd', A: [0, 0, 6, 0], B: [5, 6, 0, 0], lead: 'reed', comp: 'drone', bass: 'drone', drum: ['tabla', 'tabla'], seed: 31 },
+  snow: { bpm: 150, beats: 3, root: 67, sc: 'maj', A: [0, 3, 4, 0], B: [5, 3, 1, 4], lead: 'bell', comp: 'waltz', bass: 'waltz', drum: ['waltz', 'waltz'], seed: 41 },
+  volcano: { bpm: 132, root: 57, sc: 'harm', A: [0, 5, 3, 4], B: [3, 0, 5, 4], lead: 'saw', comp: 'power', bass: 'drive', drum: ['rock', 'rock'], seed: 51 },
+  beach: { bpm: 100, root: 65, sc: 'maj', A: [0, 3, 4, 3], B: [5, 3, 0, 4], lead: 'steel', comp: 'skank', bass: 'reggae', drum: ['reggae', 'reggae'], seed: 61 },
+  maze: { bpm: 96, root: 62, sc: 'dor', A: [0, 3, 0, 4], B: [2, 3, 4, 0], lead: 'box', comp: 'arp', bass: 'soft', drum: ['tick', 'tick'], seed: 71 },
+  hill: { bpm: 86, root: 65, sc: 'maj', A: [0, 4, 5, 3], B: [3, 0, 4, 4], lead: 'harp', comp: 'harparp', bass: 'soft', drum: ['calm', 'calm'], seed: 81 },
+  lake: { bpm: 80, root: 62, sc: 'maj', A: [0, 3, 5, 4], B: [5, 3, 0, 4], lead: 'harp', comp: 'harparp', bass: 'soft', drum: ['none', 'calm'], seed: 91 },
+  boss: { bpm: 152, root: 57, sc: 'harm', A: [0, 5, 3, 4], B: [0, 3, 5, 4], form: 'AB', lead: 'saw', comp: 'power', bass: 'drive', drum: ['boss', 'boss'], seed: 101 },
+  result: { bpm: 94, root: 60, sc: 'maj', A: [0, 5, 3, 4], B: [3, 4, 0, 0], lead: 'bell', comp: 'pad', bass: 'soft', drum: ['soft', 'soft'], seed: 111 },
+  end: { bpm: 126, root: 60, sc: 'maj', A: [0, 3, 4, 0], B: [5, 3, 4, 4], lead: 'brass', comp: 'march', bass: 'octave', drum: ['march', 'march'], seed: 7, fan: 1 },
+  c_ski: { bpm: 138, root: 62, sc: 'dor', A: [0, 6, 3, 4], B: [5, 6, 0, 0], lead: 'chip', comp: 'arp16', bass: 'b808', drum: ['edm', 'edm'], seed: 121 },
+  c_cart: { bpm: 150, root: 64, sc: 'maj', A: [0, 0, 4, 0], B: [3, 0, 4, 0], lead: 'twang', comp: 'boomchick', bass: 'walk', drum: ['train', 'train'], seed: 131 },
+  c_surf: { bpm: 160, root: 64, sc: 'min', A: [0, 5, 6, 4], B: [3, 0, 6, 4], lead: 'twang', comp: 'power', bass: 'drive', drum: ['surf', 'surf'], seed: 141 },
+  c_cannon: { bpm: 112, root: 60, sc: 'maj', A: [0, 4, 0, 4], B: [3, 4, 0, 4], lead: 'brass', comp: 'march', bass: 'octave', drum: ['roll', 'march'], seed: 151 },
+};
+const mus = { theme: '', want: '', step: 0, next: 0, nb: null, mel: {}, gain: null, out: null, rev: null, hurry: false, fade: 0 };
 SND.musOn = ls.get('fz_mus', true);
 function musLevel() { const lv = [0, .35, .6, .9][cfg().music ?? 2] ?? .6; return (SND.on && SND.musOn ? lv : 0) * (S.role === 's' ? .7 : 1); }
-function motifFor(th) { if (mus.motif[th]) return mus.motif[th]; const M = MUS[th], r = rng(M.seed * 977); const m = []; for (let i = 0; i < 32; i++) m.push(r() < (i % 4 === 0 ? .85 : .45) ? Math.floor(r() * 5) : -1); return mus.motif[th] = m; }
-function musNote(f, t, d, type, v, dest) { const c = SND.ctx, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(g); g.connect(dest); o.start(t); o.stop(t + d + .03); }
-function musNoise(t, d, v, f, hp, dest) { const c = SND.ctx; if (!mus.nb) { const n = c.sampleRate * .3; mus.nb = c.createBuffer(1, n, c.sampleRate); const a = mus.nb.getChannelData(0); for (let i = 0; i < n; i++) a[i] = Math.random() * 2 - 1; } const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = mus.nb; fl.type = hp ? 'highpass' : 'bandpass'; fl.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(fl); fl.connect(g); g.connect(dest); s.start(t); s.stop(t + d + .02); }
 const mtf = m => 440 * Math.pow(2, (m - 69) / 12);
+function musBus() {
+  const c = SND.ctx; mus.gain = c.createGain(); mus.gain.gain.value = 0;
+  const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; mus.gain.connect(comp); comp.connect(c.destination);
+  mus.out = c.createGain(); mus.out.gain.value = 1; mus.out.connect(mus.gain);
+  // 잔향: 짧게 사라지는 잡음으로 만든 울림
+  const len = c.sampleRate * 2, ir = c.createBuffer(2, len, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const a = ir.getChannelData(ch); for (let i = 0; i < len; i++) a[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+  const cv = c.createConvolver(); cv.buffer = ir; mus.rev = c.createGain(); mus.rev.gain.value = 1; const wet = c.createGain(); wet.gain.value = .32; mus.rev.connect(cv); cv.connect(wet); wet.connect(mus.gain);
+  const nl = c.sampleRate * .5; mus.nb = c.createBuffer(1, nl, c.sampleRate); const na = mus.nb.getChannelData(0); for (let i = 0; i < nl; i++) na[i] = Math.random() * 2 - 1;
+}
+// 소리 한 개: 오실레이터(들) → 필터 → 음량 모양 → (건조 + 잔향)
+function voice(t, f, o) {
+  const c = SND.ctx, g = c.createGain(), fl = c.createBiquadFilter(); fl.type = o.hp ? 'highpass' : 'lowpass'; fl.frequency.setValueAtTime(o.cut || 4000, t); if (o.cutTo) fl.frequency.exponentialRampToValueAtTime(o.cutTo, t + (o.cutT || .2)); fl.Q.value = o.q || .7;
+  const A = o.a ?? .005, D = o.d, v = o.v; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + A);
+  if (o.sus != null) { g.gain.setTargetAtTime(v * o.sus, t + A, (o.dec || .2) / 3); g.gain.setTargetAtTime(0, t + D, (o.rel || .2) / 3); } else g.gain.exponentialRampToValueAtTime(.0006, t + D);
+  const end = t + D + (o.rel || .2) + .05;
+  for (const [type, mul, det, amp] of o.osc) { const os = c.createOscillator(), og = c.createGain(); os.type = type; os.frequency.setValueAtTime(f * mul, t); if (o.slide) os.frequency.exponentialRampToValueAtTime(f * mul * o.slide, t + (o.slideT || .1)); os.detune.value = det || 0; og.gain.value = amp ?? 1;
+    if (o.vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = o.vib; lg.gain.value = f * mul * .006; l.connect(lg); lg.connect(os.frequency); l.start(t + .15); l.stop(end); }
+    os.connect(og); og.connect(fl); os.start(t); os.stop(end); }
+  fl.connect(g); g.connect(mus.out); if (o.wet) { const w = c.createGain(); w.gain.value = o.wet; g.connect(w); w.connect(mus.rev); }
+}
+function nz(t, d, v, f, type = 'bandpass', q = 1, wet = 0) { const c = SND.ctx, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = mus.nb; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(fl); fl.connect(g); g.connect(mus.out); if (wet) { const w = c.createGain(); w.gain.value = wet; g.connect(w); w.connect(mus.rev); } s.start(t, Math.random() * .3); s.stop(t + d + .02); }
+const INST = {
+  bell: (t, f, d, v) => voice(t, f * 2, { osc: [['sine', 1, 0, 1], ['sine', 2.76, 0, .35], ['sine', 5.4, 0, .12]], d: Math.max(.9, d), v: v * 1.1, cut: 7000, wet: .5 }),
+  box: (t, f, d, v) => voice(t, f * 2, { osc: [['sine', 1, 0, 1], ['sine', 4, 0, .25]], d: .7, v: v * 1.1, cut: 6000, wet: .55 }),
+  brass: (t, f, d, v) => voice(t, f, { osc: [['sawtooth', 1, -6, .6], ['sawtooth', 1, 6, .6]], a: .03, d: Math.max(.12, d * .9), sus: .7, rel: .12, v: v * .55, cut: 900, cutTo: 2600, cutT: .08, wet: .2 }),
+  pluck: (t, f, d, v) => voice(t, f, { osc: [['triangle', 1, 0, 1], ['square', 2, 0, .12]], d: .45, v: v * 1.1, cut: 3200, cutTo: 900, cutT: .3, wet: .25 }),
+  reed: (t, f, d, v) => voice(t, f, { osc: [['sawtooth', 1, 0, .7], ['square', 1, 4, .3]], a: .04, d: Math.max(.15, d * .95), sus: .8, rel: .15, v: v * .45, cut: 1300, q: 2.5, vib: 5.5, wet: .3 }),
+  saw: (t, f, d, v) => voice(t, f, { osc: [['sawtooth', 1, -9, .6], ['sawtooth', 1, 9, .6], ['square', .5, 0, .3]], a: .01, d: Math.max(.1, d * .9), sus: .75, rel: .1, v: v * .45, cut: 2000, q: 1.5, vib: 6, wet: .18 }),
+  steel: (t, f, d, v) => voice(t, f * 2, { osc: [['sine', 1, 0, 1], ['sine', 2, 0, .45], ['sine', 3.02, 0, .2]], d: .55, v: v * 1.1, cut: 5000, wet: .35 }),
+  harp: (t, f, d, v) => voice(t, f, { osc: [['triangle', 1, 0, 1], ['sine', 2, 0, .3]], d: 1.2, v: v * 1.1, cut: 4000, cutTo: 1500, cutT: .6, wet: .55 }),
+  chip: (t, f, d, v) => voice(t, f * 2, { osc: [['square', 1, 0, .6], ['square', 1, 12, .4]], a: .003, d: Math.max(.08, d * .8), sus: .6, rel: .05, v: v * .38, cut: 3500, wet: .2 }),
+  twang: (t, f, d, v) => voice(t, f, { osc: [['sawtooth', 1, 0, .7], ['square', 1, 5, .3]], d: Math.max(.25, d), v: v * .55, cut: 2600, cutTo: 700, cutT: .25, q: 3, vib: 7, wet: .4 }),
+};
+function chordOf(M, deg, oct = 0) { const sc = MSC[M.sc]; return [0, 2, 4].map(k => { const i = deg + k; return M.root + oct * 12 + sc[i % 7] + 12 * Math.floor(i / 7); }); }
+// 멜로디: 1·3마디는 같은 동기(화음에 맞게 옮김), 2마디는 대답, 4마디는 으뜸음으로 마침
+function melody(name, sec) {
+  const key = name + sec; if (mus.mel[key]) return mus.mel[key];
+  const M = SONGS[name], r = rng(M.seed * 131 + (sec === 'B' ? 7 : 0)), spb = (M.beats || 4) * 4;
+  const R16 = [[0, 4, 8, 12], [0, 2, 4, 8, 12], [0, 6, 8, 12, 14], [0, 3, 6, 8, 12], [0, 4, 6, 8, 10, 12], [0, 2, 4, 6, 8, 12], [0, 3, 6, 10, 12]], R12 = [[0, 4, 8], [0, 4, 6, 8], [0, 2, 4, 8], [0, 6, 8, 10]];
+  const RS = spb === 12 ? R12 : R16, ok = i => !M.pent || ![3, 6].includes(((i % 7) + 7) % 7);
+  const mk = (deg, rh, start) => { let si = start ?? (deg + 7 + [0, 2, 4][Math.floor(r() * 3)]); const ev = []; rh.forEach((st, j) => { if (j) { si += [-2, -1, -1, 1, 1, 2, 0][Math.floor(r() * 7)]; if (st % 4 === 0) { const ct = [0, 2, 4, 7].map(k => deg + 7 + k); si = ct.reduce((a, b) => Math.abs(b - si) < Math.abs(a - si) ? b : a); } } si = clamp(si, 4, 15); while (!ok(si)) si++; const nx = rh[j + 1] ?? spb; ev.push({ st, si, len: nx - st }); }); return ev; };
+  const prog = M[sec] || M.A, rhA = RS[Math.floor(r() * RS.length)], rhB = RS[Math.floor(r() * RS.length)];
+  const b0 = mk(prog[0], rhA), b1 = mk(prog[1], rhB), b2 = b0.map(e => ({ ...e, si: e.si + (prog[2] - prog[0]) })), last = prog[3];
+  const b3 = [{ st: 0, si: last + 9, len: spb / 2 }, { st: spb / 2, si: (sec === 'B' ? last : prog[0]) + 7, len: spb / 2 }];
+  return mus.mel[key] = [b0, b1, b2, b3];
+}
+function drumHit(k, t, v) {
+  const c = SND.ctx;
+  if (k === 'k') { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + .14); g.gain.setValueAtTime(.7 * v, t); g.gain.exponentialRampToValueAtTime(.001, t + .22); o.connect(g); g.connect(mus.out); o.start(t); o.stop(t + .25); }
+  else if (k === 's') { nz(t, .16, .32 * v, 1900, 'bandpass', .8, .25); voice(t, 190, { osc: [['triangle', 1, 0, 1]], d: .08, v: .18 * v, cut: 2000 }); }
+  else if (k === 'r') nz(t, .05, .25 * v, 3200, 'bandpass', 3, .2);
+  else if (k === 'h') nz(t, .035, .1 * v, 8000, 'highpass');
+  else if (k === 'o') nz(t, .07, .07 * v, 6000, 'highpass');
+  else if (k === 't') voice(t, 140 + Math.random() * 60, { osc: [['sine', 1, 0, 1]], d: .22, v: .35 * v, slide: .6, slideT: .2, cut: 1500 });
+}
 function musTick() {
-  const c = SND.ctx; if (!c) return;
-  if (!mus.gain) { mus.gain = c.createGain(); mus.gain.gain.value = 0; mus.gain.connect(c.destination); }
-  const lv = musLevel(); mus.gain.gain.setTargetAtTime(mus.want ? lv : 0, c.currentTime, .4);
-  if (!mus.want || lv <= 0) { mus.theme = ''; return; }
-  if (mus.next < c.currentTime - .5) { mus.next = c.currentTime + .05; mus.step = 0; }
+  const c = SND.ctx; if (!c) return; if (!mus.gain) musBus();
+  const lv = musLevel();
+  // 곡이 바뀌면: 소리를 줄였다가 → 새 곡을 처음부터 → 다시 키워요 (약 2초)
+  if (mus.want !== mus.theme && mus.theme && !mus.fade) mus.fade = c.currentTime;
+  if (mus.fade && c.currentTime - mus.fade > .9) { mus.theme = mus.want; mus.step = 0; mus.next = c.currentTime + .05; mus.fade = 0; }
+  if (!mus.theme && mus.want) { mus.theme = mus.want; mus.step = 0; mus.next = c.currentTime + .05; }
+  mus.gain.gain.setTargetAtTime(mus.theme && !mus.fade ? lv : 0, c.currentTime, mus.fade ? .25 : .5);
+  if (!mus.theme || lv <= 0) { if (!mus.want) mus.theme = ''; return; }
+  if (mus.next < c.currentTime - .5) { mus.next = c.currentTime + .05; }
+  const M = SONGS[mus.theme] || SONGS.plaza, spb = (M.beats || 4) * 4, form = M.form || 'AABA';
   while (mus.next < c.currentTime + .3) {
-    if ((mus.step % 16 === 0 && mus.theme !== mus.want) || !mus.theme) { mus.theme = mus.want; mus.step = 0; }
-    const M = MUS[mus.theme] || MUS.plaza, s = mus.step, bar = Math.floor(s / 16) % 4, i16 = s % 16, t = mus.next, dest = mus.gain;
-    const hurry = mus.hurry && mus.theme !== 'boss' ? 1.22 : 1, dur = 60 / (M.bpm * hurry) / 4;
-    const deg = M.prog[bar], sc = M.sc, note = k => M.root + sc[(deg + k) % sc.length] + 12 * Math.floor((deg + k) / sc.length);
-    // 베이스
-    if (i16 % 4 === 0 || (M.drum === 'rock' && i16 % 2 === 0)) musNote(mtf(note(0) - 24), t, dur * (M.drum === 'rock' ? 1.6 : 3), M.drum === 'rock' ? 'sawtooth' : 'triangle', .22, dest);
-    // 화음 (마디 처음에 길게)
-    if (i16 === 0 || i16 === 8) for (const k of [0, 2, 4]) musNote(mtf(note(k)), t, dur * 7, 'sine', .045, dest);
-    // 멜로디
-    const mo = motifFor(mus.theme)[(s % 32)]; if (mo >= 0 && i16 % 2 === 0) musNote(mtf(note(mo * 2 % 7) + 12 + (M.bell ? 12 : 0)), t, dur * (M.bell ? 4 : 1.7), M.lead, M.lead === 'sine' ? .09 : M.lead === 'sawtooth' ? .035 : .05, dest);
-    if (M.fan && bar === 3 && i16 === 12) [0, 4, 7, 12].forEach((k, j) => musNote(mtf(M.root + 12 + k), t + j * .07, .5, 'square', .05, dest));
-    // 북
-    const D = DRUM[M.drum]; if (D[0][i16] === 'x') { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); g.gain.setValueAtTime(.45, t); g.gain.exponentialRampToValueAtTime(.001, t + .15); o.connect(g); g.connect(dest); o.start(t); o.stop(t + .17); }
-    if (D[1][i16] === 'x') musNoise(t, .12, .22, 1800, 0, dest);
-    if (D[2][i16] === 'x' && (hurry > 1 || M.drum === 'rock' || i16 % 2 === 0)) musNoise(t, .03, .08, 7000, 1, dest);
-    mus.next += dur; mus.step++;
+    const s = mus.step, barN = Math.floor(s / spb), i = s % spb, t = mus.next;
+    const sec = form[Math.floor(barN / 4) % form.length], bar = barN % 4, prog = M[sec] || M.A, deg = prog[bar];
+    const hurry = mus.hurry && mus.theme !== 'boss' ? 1.15 : 1, st = 60 / (M.bpm * hurry) / 4, swing = M.lead === 'steel' || M.comp === 'boomchick' ? (i % 2 ? st * .18 : 0) : 0, T = t + swing;
+    const ch = chordOf(M, deg), cl = ch.map(n => n - 12), root = M.root + MSC[M.sc][deg % 7] - 24 + (deg >= 7 ? 12 : 0), barT = st * spb;
+    const full = sec === 'B' || hurry > 1 || mus.theme === 'boss';
+    // 🎵 멜로디 (A 두 번째는 한 옥타브 위 장식음 추가)
+    for (const e of melody(mus.theme, sec)[bar]) if (e.st === i) { const sc = MSC[M.sc], mi = M.root + sc[((e.si % 7) + 7) % 7] + 12 * Math.floor(e.si / 7); (INST[M.lead] || INST.pluck)(T, mtf(mi), e.len * st, .14); if (Math.floor(barN / 4) % form.length === 1 && sec === 'A' && e.len >= 4 && M.lead !== 'saw') INST.bell(T + st * 2, mtf(mi + 12), st * 2, .04); }
+    // 🎹 반주
+    const cp = M.comp;
+    if (cp === 'pad' && i === 0) for (const n of cl) voice(T, mtf(n), { osc: [['sawtooth', 1, -8, .4], ['triangle', 1, 7, .6]], a: .35, d: barT * .95, sus: .85, rel: .5, v: .05, cut: 1100, wet: .6 });
+    if (cp === 'drone' && i === 0) for (const n of [root + 12, root + 19]) voice(T, mtf(n), { osc: [['sawtooth', 1, -5, .5], ['sawtooth', 1, 5, .5]], a: .4, d: barT, sus: .9, rel: .4, v: .045, cut: 700, wet: .5 });
+    if (cp === 'march' && (i === 4 || i === 12)) for (const n of ch) INST.brass(T, mtf(n), st * 1.6, .08);
+    if (cp === 'strum' && [0, 6, 8, 10, 14].includes(i)) ch.forEach((n, j) => INST.pluck(T + j * .012, mtf(n), st, .07));
+    if (cp === 'waltz' && (i === 4 || i === 8)) for (const n of ch) voice(T, mtf(n), { osc: [['triangle', 1, 0, 1]], d: .3, v: .055, cut: 2500, wet: .4 });
+    if (cp === 'power' && i % 2 === 0) for (const n of [root + 12, root + 19]) voice(T, mtf(n), { osc: [['sawtooth', 1, -6, .5], ['sawtooth', 1, 6, .5]], d: st * 1.4, v: .06, cut: 1100, cutTo: 500, cutT: .1 });
+    if (cp === 'skank' && (i === 4 || i === 12 || i === 6 || i === 14)) for (const n of ch) voice(T, mtf(n), { osc: [['square', 1, 0, .5], ['triangle', 2, 0, .4]], d: .09, v: .05, cut: 2200, wet: .25 });
+    if (cp === 'arp' && i % 2 === 0) { const n = [...ch, ch[0] + 12][(i / 2) % 4]; voice(T, mtf(n + 12), { osc: [['triangle', 1, 0, 1]], d: .35, v: .05, cut: 3000, wet: .45 }); }
+    if (cp === 'arp16') { const n = [ch[0], ch[1], ch[2], ch[0] + 12][i % 4]; INST.chip(T, mtf(n), st * .8, .1); }
+    if (cp === 'harparp' && i % 2 === 0) { const n = [...ch, ...ch.map(x => x + 12)][(i / 2) % 6]; INST.harp(T, mtf(n), st * 2, .06); }
+    if (cp === 'boomchick' && (i === 4 || i === 12)) ch.forEach((n, j) => voice(T + j * .01, mtf(n), { osc: [['square', 1, 0, .6]], d: .1, v: .045, cut: 1800 }));
+    // 🎸 베이스
+    const bs = M.bass, B = (n, d, v = .2, ty = 'triangle', cut = 700) => voice(T, mtf(n), { osc: [[ty, 1, 0, 1], ['sine', .5, 0, .5]], d, v, cut, a: .008 });
+    if (bs === 'root' && (i === 0 || i === 8)) B(root, st * 6);
+    if (bs === 'soft' && i === 0) B(root, barT * .9, .16, 'sine');
+    if (bs === 'octave' && i % 8 === 0) B(i === 0 ? root : root + 7, st * 3, .2);
+    if (bs === 'drone' && i === 0) B(root, barT, .16, 'sawtooth', 400);
+    if (bs === 'waltz' && i === 0) B(root, st * 3.5, .2);
+    if (bs === 'drive' && i % 2 === 0) B(root, st * 1.5, .16, 'sawtooth', 600);
+    if (bs === 'reggae' && [0, 3, 6, 10].includes(i)) B(i === 6 ? root + 7 : root, st * 2, .22, 'sine', 500);
+    if (bs === 'b808' && [0, 6, 8, 14].includes(i)) voice(T, mtf(root + (i === 8 ? 12 : 0)), { osc: [['sine', 1, 0, 1]], d: st * 3, v: .3, slide: .8, slideT: .2, cut: 500 });
+    if (bs === 'walk' && i % 4 === 0) B(root + [0, 4, 7, 9][i / 4], st * 3, .2);
+    // 🥁 드럼 (B 부분과 마지막 30초는 더 꽉 차게)
+    const P = DR[M.drum[sec === 'B' ? 1 : 0]] || {};
+    for (const k of ['k', 's', 'r', 'h', 'o', 't']) { const pat = P[k]; if (pat && pat[i % pat.length] === 'x' && (k !== 'o' || full)) drumHit(k, T, 1); }
+    if (hurry > 1 && i % 2 === 1) drumHit('h', T, .7);
+    if (i === spb - 1 && bar === 3) { drumHit('s', T, .6); if (M.comp !== 'pad') drumHit('t', T - st * .5, .7); }
+    if (M.fan && bar === 3 && i === 12) [0, 4, 7, 12].forEach((k, j) => INST.brass(T + j * .08, mtf(M.root + 12 + k), .5, .1));
+    mus.next += st; mus.step++;
   }
 }
 function musWant() {
   const st = S.state, p = st.phase;
   if (!p) return ''; if (p === 'lobby') return 'lobby'; if (p === 'boss') return 'boss'; if (p === 'result') return 'result'; if (p === 'end') return 'end';
-  if (S.role === 's') { const a = areaAt(me.body.x, me.body.z)?.key; return MUS[a] ? a : 'plaza'; }
+  if (S.role === 's') { if (me.course) return 'c_' + me.course.k; const a = areaAt(me.body.x, me.body.z)?.key; return SONGS[a] ? a : 'plaza'; }
+  if (tw.on) { const a = areaAt(me.body.x, me.body.z)?.key; return SONGS[a] ? a : 'plaza'; }
   return 'plaza';
 }
 setInterval(() => { if (!SND.ctx) return; mus.want = S.role ? musWant() : ''; const st = S.state; mus.hurry = st.phase === 'play' && st.endsAt && st.endsAt - gnow() < 30000 && !st.paused; if (st.paused) mus.want = ''; musTick(); }, 90);
@@ -3440,6 +3581,7 @@ function renderTMap() {
 }
 $('tMap').addEventListener('click', e => {
   const cv = $('tMap'), [x, z] = mapToWorld(cv, e), s = cv.clientWidth / (ISL * 2);
+  if (tw.on) return twWarp(x, z);
   let best = '', bd = 12; for (const [pid, a] of Object.entries(avatars)) { if (!a.cur) continue; const d = Math.hypot(a.cur.x - x, a.cur.z - z) * s; if (d < bd) { bd = d; best = pid; } }
   tcamStop();
   if (best) { tcam.follow = best; tcam.d = 14; autoTilt(); toast(`📹 ${S.players[best]?.name || '학생'} 따라가기`); }
@@ -3845,6 +3987,7 @@ function renderBossTop() {
   const left = b.st === 'q' ? Math.max(0, Math.ceil((BOSS_Q_MS - (gnow() - b.t)) / 1000)) : 0, tl = bossTally(b.i);
   $('bossHp').style.width = clamp(b.hp / b.max * 100, 0, 100) + '%'; $('bossN').textContent = `${b.hp} / ${b.max}`;
   const bl = $('bossLeft'); if (bl) bl.textContent = left;
+  if (b.st === 'q' && left > 0 && left <= 5 && BS.tickL !== b.id + ':' + b.i + ':' + left) { BS.tickL = b.id + ':' + b.i + ':' + left; SND.tick(); }
   if (S.role !== 't') { if (b.st === 'show' && me.q?.kind === 'bossShow') { const p = $('qcard').querySelector('.fb .mini'); if (p) p.textContent = `반 전체 정답 ${tl.ok}명 / ${b.n}명`; } return; }
   const bi = bossItem(b.qs[b.i]), it = bi?.it, box = $('bossQ'); box.hidden = false;
   const sp = it && it.k === 'choice' ? splitOpts(it.q) : null, txt = it ? (sp ? sp.text : it.q).replace(/^\[상황\]\s*/, '') : '';
@@ -3856,6 +3999,79 @@ function renderBossTop() {
   if (box.innerHTML !== html) box.innerHTML = html;
 }
 function bossCamTeacher() { tcamStop(); Object.assign(tcam, { x: BOSS_POS[0] - 2, z: BOSS_POS[2] + 3, d: 26, yaw: -Math.PI / 2 + .36, pitch: .2 }); }
+
+/* =========================================================
+   👣 선생님 캐릭터로 걸어 다니기
+   - 하트·괴물·상자와는 상관없고, 탈것은 탈 수 있어요
+   - 학생 화면에도 "⭐ 선생님"으로 보여요 (pos/{칸}/teacher)
+   ========================================================= */
+const tw = { on: false, cell: '', posT: 0, key: '', custom: false, map: false };
+const TLOOK0 = { s: 1, h: 0, y: 2, c: 5, o: 3, b: 0, bc: 1 };
+const coarse = matchMedia('(pointer:coarse)').matches;
+function twToggle() { if (tw.on) return twStop(); const lk = ls.get('fz_tlook', null); if (!lk) return twCustom(); twStart(lk); }
+function twCustom() {
+  tw.custom = true; S.look = { ...(ls.get('fz_tlook', null) || TLOOK0) };
+  $('join').hidden = false; $('join').classList.add('tcust');
+  ['sj1', 'sj2', 'tj'].forEach(i => $(i).hidden = true); $('sj3').hidden = false;
+  $('jEnter').textContent = '👣 걸어 다니기 시작'; $('jBack3').textContent = '닫기';
+  buildPicker(); pvSet();
+}
+function twCustomClose() { tw.custom = false; $('join').hidden = true; $('join').classList.remove('tcust'); $('sj3').hidden = true; $('jEnter').textContent = '🏝 입장하기'; $('jBack3').textContent = '◀ 뒤로'; }
+function twStart(lk) {
+  if (me.ch) { world.remove(me.ch.root); }
+  me.ch = makeChar(lk); me.ch.root.scale.setScalar(1); world.add(me.ch.root);
+  const lb = labelSprite('⭐ 선생님', 'rgba(242,183,5,.95)', '#1e1b18', .5); lb.position.y = 2.75; me.ch.root.add(lb);
+  const sp = findSpot(tcam.lx, tcam.lz, .8, 10) || [0, 16];
+  Object.assign(me.body, { x: sp[0], y: .1, z: sp[1], vx: 0, vy: 0, vz: 0, ry: tcam.yaw + Math.PI, zip: null, launched: false, climb: false, mods: null });
+  Object.assign(camS, { yaw: tcam.yaw, tx: sp[0], ty: 1.4, tz: sp[1], zoom: 1, cd: null, cp: null, lastDrag: 0 });
+  tw.on = true; tw.map = false; document.body.classList.add('twalk'); document.body.classList.toggle('coarse', coarse); tcamStop();
+  ['pad', 'btnJump', 'btnRun'].forEach(i => $(i).hidden = !coarse);
+  S.net.update('state', { twalk: 1, tlook: lk });
+  renderTWalk(); toast(coarse ? '👣 조이스틱으로 걸어요 · 🗺 지도를 누르면 동네로 바로 가요' : '👣 WASD·방향키로 걷고 Space 점프, Shift 달리기 · 지도를 누르면 동네로 바로 가요', 4200); SND.start();
+}
+function twStop() {
+  if (me.ride) dismount();
+  if (me.ch) world.remove(me.ch.root); me.ch = null; tw.on = false; for (const r of rideSpots) r.a.visible = false; $('rideTag').hidden = true;
+  document.body.classList.remove('twalk', 'twmap');
+  ['pad', 'btnJump', 'btnRun'].forEach(i => $(i).hidden = true); inp.jx = inp.jy = 0;
+  if (tw.cell) S.net.remove(`pos/${tw.cell}/teacher`); tw.cell = '';
+  S.net.update('state', { twalk: 0 });
+  Object.assign(tcam, { x: me.body.x, z: me.body.z, d: 40, pitch: .7 }); renderTWalk();
+}
+function renderTWalk() { $('rbWalk').classList.toggle('on', tw.on); $('rbWalkTx').textContent = tw.on ? '그만 걷기' : '걸어 다니기'; $('rbMapW').parentElement.hidden = !tw.on || !coarse; }
+function twWarp(x, z) {
+  if (me.ride) dismount(); const a = areaAt(x, z), e = a ? ENTR[a.key] : [x, z], sp = findSpot(e[0], e[1], .8, 8) || e;
+  Object.assign(me.body, { x: sp[0], y: .1, z: sp[1], vx: 0, vy: 0, vz: 0, zip: null, launched: false, climb: false });
+  me.body.ry = Math.atan2((a?.cx ?? x) - sp[0], (a?.cz ?? z) - sp[1]); camS.yaw = me.body.ry + Math.PI; camS.tx = sp[0]; camS.tz = sp[1];
+  SND.pad(); if (a) toast(`${a.ic} ${a.name} 입구로 이동!`);
+  if (tw.map) { tw.map = false; document.body.classList.remove('twmap'); }
+}
+function twFrame(dt, t) {
+  const b = me.body, i = readInput();
+  stepBody(b, dt, i, (k, v) => {
+    if (k === 'kill') { const a = areaAt(clamp(b.x, -ISL + 2, ISL - 2), clamp(b.z, -ISL + 2, ISL - 2)), e = a ? ENTR[a.key] : [0, 16]; const sp = findSpot(e[0], e[1], .8, 8) || e; Object.assign(b, { x: sp[0], y: .1, z: sp[1], vx: 0, vy: 0, vz: 0, zip: null, launched: false, climb: false }); SND.splash(); toast('💦 빠졌어요! 동네 입구로 돌아왔어요'); }
+    else if (k === 'jump') SND.jump(); else if (k === 'djump') { SND.djump(); burst(b.x, b.y + .2, b.z, '✨'); } else if (k === 'pad') SND.pad(); else if (k === 'zip') SND.zap(); else if (k === 'tele') SND.pad();
+  });
+  stepRides(dt, t);
+  me.ch.root.position.set(b.x, b.y, b.z); me.ch.root.rotation.y = b.ry;
+  me.ch.walk = me.ride ? 0 : Math.min(1, Math.hypot(b.vx, b.vz) / RUN); me.ch.air = !b.onGround && !b.climb; me.ch.climb = b.climb; me.ch.dizzy = false;
+  animChar(me.ch, dt, t);
+  camFollow(dt, b.x, b.y, b.z, b.ry, Math.hypot(b.vx, b.vz) > 1 && !b.zip);
+  sun.position.set(b.x + 30, 50, b.z + 20); sun.target.position.set(b.x, 0, b.z);
+  // 위치 보내기 (0.33초에 한 번, 가만히 있으면 5초에 한 번)
+  const sp = Math.hypot(b.vx, b.vz), an = b.zip ? 5 : b.climb ? 4 : !b.onGround ? 3 : sp > 7 ? 2 : sp > .5 ? 1 : 0;
+  const arr = [+b.x.toFixed(2), +b.y.toFixed(2), +b.z.toFixed(2), +b.ry.toFixed(2), an]; const ri = RIDE_KINDS.indexOf(me.ride?.k || ''); if (ri > 0) arr.push(ri);
+  const key = arr.join(','), pn = performance.now();
+  if ((key !== tw.key || pn - tw.posT > 5000) && pn - tw.posT > 330) {
+    tw.posT = pn; tw.key = key; const cell = cellKey(b.x, b.z);
+    if (tw.cell && tw.cell !== cell) S.net.remove(`pos/${tw.cell}/teacher`);
+    if (tw.cell !== cell) { tw.cell = cell; S.net.onDisconnect(`pos/${cell}/teacher`, null); }
+    S.net.set(`pos/${cell}/teacher`, arr);
+  }
+}
+$('rbWalk').onclick = () => twToggle();
+$('rbMapW').onclick = () => { tw.map = !tw.map; document.body.classList.toggle('twmap', tw.map); tMapT = 0; };
+$('rbLook').onclick = () => twCustom();
 
 /* =========================================================
    학생
@@ -4153,7 +4369,8 @@ function loop(ts) {
   stepDyn(gnow() / 1000, dt);
   if (S.role === 's') studentFrame(dt, t);
   else if (S.role === 't') {
-    if (S.state.phase === 'end' && !specOn) camPodium(dt);
+    if (tw.on) twFrame(dt, t);
+    else if (S.state.phase === 'end' && !specOn) camPodium(dt);
     else if (specOn && specPid && avatars[specPid]?.cur) { const c = avatars[specPid].cur; camFollow(dt, c.x, c.y, c.z, c.ry, true); sun.position.set(c.x + 30, 50, c.z + 20); sun.target.position.set(c.x, 0, c.z); }
     else { camOverview(dt); sun.position.set(tcam.lx + 30, 80, tcam.lz + 40); sun.target.position.set(tcam.lx, 0, tcam.lz); }
   } else { const a = t * .05; camera.position.set(Math.sin(a) * 150, 120, Math.cos(a) * 150); camera.lookAt(0, 0, 0); if (camera.fov !== 40) { camera.fov = 40; camera.far = 900; camera.updateProjectionMatrix(); scene.fog.near = 400; scene.fog.far = 900; } }
